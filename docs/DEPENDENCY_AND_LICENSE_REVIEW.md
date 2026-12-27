@@ -1,0 +1,86 @@
+# Dependency and licence review
+
+Versions, licences and dates come from pub.dev on 27 December 2026.
+
+## PDF library
+
+| | pdfrx 3.9.1 | Syncfusion 36.1.30 | pdfx 2.11.1 | flutter_pdfview 2.9.0 |
+|---|---|---|---|---|
+| Engine | PDFium, same on both platforms | Own viewer plus Dart PDF library | Android PdfRenderer and iOS system renderer | Jetpack `androidx.pdf` and iOS PDFKit |
+| Licence | MIT (PDFium: BSD-style and Apache 2.0) | Commercial, or free community licence with limits | MIT | MIT |
+| Search and text selection | Yes | Yes | Not in its documentation | Yes |
+| Password prompt | Yes | Yes | Not in its documentation | Yes |
+| Merge, reorder, rotate, remove | Yes, in the same package | Yes, second package | No | No |
+| Tested here | Yes | No | No | No |
+
+**Choice: pdfrx.** One permissively licensed engine covers reading and every page tool except compression.
+
+**Syncfusion** is the closest alternative. Its [community licence](https://www.syncfusion.com/products/communitylicense) requires under 1 million USD yearly revenue, at most 5 developers and 10 employees, and no more than 3 million USD of outside funding. It ends when any limit is passed. That is a restrictive dependency, so it is not used.
+
+**flutter_pdfview** is a capable reader, but it uses a different engine on each platform, so the same file can look or behave differently. Neither it nor **pdfx** documents page editing, so every tool would need a second engine.
+
+### Trial results
+
+Run on Linux x64 with Dart 3.14.4 and generated test files, so the times show that the calls work and are **not** phone performance.
+
+| Check | Result |
+|---|---|
+| Open a 1,000-page text PDF | 94 ms, or 3 ms with progressive loading |
+| Render 50 pages at 1080 px wide | 157 ms, process memory grew by 19 MB |
+| Find text on one of 1,000 pages | Correct page, 1.1 s |
+| AES-256 locked file: right, wrong and no password | Opens, refused, refused |
+| Restricted file | Copy, print and assembly flags read correctly |
+| Truncated, non-PDF, empty and missing files | Clear exception each time, no crash |
+| Merge with a chosen order; rotate 90, 180, 270; remove; extract 10 pages | Correct, checked again with a separate library (pypdf) |
+| JPEG to PDF | Works, about 1 KB added |
+| Save a photo PDF again | 8,785,973 to 8,785,601 bytes, so this is not compression |
+
+Android library size, from the exact PDFium build pdfrx uses: arm64 6.6 MB (3.3 MB compressed), 32-bit arm 4.3 MB (2.7 MB compressed). The 64-bit libraries are aligned for 16 KB pages, which Google Play [requires](https://developer.android.com/16kb-page-size).
+
+### Things to watch
+
+- pdfrx is mainly one person's work and releases often; 3.9.1 came out the day before this review. We pin an exact version and upgrade on purpose.
+- It needs iOS 15, Flutter 3.50 and a C toolchain at build time.
+- The app must use the `material_ui` theme, or pdfrx's menus will not match it.
+
+## Compression
+
+pdfrx cannot compress images. The candidate is **pdf_manipulator 6.0.9** (MIT, Rust engine).
+
+| File | Keep quality | Balanced (150 ppi) | Smallest |
+|---|---|---|---|
+| Six-page photo PDF, 8.79 MB | 8.78 MB | 1.32 MB | 0.38 MB |
+| 1,000-page text PDF, 816 KB | 563 KB | 563 KB | 563 KB |
+
+The photos were soft generated images, so real photos will shrink less. The engine costs app size: its README lists about 8.7 MB for the core plus 2.5 MB for image work, and 25.7 MB for the full build. Leaving features out needs a Rust toolchain at build time. It is also far less used than pdfrx (about 10,600 downloads in 30 days, against 905,000).
+
+**Recommendation:** decide in Phase 6, after measuring a trimmed Android build. The rest of the app does not depend on it.
+
+## Other packages
+
+| Purpose | Package | Licence |
+|---|---|---|
+| State | flutter_riverpod 3.5.0 | MIT |
+| Navigation | go_router 18.2.1 | BSD-3 |
+| Database | drift 2.36.0, drift_flutter 0.3.1 (dev: drift_dev, build_runner) | MIT |
+| Preferences | shared_preferences 2.5.6 | BSD-3 |
+| Interface | material_ui 1.14.0, cupertino_ui 1.1.8 | BSD-3 |
+| Printing | printing 6.0.0 | Apache 2.0 |
+| Images to PDF layout | pdf 3.14.0 | Apache 2.0 |
+| Image picking | image_picker 1.2.4 | Apache 2.0, BSD-3 |
+| Sharing | share_plus 13.3.1 | BSD-3 |
+| Ads and consent | google_mobile_ads 9.3.0 | Apache 2.0 |
+| iOS tracking prompt, only if needed | app_tracking_transparency 2.0.7 | MIT |
+| Keep awake | wakelock_plus 1.8.2 | BSD-3 |
+| Paths, links, app version | path_provider, url_launcher, package_info_plus | BSD-3 |
+| Store rating | in_app_review 2.0.12 | MIT |
+| Languages, hashing | intl 0.20.3, crypto 3.0.8 | BSD-3 |
+
+These resolve together on Flutter 3.50.4. No Android or iOS build has been made with them yet.
+
+**Not used**
+
+- `file_picker` for documents, because it does not handle lasting access to a picked file for us. A small channel of our own does (see the architecture).
+- `receive_sharing_intent`, because the same channel already receives files from other apps.
+
+No planned package is paid or restrictive. AdMob has its own terms of service in addition to the package licence.

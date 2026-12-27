@@ -1,3 +1,28 @@
 # Nizy PDF
 
-A fast, offline PDF reader and toolkit for Android and iOS, built with Flutter.
+A fast, offline PDF reader and toolkit for Android and iOS, built with Flutter. No account, no server, and no uploads: documents are opened and edited on the device.
+
+**Status:** Phase 1 of 10 (project setup). There is no app code yet. See [development progress](docs/DEVELOPMENT_PROGRESS.md).
+
+## Targets
+
+| | Value |
+|---|---|
+| Flutter / Dart | 3.50.4 / 3.14.4 (stable, 21 December 2026) |
+| Android | minimum API 24, target API 36, application ID `com.diiosolns.nizypdf` (proposed) |
+| iOS | minimum 15.0, bundle ID `com.diiosolns.nizypdf` (proposed) |
+
+## Documentation
+
+- [Requirements](docs/SOFTWARE_REQUIREMENTS_SPECIFICATION.md)
+- [Architecture](docs/SYSTEM_ARCHITECTURE.md)
+- [Database](docs/DATABASE_DESIGN.md)
+- [Screens and design](docs/UI_UX_DESIGN.md)
+- [Dependencies and licences](docs/DEPENDENCY_AND_LICENSE_REVIEW.md)
+- [Roadmap and risks](docs/DEVELOPMENT_ROADMAP.md)
+- [Test results](docs/TEST_RESULTS.md)
+- [Progress and next step](docs/DEVELOPMENT_PROGRESS.md)
+
+## Branches
+
+`main` holds releases, `develop` is for integration, and each phase has one `feature/*` branch. Changes reach `develop` and `main` by pull request only. Commits follow [Conventional Commits](https://www.conventionalcommits.org/).
