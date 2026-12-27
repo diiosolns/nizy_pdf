@@ -313,4 +313,48 @@ void main() {
       expect(library.namesIn(library.copies), [rows.single.privateFile]);
     });
   });
+
+  group('printing', () {
+    test('uses the original, or the private copy', () async {
+      library.addFile(_uri, content: 'lasting');
+      library.addFile(
+        'content://chat/b.pdf',
+        content: 'lent',
+        persistent: false,
+      );
+      final lasting = await library.openLikeReader(_uri);
+      final lent = await library.openLikeReader('content://chat/b.pdf');
+      await library.documents.print(lasting, pageCount: 3);
+      await library.documents.print(lent, pageCount: 3);
+      expect(library.access.printed.map((job) => utf8.decode(job.bytes)), [
+        'lasting',
+        'lent',
+      ]);
+    });
+
+    test('an unlocked copy is gone afterwards, also after a problem', () async {
+      library.addFile(_uri);
+      final id = await library.openLikeReader(_uri);
+      Future<void> print() => library.documents.print(
+        id,
+        pageCount: 3,
+        writeUnlocked: (path) => File(path).writeAsString('unlocked'),
+      );
+      await print();
+      expect(utf8.decode(library.access.printed.single.bytes), 'unlocked');
+      expect(library.namesIn(library.printing), isEmpty);
+      library.access.canPrint = false;
+      await expectLater(print(), _fails(DocumentProblem.cannotPrint));
+      expect(library.namesIn(library.printing), isEmpty);
+    });
+
+    test('a copy left by a closed app is deleted at the start', () async {
+      library.printing.createSync(recursive: true);
+      File('${library.printing.path}/left.pdf').writeAsStringSync('unlocked');
+      library.now = library.now.add(const Duration(minutes: 1));
+      await library.restart();
+      await library.documents.cleanUp();
+      expect(library.namesIn(library.printing), isEmpty);
+    });
+  });
 }

@@ -62,6 +62,16 @@ abstract interface class DocumentAccess {
 
   Future<void> shareFile(String path, String name);
 
+  /// Shows the system's print screen. Completes when the file is no longer
+  /// needed, also when the user prints nothing.
+  Future<void> print(
+    DocumentLocation location,
+    String name, {
+    required int pageCount,
+  });
+
+  Future<void> printFile(String path, String name, {required int pageCount});
+
   /// Gives up lasting access to a file the app no longer lists.
   Future<void> release(DocumentLocation location);
 }
@@ -140,6 +150,21 @@ class PlatformDocumentAccess implements DocumentAccess {
       _call('share', {'path': path, 'name': name});
 
   @override
+  Future<void> print(
+    DocumentLocation location,
+    String name, {
+    required int pageCount,
+  }) => _call('print', {
+    ..._arguments(location),
+    'name': name,
+    'pages': pageCount,
+  });
+
+  @override
+  Future<void> printFile(String path, String name, {required int pageCount}) =>
+      _call('print', {'path': path, 'name': name, 'pages': pageCount});
+
+  @override
   Future<void> release(DocumentLocation location) =>
       _call('release', _arguments(location));
 
@@ -175,6 +200,7 @@ class PlatformDocumentAccess implements DocumentAccess {
         'not_found' => DocumentProblem.notFound,
         'access_lost' => DocumentProblem.accessLost,
         'low_storage' => DocumentProblem.lowStorage,
+        'cannot_print' => DocumentProblem.cannotPrint,
         _ => DocumentProblem.unknown,
       });
     }

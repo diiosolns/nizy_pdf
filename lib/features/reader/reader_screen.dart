@@ -1,18 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:pdfrx/pdfrx.dart';
 
 import '../../app/routes.dart';
+import '../../app/theme/app_theme.dart';
 import '../../core/documents/document_actions.dart';
 import '../../core/widgets/message_view.dart';
 import '../../data/documents/document_failure.dart';
 import '../../l10n/app_localizations.dart';
 import 'password_form.dart';
 import 'reader_controller.dart';
+import 'reader_view.dart';
 
-/// Shows one document. Phase 4 adds search, zoom choices, page thumbnails and
-/// the other reading controls.
+/// Opens one document: loading, password, problem, or [ReaderView].
 class ReaderScreen extends ConsumerStatefulWidget {
   const ReaderScreen({required this.target, super.key});
 
@@ -24,7 +24,6 @@ class ReaderScreen extends ConsumerStatefulWidget {
 
 class _ReaderScreenState extends ConsumerState<ReaderScreen> {
   late final AppLifecycleListener _lifecycle;
-  int? _page;
 
   ReaderController get _controller =>
       ref.read(readerProvider(widget.target).notifier);
@@ -52,67 +51,40 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
+    final scheme = Theme.of(context).colorScheme;
     final state = ref.watch(readerProvider(widget.target));
+    if (state is ReaderReady) {
+      return AnnotatedRegion(
+        value: systemBarsFor(scheme),
+        child: Scaffold(
+          backgroundColor: scheme.surfaceContainer,
+          // The keyboard covers the page instead of moving it.
+          resizeToAvoidBottomInset: false,
+          body: ReaderView(
+            target: widget.target,
+            ready: state,
+            onLeave: _leave,
+          ),
+        ),
+      );
+    }
     return PopScope(
       // Opened from another app there is no screen below, so Back goes Home.
       canPop: context.canPop(),
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) context.go(Routes.home);
+        if (!didPop) _leave();
       },
       child: Scaffold(
-        appBar: AppBar(
-          leading: BackButton(onPressed: _leave),
-          titleSpacing: 0,
-          title: state is ReaderReady
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      state.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleSmall,
-                    ),
-                    Text(
-                      l10n.pageOf(
-                        _page ?? state.firstPage,
-                        state.document.pageCount,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall,
-                    ),
-                  ],
-                )
-              : null,
-        ),
+        appBar: AppBar(leading: BackButton(onPressed: _leave)),
         body: switch (state) {
-          ReaderLoading() => Center(
-            child: CircularProgressIndicator(semanticsLabel: l10n.opening),
-          ),
           ReaderNeedsPassword(:final wasWrong) => PasswordForm(
             wasWrong: wasWrong,
             onSubmit: _controller.submitPassword,
           ),
-          ReaderReady(:final document, :final firstPage) => PdfViewer(
-            PdfDocumentRefDirect(
-              document.pdf,
-              autoDispose: false,
-              key: PdfDocumentRefKey(document.label),
-            ),
-            initialPageNumber: firstPage,
-            params: PdfViewerParams(
-              backgroundColor: theme.colorScheme.surfaceContainerHighest,
-              onViewerReady: (_, _) => _controller.firstPageShown(),
-              onPageChanged: (page) {
-                if (page == null) return;
-                _controller.pageChanged(page);
-                setState(() => _page = page);
-              },
-            ),
-          ),
           ReaderFailed(:final problem) => _failure(problem, l10n),
+          _ => Center(
+            child: CircularProgressIndicator(semanticsLabel: l10n.opening),
+          ),
         },
       ),
     );

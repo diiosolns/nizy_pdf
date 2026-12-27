@@ -1,4 +1,4 @@
-// Writes design screenshots to docs/design/phase-3. Not part of the test suite.
+// Writes design screenshots to docs/design/phase-4. Not part of the test suite.
 //
 //   python3 tool/screenshots/example_files.py
 //   flutter test tool/screenshots/screenshots_test.dart
@@ -38,7 +38,7 @@ Future<void> _capture(WidgetTester tester, String name) async {
     final layer = view.debugLayer! as OffsetLayer;
     final image = await layer.toImage(view.paintBounds);
     final data = await image.toByteData(format: ui.ImageByteFormat.png);
-    final file = File('docs/design/phase-3/$name.png');
+    final file = File('docs/design/phase-4/$name.png');
     await file.parent.create(recursive: true);
     await file.writeAsBytes(data!.buffer.asUint8List());
   });
@@ -81,8 +81,7 @@ Future<TestLibrary> _exampleLibrary() async {
     await pdf.close();
     if (page != null) await library.documents.savePage(id, page);
   }
-  lockedPdf.copySync(library.addFile('content://files/Locked.pdf').file.path);
-  library.addFile('content://files/Broken.pdf', content: 'broken');
+  scan.copySync(library.addFile('content://files/Scan.pdf').file.path);
   return library;
 }
 
@@ -112,32 +111,44 @@ void main() {
         await tester.pumpWidget(await buildApp(library: library));
       });
       await settle(tester);
-      await shot('home');
-      await tester.tap(find.byTooltip('Sort'));
-      await shot('sort');
-      await tester.tapAt(const Offset(200, 40));
-      await settle(tester);
-      await tester.tap(find.byTooltip('Show as grid'));
-      await shot('grid');
-      await tester.tap(find.byTooltip('More options for School fees 2027.pdf'));
-      await shot('menu');
-      await tester.tap(find.text('File information'));
-      await shot('information');
-      await tester.tapAt(const Offset(200, 40));
-      await settle(tester);
-      await tester.tap(find.byTooltip('Search'));
-      await settle(tester);
-      await tester.enterText(find.byType(TextField), 'plan');
-      await shot('search');
-      await tester.tap(find.text('Business plan 2027.pdf'));
-      await settle(tester, rounds: 60);
+      Future<void> tap(Finder finder) async {
+        await tester.tap(finder);
+        await settle(tester, rounds: 20);
+      }
+
+      await tap(find.text('Business plan 2027.pdf').first);
+      await settle(tester, rounds: 40);
       await shot('reader');
-      library.access.send('content://files/Locked.pdf');
+      await tap(find.text('Pages'));
+      await settle(tester, rounds: 40);
+      await shot('pages');
+      await tap(find.text('Outline'));
+      await shot('outline');
+      await tester.tapAt(const Offset(200, 20));
+      await settle(tester);
+      await tap(find.text('View'));
+      await shot('view');
+      await tester.tapAt(const Offset(200, 20));
+      await settle(tester);
+      await tap(find.text('Low light'));
+      await shot('low-light');
+      await tap(find.text('Low light'));
+      await tap(find.text('Search'));
+      await tester.enterText(find.byType(TextField), 'shop');
+      await settle(tester, rounds: 40);
+      await shot('find');
+      await tester.tap(find.byTooltip('Close search'));
+      await settle(tester);
+      _screen(tester, _phone.flipped);
       await settle(tester, rounds: 30);
-      await shot('password');
-      library.access.send('content://files/Broken.pdf');
-      await settle(tester, rounds: 30);
-      await shot('problem');
+      await shot('landscape');
+      _screen(tester, _phone);
+      library.access.send('content://files/Scan.pdf');
+      await settle(tester, rounds: 40);
+      await tap(find.text('Search'));
+      await tester.enterText(find.byType(TextField), 'shop');
+      await settle(tester, rounds: 40);
+      await shot('scan');
       await tester.pumpWidget(const SizedBox());
     });
   }

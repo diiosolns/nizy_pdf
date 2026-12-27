@@ -9,6 +9,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.print.PrintManager
 import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
 import android.provider.OpenableColumns
@@ -105,6 +106,7 @@ class DocumentAccess(private val activity: Activity, messenger: BinaryMessenger)
             }
             "rename" -> work(result) { rename(call.uri(), call.argument<String>("name")!!) }
             "share" -> respond(result) { share(call) }
+            "print" -> print(call, result)
             "release" -> work(result) { release(call.uri()) }
             else -> result.notImplemented()
         }
@@ -263,6 +265,30 @@ class DocumentAccess(private val activity: Activity, messenger: BinaryMessenger)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         send.clipData = ClipData.newRawUri(null, uri)
         activity.startActivity(Intent.createChooser(send, null))
+    }
+
+    /** Answers when Android no longer needs the file, also when nothing was printed. */
+    private fun print(call: MethodCall, result: MethodChannel.Result) {
+        val path = call.argument<String>("path")
+        val uri = if (path == null) call.uri() else null
+        val name = call.argument<String>("name")!!
+        val document = PdfPrintAdapter(
+            name = name,
+            pages = call.argument<Int>("pages")!!,
+            background = background,
+            open = {
+                if (uri == null) File(path!!).inputStream()
+                else resolver.openInputStream(uri) ?: throw FileNotFoundException()
+            },
+            finished = { result.success(null) },
+        )
+        try {
+            val manager = activity.getSystemService(PrintManager::class.java)
+                ?: throw Failure("cannot_print")
+            manager.print(name, document, null)
+        } catch (_: Exception) {
+            result.error("cannot_print", null, null)
+        }
     }
 
     private fun release(uri: Uri) {

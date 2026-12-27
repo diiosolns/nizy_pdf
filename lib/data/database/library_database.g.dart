@@ -1031,6 +1031,34 @@ class $ReadingStatesTable extends ReadingStates
     requiredDuringInsert: true,
   );
   @override
+  late final GeneratedColumnWithTypeConverter<PageScrolling?, String>
+  scrolling = GeneratedColumn<String>(
+    'scrolling',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  ).withConverter<PageScrolling?>($ReadingStatesTable.$converterscrollingn);
+  @override
+  late final GeneratedColumnWithTypeConverter<PageFit?, String> fit =
+      GeneratedColumn<String>(
+        'fit',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<PageFit?>($ReadingStatesTable.$converterfitn);
+  static const VerificationMeta _turnsMeta = const VerificationMeta('turns');
+  @override
+  late final GeneratedColumn<int> turns = GeneratedColumn<int>(
+    'turns',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
   late final GeneratedColumnWithTypeConverter<DateTime, int> updatedAt =
       GeneratedColumn<int>(
         'updated_at',
@@ -1040,7 +1068,14 @@ class $ReadingStatesTable extends ReadingStates
         requiredDuringInsert: true,
       ).withConverter<DateTime>($ReadingStatesTable.$converterupdatedAt);
   @override
-  List<GeneratedColumn> get $columns => [documentId, page, updatedAt];
+  List<GeneratedColumn> get $columns => [
+    documentId,
+    page,
+    scrolling,
+    fit,
+    turns,
+    updatedAt,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -1067,6 +1102,12 @@ class $ReadingStatesTable extends ReadingStates
     } else if (isInserting) {
       context.missing(_pageMeta);
     }
+    if (data.containsKey('turns')) {
+      context.handle(
+        _turnsMeta,
+        turns.isAcceptableOrUnknown(data['turns']!, _turnsMeta),
+      );
+    }
     return context;
   }
 
@@ -1084,6 +1125,22 @@ class $ReadingStatesTable extends ReadingStates
         DriftSqlType.int,
         data['${effectivePrefix}page'],
       )!,
+      scrolling: $ReadingStatesTable.$converterscrollingn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}scrolling'],
+        ),
+      ),
+      fit: $ReadingStatesTable.$converterfitn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}fit'],
+        ),
+      ),
+      turns: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}turns'],
+      )!,
       updatedAt: $ReadingStatesTable.$converterupdatedAt.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.int,
@@ -1098,6 +1155,14 @@ class $ReadingStatesTable extends ReadingStates
     return $ReadingStatesTable(attachedDatabase, alias);
   }
 
+  static JsonTypeConverter2<PageScrolling, String, String> $converterscrolling =
+      const EnumNameConverter<PageScrolling>(PageScrolling.values);
+  static JsonTypeConverter2<PageScrolling?, String?, String?>
+  $converterscrollingn = JsonTypeConverter2.asNullable($converterscrolling);
+  static JsonTypeConverter2<PageFit, String, String> $converterfit =
+      const EnumNameConverter<PageFit>(PageFit.values);
+  static JsonTypeConverter2<PageFit?, String?, String?> $converterfitn =
+      JsonTypeConverter2.asNullable($converterfit);
   static TypeConverter<DateTime, int> $converterupdatedAt = const _UtcMillis();
 }
 
@@ -1106,10 +1171,20 @@ class ReadingState extends DataClass implements Insertable<ReadingState> {
 
   /// Counted from 1.
   final int page;
+
+  /// Empty until the reader chooses, so that a default can still change.
+  final PageScrolling? scrolling;
+  final PageFit? fit;
+
+  /// Quarter turns to the right. Only the view turns, never the file.
+  final int turns;
   final DateTime updatedAt;
   const ReadingState({
     required this.documentId,
     required this.page,
+    this.scrolling,
+    this.fit,
+    required this.turns,
     required this.updatedAt,
   });
   @override
@@ -1117,6 +1192,17 @@ class ReadingState extends DataClass implements Insertable<ReadingState> {
     final map = <String, Expression>{};
     map['document_id'] = Variable<int>(documentId);
     map['page'] = Variable<int>(page);
+    if (!nullToAbsent || scrolling != null) {
+      map['scrolling'] = Variable<String>(
+        $ReadingStatesTable.$converterscrollingn.toSql(scrolling),
+      );
+    }
+    if (!nullToAbsent || fit != null) {
+      map['fit'] = Variable<String>(
+        $ReadingStatesTable.$converterfitn.toSql(fit),
+      );
+    }
+    map['turns'] = Variable<int>(turns);
     {
       map['updated_at'] = Variable<int>(
         $ReadingStatesTable.$converterupdatedAt.toSql(updatedAt),
@@ -1129,6 +1215,11 @@ class ReadingState extends DataClass implements Insertable<ReadingState> {
     return ReadingStatesCompanion(
       documentId: Value(documentId),
       page: Value(page),
+      scrolling: scrolling == null && nullToAbsent
+          ? const Value.absent()
+          : Value(scrolling),
+      fit: fit == null && nullToAbsent ? const Value.absent() : Value(fit),
+      turns: Value(turns),
       updatedAt: Value(updatedAt),
     );
   }
@@ -1141,6 +1232,13 @@ class ReadingState extends DataClass implements Insertable<ReadingState> {
     return ReadingState(
       documentId: serializer.fromJson<int>(json['documentId']),
       page: serializer.fromJson<int>(json['page']),
+      scrolling: $ReadingStatesTable.$converterscrollingn.fromJson(
+        serializer.fromJson<String?>(json['scrolling']),
+      ),
+      fit: $ReadingStatesTable.$converterfitn.fromJson(
+        serializer.fromJson<String?>(json['fit']),
+      ),
+      turns: serializer.fromJson<int>(json['turns']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
   }
@@ -1150,22 +1248,41 @@ class ReadingState extends DataClass implements Insertable<ReadingState> {
     return <String, dynamic>{
       'documentId': serializer.toJson<int>(documentId),
       'page': serializer.toJson<int>(page),
+      'scrolling': serializer.toJson<String?>(
+        $ReadingStatesTable.$converterscrollingn.toJson(scrolling),
+      ),
+      'fit': serializer.toJson<String?>(
+        $ReadingStatesTable.$converterfitn.toJson(fit),
+      ),
+      'turns': serializer.toJson<int>(turns),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
   }
 
-  ReadingState copyWith({int? documentId, int? page, DateTime? updatedAt}) =>
-      ReadingState(
-        documentId: documentId ?? this.documentId,
-        page: page ?? this.page,
-        updatedAt: updatedAt ?? this.updatedAt,
-      );
+  ReadingState copyWith({
+    int? documentId,
+    int? page,
+    Value<PageScrolling?> scrolling = const Value.absent(),
+    Value<PageFit?> fit = const Value.absent(),
+    int? turns,
+    DateTime? updatedAt,
+  }) => ReadingState(
+    documentId: documentId ?? this.documentId,
+    page: page ?? this.page,
+    scrolling: scrolling.present ? scrolling.value : this.scrolling,
+    fit: fit.present ? fit.value : this.fit,
+    turns: turns ?? this.turns,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
   ReadingState copyWithCompanion(ReadingStatesCompanion data) {
     return ReadingState(
       documentId: data.documentId.present
           ? data.documentId.value
           : this.documentId,
       page: data.page.present ? data.page.value : this.page,
+      scrolling: data.scrolling.present ? data.scrolling.value : this.scrolling,
+      fit: data.fit.present ? data.fit.value : this.fit,
+      turns: data.turns.present ? data.turns.value : this.turns,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
   }
@@ -1175,45 +1292,67 @@ class ReadingState extends DataClass implements Insertable<ReadingState> {
     return (StringBuffer('ReadingState(')
           ..write('documentId: $documentId, ')
           ..write('page: $page, ')
+          ..write('scrolling: $scrolling, ')
+          ..write('fit: $fit, ')
+          ..write('turns: $turns, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(documentId, page, updatedAt);
+  int get hashCode =>
+      Object.hash(documentId, page, scrolling, fit, turns, updatedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is ReadingState &&
           other.documentId == this.documentId &&
           other.page == this.page &&
+          other.scrolling == this.scrolling &&
+          other.fit == this.fit &&
+          other.turns == this.turns &&
           other.updatedAt == this.updatedAt);
 }
 
 class ReadingStatesCompanion extends UpdateCompanion<ReadingState> {
   final Value<int> documentId;
   final Value<int> page;
+  final Value<PageScrolling?> scrolling;
+  final Value<PageFit?> fit;
+  final Value<int> turns;
   final Value<DateTime> updatedAt;
   const ReadingStatesCompanion({
     this.documentId = const Value.absent(),
     this.page = const Value.absent(),
+    this.scrolling = const Value.absent(),
+    this.fit = const Value.absent(),
+    this.turns = const Value.absent(),
     this.updatedAt = const Value.absent(),
   });
   ReadingStatesCompanion.insert({
     this.documentId = const Value.absent(),
     required int page,
+    this.scrolling = const Value.absent(),
+    this.fit = const Value.absent(),
+    this.turns = const Value.absent(),
     required DateTime updatedAt,
   }) : page = Value(page),
        updatedAt = Value(updatedAt);
   static Insertable<ReadingState> custom({
     Expression<int>? documentId,
     Expression<int>? page,
+    Expression<String>? scrolling,
+    Expression<String>? fit,
+    Expression<int>? turns,
     Expression<int>? updatedAt,
   }) {
     return RawValuesInsertable({
       if (documentId != null) 'document_id': documentId,
       if (page != null) 'page': page,
+      if (scrolling != null) 'scrolling': scrolling,
+      if (fit != null) 'fit': fit,
+      if (turns != null) 'turns': turns,
       if (updatedAt != null) 'updated_at': updatedAt,
     });
   }
@@ -1221,11 +1360,17 @@ class ReadingStatesCompanion extends UpdateCompanion<ReadingState> {
   ReadingStatesCompanion copyWith({
     Value<int>? documentId,
     Value<int>? page,
+    Value<PageScrolling?>? scrolling,
+    Value<PageFit?>? fit,
+    Value<int>? turns,
     Value<DateTime>? updatedAt,
   }) {
     return ReadingStatesCompanion(
       documentId: documentId ?? this.documentId,
       page: page ?? this.page,
+      scrolling: scrolling ?? this.scrolling,
+      fit: fit ?? this.fit,
+      turns: turns ?? this.turns,
       updatedAt: updatedAt ?? this.updatedAt,
     );
   }
@@ -1238,6 +1383,19 @@ class ReadingStatesCompanion extends UpdateCompanion<ReadingState> {
     }
     if (page.present) {
       map['page'] = Variable<int>(page.value);
+    }
+    if (scrolling.present) {
+      map['scrolling'] = Variable<String>(
+        $ReadingStatesTable.$converterscrollingn.toSql(scrolling.value),
+      );
+    }
+    if (fit.present) {
+      map['fit'] = Variable<String>(
+        $ReadingStatesTable.$converterfitn.toSql(fit.value),
+      );
+    }
+    if (turns.present) {
+      map['turns'] = Variable<int>(turns.value);
     }
     if (updatedAt.present) {
       map['updated_at'] = Variable<int>(
@@ -1252,6 +1410,9 @@ class ReadingStatesCompanion extends UpdateCompanion<ReadingState> {
     return (StringBuffer('ReadingStatesCompanion(')
           ..write('documentId: $documentId, ')
           ..write('page: $page, ')
+          ..write('scrolling: $scrolling, ')
+          ..write('fit: $fit, ')
+          ..write('turns: $turns, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
@@ -1839,12 +2000,18 @@ typedef $$ReadingStatesTableCreateCompanionBuilder =
     ReadingStatesCompanion Function({
       Value<int> documentId,
       required int page,
+      Value<PageScrolling?> scrolling,
+      Value<PageFit?> fit,
+      Value<int> turns,
       required DateTime updatedAt,
     });
 typedef $$ReadingStatesTableUpdateCompanionBuilder =
     ReadingStatesCompanion Function({
       Value<int> documentId,
       Value<int> page,
+      Value<PageScrolling?> scrolling,
+      Value<PageFit?> fit,
+      Value<int> turns,
       Value<DateTime> updatedAt,
     });
 
@@ -1886,6 +2053,23 @@ class $$ReadingStatesTableFilterComposer
   });
   ColumnFilters<int> get page => $composableBuilder(
     column: $table.page,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<PageScrolling?, PageScrolling, String>
+  get scrolling => $composableBuilder(
+    column: $table.scrolling,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<PageFit?, PageFit, String> get fit =>
+      $composableBuilder(
+        column: $table.fit,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<int> get turns => $composableBuilder(
+    column: $table.turns,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1933,6 +2117,21 @@ class $$ReadingStatesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get scrolling => $composableBuilder(
+    column: $table.scrolling,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fit => $composableBuilder(
+    column: $table.fit,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get turns => $composableBuilder(
+    column: $table.turns,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
@@ -1973,6 +2172,15 @@ class $$ReadingStatesTableAnnotationComposer
   });
   GeneratedColumn<int> get page =>
       $composableBuilder(column: $table.page, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<PageScrolling?, String> get scrolling =>
+      $composableBuilder(column: $table.scrolling, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<PageFit?, String> get fit =>
+      $composableBuilder(column: $table.fit, builder: (column) => column);
+
+  GeneratedColumn<int> get turns =>
+      $composableBuilder(column: $table.turns, builder: (column) => column);
 
   GeneratedColumnWithTypeConverter<DateTime, int> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
@@ -2033,20 +2241,32 @@ class $$ReadingStatesTableTableManager
               ({
                 Value<int> documentId = const Value.absent(),
                 Value<int> page = const Value.absent(),
+                Value<PageScrolling?> scrolling = const Value.absent(),
+                Value<PageFit?> fit = const Value.absent(),
+                Value<int> turns = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => ReadingStatesCompanion(
                 documentId: documentId,
                 page: page,
+                scrolling: scrolling,
+                fit: fit,
+                turns: turns,
                 updatedAt: updatedAt,
               ),
           createCompanionCallback:
               ({
                 Value<int> documentId = const Value.absent(),
                 required int page,
+                Value<PageScrolling?> scrolling = const Value.absent(),
+                Value<PageFit?> fit = const Value.absent(),
+                Value<int> turns = const Value.absent(),
                 required DateTime updatedAt,
               }) => ReadingStatesCompanion.insert(
                 documentId: documentId,
                 page: page,
+                scrolling: scrolling,
+                fit: fit,
+                turns: turns,
                 updatedAt: updatedAt,
               ),
           withReferenceMapper: (p0) => p0

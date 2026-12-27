@@ -12,6 +12,15 @@ import 'fake_access.dart';
 final threePages = File('test/fixtures/three-pages.pdf');
 final lockedPdf = File('test/fixtures/locked.pdf');
 
+/// Six pages with text, an outline and links.
+final handbook = File('test/fixtures/handbook.pdf');
+
+/// Two pages with a picture and no text.
+final scan = File('test/fixtures/scan.pdf');
+
+/// The handbook, with copying and printing forbidden.
+final restricted = File('test/fixtures/restricted.pdf');
+
 /// A repository on real files and a real database, with other apps faked.
 class TestLibrary {
   TestLibrary({int copyBudget = 1 << 30, int thumbnailLimit = 300})
@@ -31,6 +40,7 @@ class TestLibrary {
 
   Directory get copies => Directory('${folder.path}/copies');
   Directory get thumbnails => Directory('${folder.path}/thumbnails');
+  Directory get printing => Directory('${folder.path}/printing');
   List<String> namesIn(Directory directory) => directory.existsSync()
       ? directory.listSync().map((file) => file.uri.pathSegments.last).toList()
       : [];
@@ -47,6 +57,7 @@ class TestLibrary {
       access: access,
       copies: copies,
       thumbnails: thumbnails,
+      printing: printing,
       copyBudget: copyBudget,
       thumbnailLimit: thumbnailLimit,
       clock: () => now,

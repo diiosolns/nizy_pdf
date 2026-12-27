@@ -13,6 +13,7 @@ import 'app/routes.dart';
 import 'data/database/library_database.dart';
 import 'data/documents/document_access.dart';
 import 'data/documents/document_repository.dart';
+import 'data/pdf/pdf_engine.dart';
 import 'data/settings/settings_repository.dart';
 
 Future<void> main() async {
@@ -41,6 +42,7 @@ Future<void> main() async {
     access: access,
     copies: Directory(p.join(library.path, 'copies')),
     thumbnails: Directory(p.join(cache.path, 'thumbnails')),
+    printing: Directory(p.join(cache.path, 'printing')),
   );
 
   runApp(
@@ -58,4 +60,5 @@ Future<void> main() async {
     ),
   );
   unawaited(documents.cleanUp());
+  unawaited(PdfEngine.cleanUp());
 }

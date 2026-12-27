@@ -1,7 +1,10 @@
+import 'dart:io';
+import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' as p;
 import 'package:pdfrx/pdfrx.dart';
 
 import '../documents/document_failure.dart';
@@ -32,6 +35,60 @@ class OpenPdf {
   int get pageCount => pdf.pages.length;
   int get sizeBytes => _source.size;
 
+  /// What the author allows. An unprotected document allows everything.
+  bool get allowsCopying => pdf.permissions?.allowsCopying ?? true;
+  bool get allowsPrinting => pdf.permissions?.allowsPrinting ?? true;
+
+  /// The pages as the file has them, while the view is turned.
+  List<PdfPage>? _unturned;
+
+  late final Future<List<PdfOutlineNode>> outline = pdf.loadOutline();
+
+  /// Shows every page turned by [turns] quarters to the right. The file does
+  /// not change.
+  Future<void> turn(int turns) async {
+    if (turns == 0 && _unturned == null) return;
+    // The turn adds to each page's own rotation, which is known once loaded.
+    await pdf.loadPagesProgressively<void>();
+    final pages = _unturned ??= pdf.pages;
+    pdf.pages = [
+      for (final page in pages) page.rotatedBy(PdfPageRotation.values[turns]),
+    ];
+    if (turns == 0) _unturned = null;
+  }
+
+  /// Whether any page has text. A scan has only pictures. With [near], only a
+  /// few pages from that one on are looked at.
+  Future<bool> hasText({int? near}) async {
+    final first = near ?? 1;
+    final last = near == null ? pageCount : min(near + 3, pageCount);
+    final numbers = [for (var n = first; n <= last; n++) n];
+    await pdf.loadPageMetadata(pageNumbers: numbers);
+    final texts = PdfPageSearchTextCache.forDocument(pdf);
+    for (final number in numbers) {
+      final text = await texts.load(pdf.pages[number - 1]);
+      if (text != null && text.trim().isNotEmpty) return true;
+    }
+    return false;
+  }
+
+  /// Writes a copy that needs no password.
+  Future<void> writeUnlocked(String path) async {
+    // Saving would make a turned view part of the file.
+    final turned = pdf.pages;
+    if (_unturned case final pages?) pdf.pages = pages;
+    final file = await File(path).open(mode: FileMode.writeOnly);
+    try {
+      await pdf.saveTo((chunk, _) async {
+        await file.writeFrom(chunk);
+        return chunk.length;
+      }, removeSecurity: true);
+    } finally {
+      await file.close();
+      if (_unturned != null) pdf.pages = turned;
+    }
+  }
+
   Future<void> close() async {
     await pdf.dispose();
     _source.close();
@@ -42,6 +99,23 @@ class OpenPdf {
 class PdfEngine {
   static const _unsupportedSecurity = 5;
   static var _opened = 0;
+
+  /// Deletes unlocked copies that pdfrx was still writing when the app was
+  /// closed.
+  static Future<void> cleanUp() async {
+    final started = DateTime.now();
+    try {
+      await for (final entry in Directory.systemTemp.list()) {
+        if (entry is Directory &&
+            p.basename(entry.path).startsWith('pdfrx-save-') &&
+            (await entry.stat()).modified.isBefore(started)) {
+          await entry.delete(recursive: true);
+        }
+      }
+    } on FileSystemException {
+      // The system clears this folder too.
+    }
+  }
 
   /// Takes over [source] and closes it, also when opening fails.
   Future<OpenPdf> open(
@@ -92,7 +166,8 @@ class PdfEngine {
   Future<Uint8List?> thumbnail(OpenPdf document) async {
     const width = 216;
     const maxHeight = 284;
-    final page = await document.pdf.pages.first.ensureLoaded();
+    final pages = document._unturned ?? document.pdf.pages;
+    final page = await pages.first.ensureLoaded();
     final fullHeight = width * page.height / page.width;
     final image = await page.renderForDisplay(
       width: width,

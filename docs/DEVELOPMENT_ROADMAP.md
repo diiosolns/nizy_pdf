@@ -37,7 +37,7 @@ Each phase ends with updated documents, a report and the owner's approval before
 | Reading straight from an Android content URI works on Linux but is untried on a phone | More copying and slower first open | Try with the Phase 3 test APK; fall back to private copies |
 | `material_ui` is new, and some packages may still use the old library | Mismatched or broken widgets | Use packages without their own widgets where possible; test screens in debug mode |
 | Compression adds about 11 MB or more before store compression | Larger download on low-end phones | Measure in Phase 6, then decide |
-| Printing may load the whole file into memory | Failure on very large files | Test in Phase 4; print through a small native call if needed |
+| Printing may load the whole file into memory | Failure on very large files | Solved in Phase 4: the file goes straight to the system's print screen |
 | Banner near navigation breaks AdMob guidance | Ads limited or account at risk | Banner under the page title |
 
 ## Store rules that affect the plan

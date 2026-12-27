@@ -21,6 +21,7 @@ String problemText(DocumentProblem problem, AppLocalizations l10n) =>
       DocumentProblem.corrupt => l10n.problemCorrupt,
       DocumentProblem.unsupported => l10n.problemUnsupported,
       DocumentProblem.lowStorage => l10n.problemLowStorage,
+      DocumentProblem.cannotPrint => l10n.problemCannotPrint,
       DocumentProblem.unknown => l10n.problemUnknown,
     };
 
@@ -29,7 +30,7 @@ void openDocument(BuildContext context, DocumentSummary document) =>
 
 /// Lets the user choose a file and shows it.
 Future<void> pickAndOpen(BuildContext context, WidgetRef ref) =>
-    _guard(context, () async {
+    guardDocument(context, () async {
       final uri = await ref.read(documentAccessProvider).pick();
       if (uri != null && context.mounted) {
         unawaited(context.push(Routes.file(uri)));
@@ -41,7 +42,7 @@ Future<void> pickAndOpen(BuildContext context, WidgetRef ref) =>
 Future<bool> findDocument(BuildContext context, WidgetRef ref, int id) async {
   var found = false;
   final documents = ref.read(documentRepositoryProvider);
-  await _guard(context, () async {
+  await guardDocument(context, () async {
     final uri = await ref.read(documentAccessProvider).pick();
     if (uri == null) return;
     await documents.relink(id, uri);
@@ -108,13 +109,13 @@ Future<void> showDocumentMenu(
     case _Action.find:
       await findDocument(context, ref, document.id);
     case _Action.share:
-      await _guard(context, () => documents.share(document.id));
+      await guardDocument(context, () => documents.share(document.id));
     case _Action.rename:
       final name = await showRenameDialog(context, document.name);
       if (name == null || !context.mounted) return;
-      await _guard(context, () => documents.rename(document.id, name));
+      await guardDocument(context, () => documents.rename(document.id, name));
     case _Action.information:
-      await _showInformation(context, document);
+      await showInformation(context, document);
     case _Action.remove:
       await _remove(context, documents, document);
   }
@@ -158,7 +159,7 @@ Future<void> _remove(
   );
 }
 
-Future<void> _showInformation(BuildContext context, DocumentSummary document) {
+Future<void> showInformation(BuildContext context, DocumentSummary document) {
   final l10n = AppLocalizations.of(context);
   final date = DateFormat.yMMMd(l10n.localeName).add_jm();
   final facts = {
@@ -241,7 +242,7 @@ class _SheetFrame extends StatelessWidget {
 }
 
 /// Shows a failure as a short message instead of throwing it.
-Future<void> _guard(
+Future<void> guardDocument(
   BuildContext context,
   Future<void> Function() action,
 ) async {

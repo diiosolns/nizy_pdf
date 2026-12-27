@@ -6,7 +6,7 @@ import 'dart:typed_data' as i2;
 //
 import 'package:drift/drift.dart';
 
-class Documents extends Table with TableInfo {
+class Documents extends Table with TableInfo<Documents, DocumentsData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -180,8 +180,78 @@ class Documents extends Table with TableInfo {
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
+  DocumentsData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DocumentsData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      sourceUri: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_uri'],
+      ),
+      bookmark: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}bookmark'],
+      ),
+      privateFile: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}private_file'],
+      ),
+      access: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}access'],
+      )!,
+      displayName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}display_name'],
+      )!,
+      sizeBytes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}size_bytes'],
+      ),
+      modifiedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}modified_at'],
+      ),
+      pageCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}page_count'],
+      ),
+      locked: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}locked'],
+      )!,
+      fingerprint: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}fingerprint'],
+      ),
+      thumbnailFile: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}thumbnail_file'],
+      ),
+      missing: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}missing'],
+      )!,
+      addedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}added_at'],
+      )!,
+      lastOpenedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}last_opened_at'],
+      ),
+      inHistory: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}in_history'],
+      )!,
+      favouritedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}favourited_at'],
+      ),
+    );
   }
 
   @override
@@ -193,7 +263,541 @@ class Documents extends Table with TableInfo {
   bool get dontWriteConstraints => true;
 }
 
-class ReadingStates extends Table with TableInfo {
+class DocumentsData extends DataClass implements Insertable<DocumentsData> {
+  final int id;
+  final String? sourceUri;
+  final i2.Uint8List? bookmark;
+  final String? privateFile;
+  final String access;
+  final String displayName;
+  final int? sizeBytes;
+  final int? modifiedAt;
+  final int? pageCount;
+  final int locked;
+  final String? fingerprint;
+  final String? thumbnailFile;
+  final int missing;
+  final int addedAt;
+  final int? lastOpenedAt;
+  final int inHistory;
+  final int? favouritedAt;
+  const DocumentsData({
+    required this.id,
+    this.sourceUri,
+    this.bookmark,
+    this.privateFile,
+    required this.access,
+    required this.displayName,
+    this.sizeBytes,
+    this.modifiedAt,
+    this.pageCount,
+    required this.locked,
+    this.fingerprint,
+    this.thumbnailFile,
+    required this.missing,
+    required this.addedAt,
+    this.lastOpenedAt,
+    required this.inHistory,
+    this.favouritedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    if (!nullToAbsent || sourceUri != null) {
+      map['source_uri'] = Variable<String>(sourceUri);
+    }
+    if (!nullToAbsent || bookmark != null) {
+      map['bookmark'] = Variable<i2.Uint8List>(bookmark);
+    }
+    if (!nullToAbsent || privateFile != null) {
+      map['private_file'] = Variable<String>(privateFile);
+    }
+    map['access'] = Variable<String>(access);
+    map['display_name'] = Variable<String>(displayName);
+    if (!nullToAbsent || sizeBytes != null) {
+      map['size_bytes'] = Variable<int>(sizeBytes);
+    }
+    if (!nullToAbsent || modifiedAt != null) {
+      map['modified_at'] = Variable<int>(modifiedAt);
+    }
+    if (!nullToAbsent || pageCount != null) {
+      map['page_count'] = Variable<int>(pageCount);
+    }
+    map['locked'] = Variable<int>(locked);
+    if (!nullToAbsent || fingerprint != null) {
+      map['fingerprint'] = Variable<String>(fingerprint);
+    }
+    if (!nullToAbsent || thumbnailFile != null) {
+      map['thumbnail_file'] = Variable<String>(thumbnailFile);
+    }
+    map['missing'] = Variable<int>(missing);
+    map['added_at'] = Variable<int>(addedAt);
+    if (!nullToAbsent || lastOpenedAt != null) {
+      map['last_opened_at'] = Variable<int>(lastOpenedAt);
+    }
+    map['in_history'] = Variable<int>(inHistory);
+    if (!nullToAbsent || favouritedAt != null) {
+      map['favourited_at'] = Variable<int>(favouritedAt);
+    }
+    return map;
+  }
+
+  DocumentsCompanion toCompanion(bool nullToAbsent) {
+    return DocumentsCompanion(
+      id: Value(id),
+      sourceUri: sourceUri == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceUri),
+      bookmark: bookmark == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bookmark),
+      privateFile: privateFile == null && nullToAbsent
+          ? const Value.absent()
+          : Value(privateFile),
+      access: Value(access),
+      displayName: Value(displayName),
+      sizeBytes: sizeBytes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sizeBytes),
+      modifiedAt: modifiedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(modifiedAt),
+      pageCount: pageCount == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pageCount),
+      locked: Value(locked),
+      fingerprint: fingerprint == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fingerprint),
+      thumbnailFile: thumbnailFile == null && nullToAbsent
+          ? const Value.absent()
+          : Value(thumbnailFile),
+      missing: Value(missing),
+      addedAt: Value(addedAt),
+      lastOpenedAt: lastOpenedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastOpenedAt),
+      inHistory: Value(inHistory),
+      favouritedAt: favouritedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(favouritedAt),
+    );
+  }
+
+  factory DocumentsData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DocumentsData(
+      id: serializer.fromJson<int>(json['id']),
+      sourceUri: serializer.fromJson<String?>(json['sourceUri']),
+      bookmark: serializer.fromJson<i2.Uint8List?>(json['bookmark']),
+      privateFile: serializer.fromJson<String?>(json['privateFile']),
+      access: serializer.fromJson<String>(json['access']),
+      displayName: serializer.fromJson<String>(json['displayName']),
+      sizeBytes: serializer.fromJson<int?>(json['sizeBytes']),
+      modifiedAt: serializer.fromJson<int?>(json['modifiedAt']),
+      pageCount: serializer.fromJson<int?>(json['pageCount']),
+      locked: serializer.fromJson<int>(json['locked']),
+      fingerprint: serializer.fromJson<String?>(json['fingerprint']),
+      thumbnailFile: serializer.fromJson<String?>(json['thumbnailFile']),
+      missing: serializer.fromJson<int>(json['missing']),
+      addedAt: serializer.fromJson<int>(json['addedAt']),
+      lastOpenedAt: serializer.fromJson<int?>(json['lastOpenedAt']),
+      inHistory: serializer.fromJson<int>(json['inHistory']),
+      favouritedAt: serializer.fromJson<int?>(json['favouritedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'sourceUri': serializer.toJson<String?>(sourceUri),
+      'bookmark': serializer.toJson<i2.Uint8List?>(bookmark),
+      'privateFile': serializer.toJson<String?>(privateFile),
+      'access': serializer.toJson<String>(access),
+      'displayName': serializer.toJson<String>(displayName),
+      'sizeBytes': serializer.toJson<int?>(sizeBytes),
+      'modifiedAt': serializer.toJson<int?>(modifiedAt),
+      'pageCount': serializer.toJson<int?>(pageCount),
+      'locked': serializer.toJson<int>(locked),
+      'fingerprint': serializer.toJson<String?>(fingerprint),
+      'thumbnailFile': serializer.toJson<String?>(thumbnailFile),
+      'missing': serializer.toJson<int>(missing),
+      'addedAt': serializer.toJson<int>(addedAt),
+      'lastOpenedAt': serializer.toJson<int?>(lastOpenedAt),
+      'inHistory': serializer.toJson<int>(inHistory),
+      'favouritedAt': serializer.toJson<int?>(favouritedAt),
+    };
+  }
+
+  DocumentsData copyWith({
+    int? id,
+    Value<String?> sourceUri = const Value.absent(),
+    Value<i2.Uint8List?> bookmark = const Value.absent(),
+    Value<String?> privateFile = const Value.absent(),
+    String? access,
+    String? displayName,
+    Value<int?> sizeBytes = const Value.absent(),
+    Value<int?> modifiedAt = const Value.absent(),
+    Value<int?> pageCount = const Value.absent(),
+    int? locked,
+    Value<String?> fingerprint = const Value.absent(),
+    Value<String?> thumbnailFile = const Value.absent(),
+    int? missing,
+    int? addedAt,
+    Value<int?> lastOpenedAt = const Value.absent(),
+    int? inHistory,
+    Value<int?> favouritedAt = const Value.absent(),
+  }) => DocumentsData(
+    id: id ?? this.id,
+    sourceUri: sourceUri.present ? sourceUri.value : this.sourceUri,
+    bookmark: bookmark.present ? bookmark.value : this.bookmark,
+    privateFile: privateFile.present ? privateFile.value : this.privateFile,
+    access: access ?? this.access,
+    displayName: displayName ?? this.displayName,
+    sizeBytes: sizeBytes.present ? sizeBytes.value : this.sizeBytes,
+    modifiedAt: modifiedAt.present ? modifiedAt.value : this.modifiedAt,
+    pageCount: pageCount.present ? pageCount.value : this.pageCount,
+    locked: locked ?? this.locked,
+    fingerprint: fingerprint.present ? fingerprint.value : this.fingerprint,
+    thumbnailFile: thumbnailFile.present
+        ? thumbnailFile.value
+        : this.thumbnailFile,
+    missing: missing ?? this.missing,
+    addedAt: addedAt ?? this.addedAt,
+    lastOpenedAt: lastOpenedAt.present ? lastOpenedAt.value : this.lastOpenedAt,
+    inHistory: inHistory ?? this.inHistory,
+    favouritedAt: favouritedAt.present ? favouritedAt.value : this.favouritedAt,
+  );
+  DocumentsData copyWithCompanion(DocumentsCompanion data) {
+    return DocumentsData(
+      id: data.id.present ? data.id.value : this.id,
+      sourceUri: data.sourceUri.present ? data.sourceUri.value : this.sourceUri,
+      bookmark: data.bookmark.present ? data.bookmark.value : this.bookmark,
+      privateFile: data.privateFile.present
+          ? data.privateFile.value
+          : this.privateFile,
+      access: data.access.present ? data.access.value : this.access,
+      displayName: data.displayName.present
+          ? data.displayName.value
+          : this.displayName,
+      sizeBytes: data.sizeBytes.present ? data.sizeBytes.value : this.sizeBytes,
+      modifiedAt: data.modifiedAt.present
+          ? data.modifiedAt.value
+          : this.modifiedAt,
+      pageCount: data.pageCount.present ? data.pageCount.value : this.pageCount,
+      locked: data.locked.present ? data.locked.value : this.locked,
+      fingerprint: data.fingerprint.present
+          ? data.fingerprint.value
+          : this.fingerprint,
+      thumbnailFile: data.thumbnailFile.present
+          ? data.thumbnailFile.value
+          : this.thumbnailFile,
+      missing: data.missing.present ? data.missing.value : this.missing,
+      addedAt: data.addedAt.present ? data.addedAt.value : this.addedAt,
+      lastOpenedAt: data.lastOpenedAt.present
+          ? data.lastOpenedAt.value
+          : this.lastOpenedAt,
+      inHistory: data.inHistory.present ? data.inHistory.value : this.inHistory,
+      favouritedAt: data.favouritedAt.present
+          ? data.favouritedAt.value
+          : this.favouritedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DocumentsData(')
+          ..write('id: $id, ')
+          ..write('sourceUri: $sourceUri, ')
+          ..write('bookmark: $bookmark, ')
+          ..write('privateFile: $privateFile, ')
+          ..write('access: $access, ')
+          ..write('displayName: $displayName, ')
+          ..write('sizeBytes: $sizeBytes, ')
+          ..write('modifiedAt: $modifiedAt, ')
+          ..write('pageCount: $pageCount, ')
+          ..write('locked: $locked, ')
+          ..write('fingerprint: $fingerprint, ')
+          ..write('thumbnailFile: $thumbnailFile, ')
+          ..write('missing: $missing, ')
+          ..write('addedAt: $addedAt, ')
+          ..write('lastOpenedAt: $lastOpenedAt, ')
+          ..write('inHistory: $inHistory, ')
+          ..write('favouritedAt: $favouritedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    sourceUri,
+    $driftBlobEquality.hash(bookmark),
+    privateFile,
+    access,
+    displayName,
+    sizeBytes,
+    modifiedAt,
+    pageCount,
+    locked,
+    fingerprint,
+    thumbnailFile,
+    missing,
+    addedAt,
+    lastOpenedAt,
+    inHistory,
+    favouritedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DocumentsData &&
+          other.id == this.id &&
+          other.sourceUri == this.sourceUri &&
+          $driftBlobEquality.equals(other.bookmark, this.bookmark) &&
+          other.privateFile == this.privateFile &&
+          other.access == this.access &&
+          other.displayName == this.displayName &&
+          other.sizeBytes == this.sizeBytes &&
+          other.modifiedAt == this.modifiedAt &&
+          other.pageCount == this.pageCount &&
+          other.locked == this.locked &&
+          other.fingerprint == this.fingerprint &&
+          other.thumbnailFile == this.thumbnailFile &&
+          other.missing == this.missing &&
+          other.addedAt == this.addedAt &&
+          other.lastOpenedAt == this.lastOpenedAt &&
+          other.inHistory == this.inHistory &&
+          other.favouritedAt == this.favouritedAt);
+}
+
+class DocumentsCompanion extends UpdateCompanion<DocumentsData> {
+  final Value<int> id;
+  final Value<String?> sourceUri;
+  final Value<i2.Uint8List?> bookmark;
+  final Value<String?> privateFile;
+  final Value<String> access;
+  final Value<String> displayName;
+  final Value<int?> sizeBytes;
+  final Value<int?> modifiedAt;
+  final Value<int?> pageCount;
+  final Value<int> locked;
+  final Value<String?> fingerprint;
+  final Value<String?> thumbnailFile;
+  final Value<int> missing;
+  final Value<int> addedAt;
+  final Value<int?> lastOpenedAt;
+  final Value<int> inHistory;
+  final Value<int?> favouritedAt;
+  const DocumentsCompanion({
+    this.id = const Value.absent(),
+    this.sourceUri = const Value.absent(),
+    this.bookmark = const Value.absent(),
+    this.privateFile = const Value.absent(),
+    this.access = const Value.absent(),
+    this.displayName = const Value.absent(),
+    this.sizeBytes = const Value.absent(),
+    this.modifiedAt = const Value.absent(),
+    this.pageCount = const Value.absent(),
+    this.locked = const Value.absent(),
+    this.fingerprint = const Value.absent(),
+    this.thumbnailFile = const Value.absent(),
+    this.missing = const Value.absent(),
+    this.addedAt = const Value.absent(),
+    this.lastOpenedAt = const Value.absent(),
+    this.inHistory = const Value.absent(),
+    this.favouritedAt = const Value.absent(),
+  });
+  DocumentsCompanion.insert({
+    this.id = const Value.absent(),
+    this.sourceUri = const Value.absent(),
+    this.bookmark = const Value.absent(),
+    this.privateFile = const Value.absent(),
+    required String access,
+    required String displayName,
+    this.sizeBytes = const Value.absent(),
+    this.modifiedAt = const Value.absent(),
+    this.pageCount = const Value.absent(),
+    this.locked = const Value.absent(),
+    this.fingerprint = const Value.absent(),
+    this.thumbnailFile = const Value.absent(),
+    this.missing = const Value.absent(),
+    required int addedAt,
+    this.lastOpenedAt = const Value.absent(),
+    this.inHistory = const Value.absent(),
+    this.favouritedAt = const Value.absent(),
+  }) : access = Value(access),
+       displayName = Value(displayName),
+       addedAt = Value(addedAt);
+  static Insertable<DocumentsData> custom({
+    Expression<int>? id,
+    Expression<String>? sourceUri,
+    Expression<i2.Uint8List>? bookmark,
+    Expression<String>? privateFile,
+    Expression<String>? access,
+    Expression<String>? displayName,
+    Expression<int>? sizeBytes,
+    Expression<int>? modifiedAt,
+    Expression<int>? pageCount,
+    Expression<int>? locked,
+    Expression<String>? fingerprint,
+    Expression<String>? thumbnailFile,
+    Expression<int>? missing,
+    Expression<int>? addedAt,
+    Expression<int>? lastOpenedAt,
+    Expression<int>? inHistory,
+    Expression<int>? favouritedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (sourceUri != null) 'source_uri': sourceUri,
+      if (bookmark != null) 'bookmark': bookmark,
+      if (privateFile != null) 'private_file': privateFile,
+      if (access != null) 'access': access,
+      if (displayName != null) 'display_name': displayName,
+      if (sizeBytes != null) 'size_bytes': sizeBytes,
+      if (modifiedAt != null) 'modified_at': modifiedAt,
+      if (pageCount != null) 'page_count': pageCount,
+      if (locked != null) 'locked': locked,
+      if (fingerprint != null) 'fingerprint': fingerprint,
+      if (thumbnailFile != null) 'thumbnail_file': thumbnailFile,
+      if (missing != null) 'missing': missing,
+      if (addedAt != null) 'added_at': addedAt,
+      if (lastOpenedAt != null) 'last_opened_at': lastOpenedAt,
+      if (inHistory != null) 'in_history': inHistory,
+      if (favouritedAt != null) 'favourited_at': favouritedAt,
+    });
+  }
+
+  DocumentsCompanion copyWith({
+    Value<int>? id,
+    Value<String?>? sourceUri,
+    Value<i2.Uint8List?>? bookmark,
+    Value<String?>? privateFile,
+    Value<String>? access,
+    Value<String>? displayName,
+    Value<int?>? sizeBytes,
+    Value<int?>? modifiedAt,
+    Value<int?>? pageCount,
+    Value<int>? locked,
+    Value<String?>? fingerprint,
+    Value<String?>? thumbnailFile,
+    Value<int>? missing,
+    Value<int>? addedAt,
+    Value<int?>? lastOpenedAt,
+    Value<int>? inHistory,
+    Value<int?>? favouritedAt,
+  }) {
+    return DocumentsCompanion(
+      id: id ?? this.id,
+      sourceUri: sourceUri ?? this.sourceUri,
+      bookmark: bookmark ?? this.bookmark,
+      privateFile: privateFile ?? this.privateFile,
+      access: access ?? this.access,
+      displayName: displayName ?? this.displayName,
+      sizeBytes: sizeBytes ?? this.sizeBytes,
+      modifiedAt: modifiedAt ?? this.modifiedAt,
+      pageCount: pageCount ?? this.pageCount,
+      locked: locked ?? this.locked,
+      fingerprint: fingerprint ?? this.fingerprint,
+      thumbnailFile: thumbnailFile ?? this.thumbnailFile,
+      missing: missing ?? this.missing,
+      addedAt: addedAt ?? this.addedAt,
+      lastOpenedAt: lastOpenedAt ?? this.lastOpenedAt,
+      inHistory: inHistory ?? this.inHistory,
+      favouritedAt: favouritedAt ?? this.favouritedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (sourceUri.present) {
+      map['source_uri'] = Variable<String>(sourceUri.value);
+    }
+    if (bookmark.present) {
+      map['bookmark'] = Variable<i2.Uint8List>(bookmark.value);
+    }
+    if (privateFile.present) {
+      map['private_file'] = Variable<String>(privateFile.value);
+    }
+    if (access.present) {
+      map['access'] = Variable<String>(access.value);
+    }
+    if (displayName.present) {
+      map['display_name'] = Variable<String>(displayName.value);
+    }
+    if (sizeBytes.present) {
+      map['size_bytes'] = Variable<int>(sizeBytes.value);
+    }
+    if (modifiedAt.present) {
+      map['modified_at'] = Variable<int>(modifiedAt.value);
+    }
+    if (pageCount.present) {
+      map['page_count'] = Variable<int>(pageCount.value);
+    }
+    if (locked.present) {
+      map['locked'] = Variable<int>(locked.value);
+    }
+    if (fingerprint.present) {
+      map['fingerprint'] = Variable<String>(fingerprint.value);
+    }
+    if (thumbnailFile.present) {
+      map['thumbnail_file'] = Variable<String>(thumbnailFile.value);
+    }
+    if (missing.present) {
+      map['missing'] = Variable<int>(missing.value);
+    }
+    if (addedAt.present) {
+      map['added_at'] = Variable<int>(addedAt.value);
+    }
+    if (lastOpenedAt.present) {
+      map['last_opened_at'] = Variable<int>(lastOpenedAt.value);
+    }
+    if (inHistory.present) {
+      map['in_history'] = Variable<int>(inHistory.value);
+    }
+    if (favouritedAt.present) {
+      map['favourited_at'] = Variable<int>(favouritedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DocumentsCompanion(')
+          ..write('id: $id, ')
+          ..write('sourceUri: $sourceUri, ')
+          ..write('bookmark: $bookmark, ')
+          ..write('privateFile: $privateFile, ')
+          ..write('access: $access, ')
+          ..write('displayName: $displayName, ')
+          ..write('sizeBytes: $sizeBytes, ')
+          ..write('modifiedAt: $modifiedAt, ')
+          ..write('pageCount: $pageCount, ')
+          ..write('locked: $locked, ')
+          ..write('fingerprint: $fingerprint, ')
+          ..write('thumbnailFile: $thumbnailFile, ')
+          ..write('missing: $missing, ')
+          ..write('addedAt: $addedAt, ')
+          ..write('lastOpenedAt: $lastOpenedAt, ')
+          ..write('inHistory: $inHistory, ')
+          ..write('favouritedAt: $favouritedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class ReadingStates extends Table
+    with TableInfo<ReadingStates, ReadingStatesData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -232,8 +836,22 @@ class ReadingStates extends Table with TableInfo {
   @override
   Set<GeneratedColumn> get $primaryKey => {documentId};
   @override
-  Never map(Map<String, dynamic> data, {String? tablePrefix}) {
-    throw UnsupportedError('TableInfo.map in schema verification code');
+  ReadingStatesData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ReadingStatesData(
+      documentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}document_id'],
+      )!,
+      page: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}page'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
   }
 
   @override
@@ -245,6 +863,156 @@ class ReadingStates extends Table with TableInfo {
   List<String> get customConstraints => const ['PRIMARY KEY (document_id)'];
   @override
   bool get dontWriteConstraints => true;
+}
+
+class ReadingStatesData extends DataClass
+    implements Insertable<ReadingStatesData> {
+  final int documentId;
+  final int page;
+  final int updatedAt;
+  const ReadingStatesData({
+    required this.documentId,
+    required this.page,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['document_id'] = Variable<int>(documentId);
+    map['page'] = Variable<int>(page);
+    map['updated_at'] = Variable<int>(updatedAt);
+    return map;
+  }
+
+  ReadingStatesCompanion toCompanion(bool nullToAbsent) {
+    return ReadingStatesCompanion(
+      documentId: Value(documentId),
+      page: Value(page),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory ReadingStatesData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ReadingStatesData(
+      documentId: serializer.fromJson<int>(json['documentId']),
+      page: serializer.fromJson<int>(json['page']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'documentId': serializer.toJson<int>(documentId),
+      'page': serializer.toJson<int>(page),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+    };
+  }
+
+  ReadingStatesData copyWith({int? documentId, int? page, int? updatedAt}) =>
+      ReadingStatesData(
+        documentId: documentId ?? this.documentId,
+        page: page ?? this.page,
+        updatedAt: updatedAt ?? this.updatedAt,
+      );
+  ReadingStatesData copyWithCompanion(ReadingStatesCompanion data) {
+    return ReadingStatesData(
+      documentId: data.documentId.present
+          ? data.documentId.value
+          : this.documentId,
+      page: data.page.present ? data.page.value : this.page,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReadingStatesData(')
+          ..write('documentId: $documentId, ')
+          ..write('page: $page, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(documentId, page, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ReadingStatesData &&
+          other.documentId == this.documentId &&
+          other.page == this.page &&
+          other.updatedAt == this.updatedAt);
+}
+
+class ReadingStatesCompanion extends UpdateCompanion<ReadingStatesData> {
+  final Value<int> documentId;
+  final Value<int> page;
+  final Value<int> updatedAt;
+  const ReadingStatesCompanion({
+    this.documentId = const Value.absent(),
+    this.page = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  ReadingStatesCompanion.insert({
+    this.documentId = const Value.absent(),
+    required int page,
+    required int updatedAt,
+  }) : page = Value(page),
+       updatedAt = Value(updatedAt);
+  static Insertable<ReadingStatesData> custom({
+    Expression<int>? documentId,
+    Expression<int>? page,
+    Expression<int>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (documentId != null) 'document_id': documentId,
+      if (page != null) 'page': page,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  ReadingStatesCompanion copyWith({
+    Value<int>? documentId,
+    Value<int>? page,
+    Value<int>? updatedAt,
+  }) {
+    return ReadingStatesCompanion(
+      documentId: documentId ?? this.documentId,
+      page: page ?? this.page,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (documentId.present) {
+      map['document_id'] = Variable<int>(documentId.value);
+    }
+    if (page.present) {
+      map['page'] = Variable<int>(page.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReadingStatesCompanion(')
+          ..write('documentId: $documentId, ')
+          ..write('page: $page, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
 }
 
 class DatabaseAtV1 extends GeneratedDatabase {

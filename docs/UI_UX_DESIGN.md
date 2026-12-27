@@ -24,11 +24,23 @@ Screenshots of the real app on made-up files, drawn by the test tool, not by a p
 |---|---|---|---|
 | ![](design/phase-3/home-light.png) | ![](design/phase-3/grid-light.png) | ![](design/phase-3/menu-light.png) | ![](design/phase-3/sort-light.png) |
 
-| Search | Reader for now | Password | Problem |
+| Search | Reader in Phase 3 | Password | Problem |
 |---|---|---|---|
 | ![](design/phase-3/search-light.png) | ![](design/phase-3/reader-light.png) | ![](design/phase-3/password-light.png) | ![](design/phase-3/problem-light.png) |
 
-The dark versions are in [design/phase-3](design/phase-3). Sort, search, the menu and file information had no approved layout, so they follow the approved style.
+**Reader, Phase 4**
+
+| Reader | Pages | Outline | View |
+|---|---|---|---|
+| ![](design/phase-4/reader-light.png) | ![](design/phase-4/pages-light.png) | ![](design/phase-4/outline-light.png) | ![](design/phase-4/view-light.png) |
+
+| Search | Low light | Scan without text | Dark theme |
+|---|---|---|---|
+| ![](design/phase-4/find-light.png) | ![](design/phase-4/low-light-light.png) | ![](design/phase-4/scan-light.png) | ![](design/phase-4/reader-dark.png) |
+
+Bookmark joins the bottom bar in Phase 5. In landscape the slider and buttons share one row.
+
+The dark versions are in [design/phase-3](design/phase-3) and [design/phase-4](design/phase-4). Sort, search, the menu and file information had no approved layout, so they follow the approved style.
 
 ## Built in Phase 2
 
@@ -72,7 +84,7 @@ Four tabs, always in this order: Home, Favourites, Tools, Settings. Tablets keep
 
 - **Home:** Open PDF is the only filled button. Continue Reading appears only when a document was read past page 1 and not to the end. That document is also in Recent, so its menu stays within reach.
 - **Rows:** one tap opens. Everything else is in the overflow menu. The star appears on a row only when it is a favourite. A started document shows its page in place of the page count.
-- **Reader:** one tap shows or hides the controls. Low light and page changes take one tap from the bottom bar.
+- **Reader:** one tap shows or hides the controls, and scrolling hides them. They stay while a screen reader is on. Double tap zooms in and back. Back closes the search before the document. Low light and page changes take one tap from the bottom bar.
 - **Missing file:** the row stays, says what happened, and offers Find file. A tap on the row opens the menu, so it can also be removed.
 - **Remove from history:** happens at once for an original. When the app holds the only copy it knows of, it asks first.
 - **Tools:** choose files, adjust, then one button to run. The result screen offers Open and Share.
