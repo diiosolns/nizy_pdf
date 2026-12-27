@@ -30,7 +30,7 @@ Each phase ends with updated documents, a report and the owner's approval before
 
 | Risk | Effect | Plan |
 |---|---|---|
-| The current cloud workspace cannot reach `dl.google.com`, so there is no Android SDK | No Android build can be made or tested there | Allow that host, or build in GitHub Actions or on the owner's computer, before the end of Phase 2 |
+| The cloud workspace can build for Android but cannot run an emulator | Nothing is seen running before it reaches a phone | The owner installs a test APK after each phase |
 | No macOS, iPhone or Apple account available yet | iOS code can be written but not verified | macOS runner for compile checks; a real iPhone for Phase 9 |
 | No low-end Android phone available yet | Speed and memory claims cannot be made | Needed from Phase 4 |
 | Files from messaging apps give temporary access only | Recents would break | Private copy after the first page appears |
@@ -52,7 +52,7 @@ These are checked again in Phases 8 and 10.
 
 | When | What |
 |---|---|
-| Phase 2 | Approval of the layouts; a way to build for Android |
+| Phase 2 | Approval of the layouts (done); a first start on an Android phone |
 | Phase 4 | A low-end Android phone to measure on |
 | Phase 7 | Kiswahili review, developer contact address, a web address for the privacy policy |
 | Phase 8 | AdMob app and ad unit IDs, then approval to activate |
