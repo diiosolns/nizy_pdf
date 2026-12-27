@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only the app's own copies of documents can be shared. -->
+<paths>
+    <files-path name="documents" path="library/copies/" />
+</paths>

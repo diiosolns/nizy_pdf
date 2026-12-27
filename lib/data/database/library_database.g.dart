@@ -1,0 +1,2125 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'library_database.dart';
+
+// ignore_for_file: type=lint
+class $DocumentsTable extends Documents
+    with TableInfo<$DocumentsTable, DocumentRecord> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DocumentsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _sourceUriMeta = const VerificationMeta(
+    'sourceUri',
+  );
+  @override
+  late final GeneratedColumn<String> sourceUri = GeneratedColumn<String>(
+    'source_uri',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  static const VerificationMeta _bookmarkMeta = const VerificationMeta(
+    'bookmark',
+  );
+  @override
+  late final GeneratedColumn<Uint8List> bookmark = GeneratedColumn<Uint8List>(
+    'bookmark',
+    aliasedName,
+    true,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _privateFileMeta = const VerificationMeta(
+    'privateFile',
+  );
+  @override
+  late final GeneratedColumn<String> privateFile = GeneratedColumn<String>(
+    'private_file',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<DocumentAccessKind, String>
+  access = GeneratedColumn<String>(
+    'access',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  ).withConverter<DocumentAccessKind>($DocumentsTable.$converteraccess);
+  static const VerificationMeta _displayNameMeta = const VerificationMeta(
+    'displayName',
+  );
+  @override
+  late final GeneratedColumn<String> displayName = GeneratedColumn<String>(
+    'display_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sizeBytesMeta = const VerificationMeta(
+    'sizeBytes',
+  );
+  @override
+  late final GeneratedColumn<int> sizeBytes = GeneratedColumn<int>(
+    'size_bytes',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<DateTime?, int> modifiedAt =
+      GeneratedColumn<int>(
+        'modified_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+      ).withConverter<DateTime?>($DocumentsTable.$convertermodifiedAtn);
+  static const VerificationMeta _pageCountMeta = const VerificationMeta(
+    'pageCount',
+  );
+  @override
+  late final GeneratedColumn<int> pageCount = GeneratedColumn<int>(
+    'page_count',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lockedMeta = const VerificationMeta('locked');
+  @override
+  late final GeneratedColumn<bool> locked = GeneratedColumn<bool>(
+    'locked',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("locked" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _fingerprintMeta = const VerificationMeta(
+    'fingerprint',
+  );
+  @override
+  late final GeneratedColumn<String> fingerprint = GeneratedColumn<String>(
+    'fingerprint',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _thumbnailFileMeta = const VerificationMeta(
+    'thumbnailFile',
+  );
+  @override
+  late final GeneratedColumn<String> thumbnailFile = GeneratedColumn<String>(
+    'thumbnail_file',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _missingMeta = const VerificationMeta(
+    'missing',
+  );
+  @override
+  late final GeneratedColumn<bool> missing = GeneratedColumn<bool>(
+    'missing',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("missing" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<DateTime, int> addedAt =
+      GeneratedColumn<int>(
+        'added_at',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>($DocumentsTable.$converteraddedAt);
+  @override
+  late final GeneratedColumnWithTypeConverter<DateTime?, int> lastOpenedAt =
+      GeneratedColumn<int>(
+        'last_opened_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+      ).withConverter<DateTime?>($DocumentsTable.$converterlastOpenedAtn);
+  static const VerificationMeta _inHistoryMeta = const VerificationMeta(
+    'inHistory',
+  );
+  @override
+  late final GeneratedColumn<bool> inHistory = GeneratedColumn<bool>(
+    'in_history',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("in_history" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<DateTime?, int> favouritedAt =
+      GeneratedColumn<int>(
+        'favourited_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+      ).withConverter<DateTime?>($DocumentsTable.$converterfavouritedAtn);
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    sourceUri,
+    bookmark,
+    privateFile,
+    access,
+    displayName,
+    sizeBytes,
+    modifiedAt,
+    pageCount,
+    locked,
+    fingerprint,
+    thumbnailFile,
+    missing,
+    addedAt,
+    lastOpenedAt,
+    inHistory,
+    favouritedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'documents';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DocumentRecord> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('source_uri')) {
+      context.handle(
+        _sourceUriMeta,
+        sourceUri.isAcceptableOrUnknown(data['source_uri']!, _sourceUriMeta),
+      );
+    }
+    if (data.containsKey('bookmark')) {
+      context.handle(
+        _bookmarkMeta,
+        bookmark.isAcceptableOrUnknown(data['bookmark']!, _bookmarkMeta),
+      );
+    }
+    if (data.containsKey('private_file')) {
+      context.handle(
+        _privateFileMeta,
+        privateFile.isAcceptableOrUnknown(
+          data['private_file']!,
+          _privateFileMeta,
+        ),
+      );
+    }
+    if (data.containsKey('display_name')) {
+      context.handle(
+        _displayNameMeta,
+        displayName.isAcceptableOrUnknown(
+          data['display_name']!,
+          _displayNameMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_displayNameMeta);
+    }
+    if (data.containsKey('size_bytes')) {
+      context.handle(
+        _sizeBytesMeta,
+        sizeBytes.isAcceptableOrUnknown(data['size_bytes']!, _sizeBytesMeta),
+      );
+    }
+    if (data.containsKey('page_count')) {
+      context.handle(
+        _pageCountMeta,
+        pageCount.isAcceptableOrUnknown(data['page_count']!, _pageCountMeta),
+      );
+    }
+    if (data.containsKey('locked')) {
+      context.handle(
+        _lockedMeta,
+        locked.isAcceptableOrUnknown(data['locked']!, _lockedMeta),
+      );
+    }
+    if (data.containsKey('fingerprint')) {
+      context.handle(
+        _fingerprintMeta,
+        fingerprint.isAcceptableOrUnknown(
+          data['fingerprint']!,
+          _fingerprintMeta,
+        ),
+      );
+    }
+    if (data.containsKey('thumbnail_file')) {
+      context.handle(
+        _thumbnailFileMeta,
+        thumbnailFile.isAcceptableOrUnknown(
+          data['thumbnail_file']!,
+          _thumbnailFileMeta,
+        ),
+      );
+    }
+    if (data.containsKey('missing')) {
+      context.handle(
+        _missingMeta,
+        missing.isAcceptableOrUnknown(data['missing']!, _missingMeta),
+      );
+    }
+    if (data.containsKey('in_history')) {
+      context.handle(
+        _inHistoryMeta,
+        inHistory.isAcceptableOrUnknown(data['in_history']!, _inHistoryMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  DocumentRecord map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DocumentRecord(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      sourceUri: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_uri'],
+      ),
+      bookmark: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}bookmark'],
+      ),
+      privateFile: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}private_file'],
+      ),
+      access: $DocumentsTable.$converteraccess.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}access'],
+        )!,
+      ),
+      displayName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}display_name'],
+      )!,
+      sizeBytes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}size_bytes'],
+      ),
+      modifiedAt: $DocumentsTable.$convertermodifiedAtn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}modified_at'],
+        ),
+      ),
+      pageCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}page_count'],
+      ),
+      locked: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}locked'],
+      )!,
+      fingerprint: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}fingerprint'],
+      ),
+      thumbnailFile: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}thumbnail_file'],
+      ),
+      missing: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}missing'],
+      )!,
+      addedAt: $DocumentsTable.$converteraddedAt.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}added_at'],
+        )!,
+      ),
+      lastOpenedAt: $DocumentsTable.$converterlastOpenedAtn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}last_opened_at'],
+        ),
+      ),
+      inHistory: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}in_history'],
+      )!,
+      favouritedAt: $DocumentsTable.$converterfavouritedAtn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}favourited_at'],
+        ),
+      ),
+    );
+  }
+
+  @override
+  $DocumentsTable createAlias(String alias) {
+    return $DocumentsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<DocumentAccessKind, String, String>
+  $converteraccess = const EnumNameConverter<DocumentAccessKind>(
+    DocumentAccessKind.values,
+  );
+  static TypeConverter<DateTime, int> $convertermodifiedAt = const _UtcMillis();
+  static TypeConverter<DateTime?, int?> $convertermodifiedAtn =
+      NullAwareTypeConverter.wrap($convertermodifiedAt);
+  static TypeConverter<DateTime, int> $converteraddedAt = const _UtcMillis();
+  static TypeConverter<DateTime, int> $converterlastOpenedAt =
+      const _UtcMillis();
+  static TypeConverter<DateTime?, int?> $converterlastOpenedAtn =
+      NullAwareTypeConverter.wrap($converterlastOpenedAt);
+  static TypeConverter<DateTime, int> $converterfavouritedAt =
+      const _UtcMillis();
+  static TypeConverter<DateTime?, int?> $converterfavouritedAtn =
+      NullAwareTypeConverter.wrap($converterfavouritedAt);
+}
+
+class DocumentRecord extends DataClass implements Insertable<DocumentRecord> {
+  final int id;
+
+  /// Android content URI or iOS file URL.
+  final String? sourceUri;
+
+  /// iOS security-scoped bookmark.
+  final Uint8List? bookmark;
+
+  /// File name of the app's own copy. Never a full path, because the iOS
+  /// container moves between installs.
+  final String? privateFile;
+  final DocumentAccessKind access;
+  final String displayName;
+  final int? sizeBytes;
+  final DateTime? modifiedAt;
+  final int? pageCount;
+
+  /// Opening it needs a password.
+  final bool locked;
+
+  /// SHA-256. Calculated only when two files might be the same.
+  final String? fingerprint;
+  final String? thumbnailFile;
+
+  /// The file could not be found the last time the app looked.
+  final bool missing;
+  final DateTime addedAt;
+  final DateTime? lastOpenedAt;
+  final bool inHistory;
+  final DateTime? favouritedAt;
+  const DocumentRecord({
+    required this.id,
+    this.sourceUri,
+    this.bookmark,
+    this.privateFile,
+    required this.access,
+    required this.displayName,
+    this.sizeBytes,
+    this.modifiedAt,
+    this.pageCount,
+    required this.locked,
+    this.fingerprint,
+    this.thumbnailFile,
+    required this.missing,
+    required this.addedAt,
+    this.lastOpenedAt,
+    required this.inHistory,
+    this.favouritedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    if (!nullToAbsent || sourceUri != null) {
+      map['source_uri'] = Variable<String>(sourceUri);
+    }
+    if (!nullToAbsent || bookmark != null) {
+      map['bookmark'] = Variable<Uint8List>(bookmark);
+    }
+    if (!nullToAbsent || privateFile != null) {
+      map['private_file'] = Variable<String>(privateFile);
+    }
+    {
+      map['access'] = Variable<String>(
+        $DocumentsTable.$converteraccess.toSql(access),
+      );
+    }
+    map['display_name'] = Variable<String>(displayName);
+    if (!nullToAbsent || sizeBytes != null) {
+      map['size_bytes'] = Variable<int>(sizeBytes);
+    }
+    if (!nullToAbsent || modifiedAt != null) {
+      map['modified_at'] = Variable<int>(
+        $DocumentsTable.$convertermodifiedAtn.toSql(modifiedAt),
+      );
+    }
+    if (!nullToAbsent || pageCount != null) {
+      map['page_count'] = Variable<int>(pageCount);
+    }
+    map['locked'] = Variable<bool>(locked);
+    if (!nullToAbsent || fingerprint != null) {
+      map['fingerprint'] = Variable<String>(fingerprint);
+    }
+    if (!nullToAbsent || thumbnailFile != null) {
+      map['thumbnail_file'] = Variable<String>(thumbnailFile);
+    }
+    map['missing'] = Variable<bool>(missing);
+    {
+      map['added_at'] = Variable<int>(
+        $DocumentsTable.$converteraddedAt.toSql(addedAt),
+      );
+    }
+    if (!nullToAbsent || lastOpenedAt != null) {
+      map['last_opened_at'] = Variable<int>(
+        $DocumentsTable.$converterlastOpenedAtn.toSql(lastOpenedAt),
+      );
+    }
+    map['in_history'] = Variable<bool>(inHistory);
+    if (!nullToAbsent || favouritedAt != null) {
+      map['favourited_at'] = Variable<int>(
+        $DocumentsTable.$converterfavouritedAtn.toSql(favouritedAt),
+      );
+    }
+    return map;
+  }
+
+  DocumentsCompanion toCompanion(bool nullToAbsent) {
+    return DocumentsCompanion(
+      id: Value(id),
+      sourceUri: sourceUri == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceUri),
+      bookmark: bookmark == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bookmark),
+      privateFile: privateFile == null && nullToAbsent
+          ? const Value.absent()
+          : Value(privateFile),
+      access: Value(access),
+      displayName: Value(displayName),
+      sizeBytes: sizeBytes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sizeBytes),
+      modifiedAt: modifiedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(modifiedAt),
+      pageCount: pageCount == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pageCount),
+      locked: Value(locked),
+      fingerprint: fingerprint == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fingerprint),
+      thumbnailFile: thumbnailFile == null && nullToAbsent
+          ? const Value.absent()
+          : Value(thumbnailFile),
+      missing: Value(missing),
+      addedAt: Value(addedAt),
+      lastOpenedAt: lastOpenedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastOpenedAt),
+      inHistory: Value(inHistory),
+      favouritedAt: favouritedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(favouritedAt),
+    );
+  }
+
+  factory DocumentRecord.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DocumentRecord(
+      id: serializer.fromJson<int>(json['id']),
+      sourceUri: serializer.fromJson<String?>(json['sourceUri']),
+      bookmark: serializer.fromJson<Uint8List?>(json['bookmark']),
+      privateFile: serializer.fromJson<String?>(json['privateFile']),
+      access: $DocumentsTable.$converteraccess.fromJson(
+        serializer.fromJson<String>(json['access']),
+      ),
+      displayName: serializer.fromJson<String>(json['displayName']),
+      sizeBytes: serializer.fromJson<int?>(json['sizeBytes']),
+      modifiedAt: serializer.fromJson<DateTime?>(json['modifiedAt']),
+      pageCount: serializer.fromJson<int?>(json['pageCount']),
+      locked: serializer.fromJson<bool>(json['locked']),
+      fingerprint: serializer.fromJson<String?>(json['fingerprint']),
+      thumbnailFile: serializer.fromJson<String?>(json['thumbnailFile']),
+      missing: serializer.fromJson<bool>(json['missing']),
+      addedAt: serializer.fromJson<DateTime>(json['addedAt']),
+      lastOpenedAt: serializer.fromJson<DateTime?>(json['lastOpenedAt']),
+      inHistory: serializer.fromJson<bool>(json['inHistory']),
+      favouritedAt: serializer.fromJson<DateTime?>(json['favouritedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'sourceUri': serializer.toJson<String?>(sourceUri),
+      'bookmark': serializer.toJson<Uint8List?>(bookmark),
+      'privateFile': serializer.toJson<String?>(privateFile),
+      'access': serializer.toJson<String>(
+        $DocumentsTable.$converteraccess.toJson(access),
+      ),
+      'displayName': serializer.toJson<String>(displayName),
+      'sizeBytes': serializer.toJson<int?>(sizeBytes),
+      'modifiedAt': serializer.toJson<DateTime?>(modifiedAt),
+      'pageCount': serializer.toJson<int?>(pageCount),
+      'locked': serializer.toJson<bool>(locked),
+      'fingerprint': serializer.toJson<String?>(fingerprint),
+      'thumbnailFile': serializer.toJson<String?>(thumbnailFile),
+      'missing': serializer.toJson<bool>(missing),
+      'addedAt': serializer.toJson<DateTime>(addedAt),
+      'lastOpenedAt': serializer.toJson<DateTime?>(lastOpenedAt),
+      'inHistory': serializer.toJson<bool>(inHistory),
+      'favouritedAt': serializer.toJson<DateTime?>(favouritedAt),
+    };
+  }
+
+  DocumentRecord copyWith({
+    int? id,
+    Value<String?> sourceUri = const Value.absent(),
+    Value<Uint8List?> bookmark = const Value.absent(),
+    Value<String?> privateFile = const Value.absent(),
+    DocumentAccessKind? access,
+    String? displayName,
+    Value<int?> sizeBytes = const Value.absent(),
+    Value<DateTime?> modifiedAt = const Value.absent(),
+    Value<int?> pageCount = const Value.absent(),
+    bool? locked,
+    Value<String?> fingerprint = const Value.absent(),
+    Value<String?> thumbnailFile = const Value.absent(),
+    bool? missing,
+    DateTime? addedAt,
+    Value<DateTime?> lastOpenedAt = const Value.absent(),
+    bool? inHistory,
+    Value<DateTime?> favouritedAt = const Value.absent(),
+  }) => DocumentRecord(
+    id: id ?? this.id,
+    sourceUri: sourceUri.present ? sourceUri.value : this.sourceUri,
+    bookmark: bookmark.present ? bookmark.value : this.bookmark,
+    privateFile: privateFile.present ? privateFile.value : this.privateFile,
+    access: access ?? this.access,
+    displayName: displayName ?? this.displayName,
+    sizeBytes: sizeBytes.present ? sizeBytes.value : this.sizeBytes,
+    modifiedAt: modifiedAt.present ? modifiedAt.value : this.modifiedAt,
+    pageCount: pageCount.present ? pageCount.value : this.pageCount,
+    locked: locked ?? this.locked,
+    fingerprint: fingerprint.present ? fingerprint.value : this.fingerprint,
+    thumbnailFile: thumbnailFile.present
+        ? thumbnailFile.value
+        : this.thumbnailFile,
+    missing: missing ?? this.missing,
+    addedAt: addedAt ?? this.addedAt,
+    lastOpenedAt: lastOpenedAt.present ? lastOpenedAt.value : this.lastOpenedAt,
+    inHistory: inHistory ?? this.inHistory,
+    favouritedAt: favouritedAt.present ? favouritedAt.value : this.favouritedAt,
+  );
+  DocumentRecord copyWithCompanion(DocumentsCompanion data) {
+    return DocumentRecord(
+      id: data.id.present ? data.id.value : this.id,
+      sourceUri: data.sourceUri.present ? data.sourceUri.value : this.sourceUri,
+      bookmark: data.bookmark.present ? data.bookmark.value : this.bookmark,
+      privateFile: data.privateFile.present
+          ? data.privateFile.value
+          : this.privateFile,
+      access: data.access.present ? data.access.value : this.access,
+      displayName: data.displayName.present
+          ? data.displayName.value
+          : this.displayName,
+      sizeBytes: data.sizeBytes.present ? data.sizeBytes.value : this.sizeBytes,
+      modifiedAt: data.modifiedAt.present
+          ? data.modifiedAt.value
+          : this.modifiedAt,
+      pageCount: data.pageCount.present ? data.pageCount.value : this.pageCount,
+      locked: data.locked.present ? data.locked.value : this.locked,
+      fingerprint: data.fingerprint.present
+          ? data.fingerprint.value
+          : this.fingerprint,
+      thumbnailFile: data.thumbnailFile.present
+          ? data.thumbnailFile.value
+          : this.thumbnailFile,
+      missing: data.missing.present ? data.missing.value : this.missing,
+      addedAt: data.addedAt.present ? data.addedAt.value : this.addedAt,
+      lastOpenedAt: data.lastOpenedAt.present
+          ? data.lastOpenedAt.value
+          : this.lastOpenedAt,
+      inHistory: data.inHistory.present ? data.inHistory.value : this.inHistory,
+      favouritedAt: data.favouritedAt.present
+          ? data.favouritedAt.value
+          : this.favouritedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DocumentRecord(')
+          ..write('id: $id, ')
+          ..write('sourceUri: $sourceUri, ')
+          ..write('bookmark: $bookmark, ')
+          ..write('privateFile: $privateFile, ')
+          ..write('access: $access, ')
+          ..write('displayName: $displayName, ')
+          ..write('sizeBytes: $sizeBytes, ')
+          ..write('modifiedAt: $modifiedAt, ')
+          ..write('pageCount: $pageCount, ')
+          ..write('locked: $locked, ')
+          ..write('fingerprint: $fingerprint, ')
+          ..write('thumbnailFile: $thumbnailFile, ')
+          ..write('missing: $missing, ')
+          ..write('addedAt: $addedAt, ')
+          ..write('lastOpenedAt: $lastOpenedAt, ')
+          ..write('inHistory: $inHistory, ')
+          ..write('favouritedAt: $favouritedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    sourceUri,
+    $driftBlobEquality.hash(bookmark),
+    privateFile,
+    access,
+    displayName,
+    sizeBytes,
+    modifiedAt,
+    pageCount,
+    locked,
+    fingerprint,
+    thumbnailFile,
+    missing,
+    addedAt,
+    lastOpenedAt,
+    inHistory,
+    favouritedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DocumentRecord &&
+          other.id == this.id &&
+          other.sourceUri == this.sourceUri &&
+          $driftBlobEquality.equals(other.bookmark, this.bookmark) &&
+          other.privateFile == this.privateFile &&
+          other.access == this.access &&
+          other.displayName == this.displayName &&
+          other.sizeBytes == this.sizeBytes &&
+          other.modifiedAt == this.modifiedAt &&
+          other.pageCount == this.pageCount &&
+          other.locked == this.locked &&
+          other.fingerprint == this.fingerprint &&
+          other.thumbnailFile == this.thumbnailFile &&
+          other.missing == this.missing &&
+          other.addedAt == this.addedAt &&
+          other.lastOpenedAt == this.lastOpenedAt &&
+          other.inHistory == this.inHistory &&
+          other.favouritedAt == this.favouritedAt);
+}
+
+class DocumentsCompanion extends UpdateCompanion<DocumentRecord> {
+  final Value<int> id;
+  final Value<String?> sourceUri;
+  final Value<Uint8List?> bookmark;
+  final Value<String?> privateFile;
+  final Value<DocumentAccessKind> access;
+  final Value<String> displayName;
+  final Value<int?> sizeBytes;
+  final Value<DateTime?> modifiedAt;
+  final Value<int?> pageCount;
+  final Value<bool> locked;
+  final Value<String?> fingerprint;
+  final Value<String?> thumbnailFile;
+  final Value<bool> missing;
+  final Value<DateTime> addedAt;
+  final Value<DateTime?> lastOpenedAt;
+  final Value<bool> inHistory;
+  final Value<DateTime?> favouritedAt;
+  const DocumentsCompanion({
+    this.id = const Value.absent(),
+    this.sourceUri = const Value.absent(),
+    this.bookmark = const Value.absent(),
+    this.privateFile = const Value.absent(),
+    this.access = const Value.absent(),
+    this.displayName = const Value.absent(),
+    this.sizeBytes = const Value.absent(),
+    this.modifiedAt = const Value.absent(),
+    this.pageCount = const Value.absent(),
+    this.locked = const Value.absent(),
+    this.fingerprint = const Value.absent(),
+    this.thumbnailFile = const Value.absent(),
+    this.missing = const Value.absent(),
+    this.addedAt = const Value.absent(),
+    this.lastOpenedAt = const Value.absent(),
+    this.inHistory = const Value.absent(),
+    this.favouritedAt = const Value.absent(),
+  });
+  DocumentsCompanion.insert({
+    this.id = const Value.absent(),
+    this.sourceUri = const Value.absent(),
+    this.bookmark = const Value.absent(),
+    this.privateFile = const Value.absent(),
+    required DocumentAccessKind access,
+    required String displayName,
+    this.sizeBytes = const Value.absent(),
+    this.modifiedAt = const Value.absent(),
+    this.pageCount = const Value.absent(),
+    this.locked = const Value.absent(),
+    this.fingerprint = const Value.absent(),
+    this.thumbnailFile = const Value.absent(),
+    this.missing = const Value.absent(),
+    required DateTime addedAt,
+    this.lastOpenedAt = const Value.absent(),
+    this.inHistory = const Value.absent(),
+    this.favouritedAt = const Value.absent(),
+  }) : access = Value(access),
+       displayName = Value(displayName),
+       addedAt = Value(addedAt);
+  static Insertable<DocumentRecord> custom({
+    Expression<int>? id,
+    Expression<String>? sourceUri,
+    Expression<Uint8List>? bookmark,
+    Expression<String>? privateFile,
+    Expression<String>? access,
+    Expression<String>? displayName,
+    Expression<int>? sizeBytes,
+    Expression<int>? modifiedAt,
+    Expression<int>? pageCount,
+    Expression<bool>? locked,
+    Expression<String>? fingerprint,
+    Expression<String>? thumbnailFile,
+    Expression<bool>? missing,
+    Expression<int>? addedAt,
+    Expression<int>? lastOpenedAt,
+    Expression<bool>? inHistory,
+    Expression<int>? favouritedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (sourceUri != null) 'source_uri': sourceUri,
+      if (bookmark != null) 'bookmark': bookmark,
+      if (privateFile != null) 'private_file': privateFile,
+      if (access != null) 'access': access,
+      if (displayName != null) 'display_name': displayName,
+      if (sizeBytes != null) 'size_bytes': sizeBytes,
+      if (modifiedAt != null) 'modified_at': modifiedAt,
+      if (pageCount != null) 'page_count': pageCount,
+      if (locked != null) 'locked': locked,
+      if (fingerprint != null) 'fingerprint': fingerprint,
+      if (thumbnailFile != null) 'thumbnail_file': thumbnailFile,
+      if (missing != null) 'missing': missing,
+      if (addedAt != null) 'added_at': addedAt,
+      if (lastOpenedAt != null) 'last_opened_at': lastOpenedAt,
+      if (inHistory != null) 'in_history': inHistory,
+      if (favouritedAt != null) 'favourited_at': favouritedAt,
+    });
+  }
+
+  DocumentsCompanion copyWith({
+    Value<int>? id,
+    Value<String?>? sourceUri,
+    Value<Uint8List?>? bookmark,
+    Value<String?>? privateFile,
+    Value<DocumentAccessKind>? access,
+    Value<String>? displayName,
+    Value<int?>? sizeBytes,
+    Value<DateTime?>? modifiedAt,
+    Value<int?>? pageCount,
+    Value<bool>? locked,
+    Value<String?>? fingerprint,
+    Value<String?>? thumbnailFile,
+    Value<bool>? missing,
+    Value<DateTime>? addedAt,
+    Value<DateTime?>? lastOpenedAt,
+    Value<bool>? inHistory,
+    Value<DateTime?>? favouritedAt,
+  }) {
+    return DocumentsCompanion(
+      id: id ?? this.id,
+      sourceUri: sourceUri ?? this.sourceUri,
+      bookmark: bookmark ?? this.bookmark,
+      privateFile: privateFile ?? this.privateFile,
+      access: access ?? this.access,
+      displayName: displayName ?? this.displayName,
+      sizeBytes: sizeBytes ?? this.sizeBytes,
+      modifiedAt: modifiedAt ?? this.modifiedAt,
+      pageCount: pageCount ?? this.pageCount,
+      locked: locked ?? this.locked,
+      fingerprint: fingerprint ?? this.fingerprint,
+      thumbnailFile: thumbnailFile ?? this.thumbnailFile,
+      missing: missing ?? this.missing,
+      addedAt: addedAt ?? this.addedAt,
+      lastOpenedAt: lastOpenedAt ?? this.lastOpenedAt,
+      inHistory: inHistory ?? this.inHistory,
+      favouritedAt: favouritedAt ?? this.favouritedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (sourceUri.present) {
+      map['source_uri'] = Variable<String>(sourceUri.value);
+    }
+    if (bookmark.present) {
+      map['bookmark'] = Variable<Uint8List>(bookmark.value);
+    }
+    if (privateFile.present) {
+      map['private_file'] = Variable<String>(privateFile.value);
+    }
+    if (access.present) {
+      map['access'] = Variable<String>(
+        $DocumentsTable.$converteraccess.toSql(access.value),
+      );
+    }
+    if (displayName.present) {
+      map['display_name'] = Variable<String>(displayName.value);
+    }
+    if (sizeBytes.present) {
+      map['size_bytes'] = Variable<int>(sizeBytes.value);
+    }
+    if (modifiedAt.present) {
+      map['modified_at'] = Variable<int>(
+        $DocumentsTable.$convertermodifiedAtn.toSql(modifiedAt.value),
+      );
+    }
+    if (pageCount.present) {
+      map['page_count'] = Variable<int>(pageCount.value);
+    }
+    if (locked.present) {
+      map['locked'] = Variable<bool>(locked.value);
+    }
+    if (fingerprint.present) {
+      map['fingerprint'] = Variable<String>(fingerprint.value);
+    }
+    if (thumbnailFile.present) {
+      map['thumbnail_file'] = Variable<String>(thumbnailFile.value);
+    }
+    if (missing.present) {
+      map['missing'] = Variable<bool>(missing.value);
+    }
+    if (addedAt.present) {
+      map['added_at'] = Variable<int>(
+        $DocumentsTable.$converteraddedAt.toSql(addedAt.value),
+      );
+    }
+    if (lastOpenedAt.present) {
+      map['last_opened_at'] = Variable<int>(
+        $DocumentsTable.$converterlastOpenedAtn.toSql(lastOpenedAt.value),
+      );
+    }
+    if (inHistory.present) {
+      map['in_history'] = Variable<bool>(inHistory.value);
+    }
+    if (favouritedAt.present) {
+      map['favourited_at'] = Variable<int>(
+        $DocumentsTable.$converterfavouritedAtn.toSql(favouritedAt.value),
+      );
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DocumentsCompanion(')
+          ..write('id: $id, ')
+          ..write('sourceUri: $sourceUri, ')
+          ..write('bookmark: $bookmark, ')
+          ..write('privateFile: $privateFile, ')
+          ..write('access: $access, ')
+          ..write('displayName: $displayName, ')
+          ..write('sizeBytes: $sizeBytes, ')
+          ..write('modifiedAt: $modifiedAt, ')
+          ..write('pageCount: $pageCount, ')
+          ..write('locked: $locked, ')
+          ..write('fingerprint: $fingerprint, ')
+          ..write('thumbnailFile: $thumbnailFile, ')
+          ..write('missing: $missing, ')
+          ..write('addedAt: $addedAt, ')
+          ..write('lastOpenedAt: $lastOpenedAt, ')
+          ..write('inHistory: $inHistory, ')
+          ..write('favouritedAt: $favouritedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ReadingStatesTable extends ReadingStates
+    with TableInfo<$ReadingStatesTable, ReadingState> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ReadingStatesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _documentIdMeta = const VerificationMeta(
+    'documentId',
+  );
+  @override
+  late final GeneratedColumn<int> documentId = GeneratedColumn<int>(
+    'document_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES documents (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _pageMeta = const VerificationMeta('page');
+  @override
+  late final GeneratedColumn<int> page = GeneratedColumn<int>(
+    'page',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<DateTime, int> updatedAt =
+      GeneratedColumn<int>(
+        'updated_at',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>($ReadingStatesTable.$converterupdatedAt);
+  @override
+  List<GeneratedColumn> get $columns => [documentId, page, updatedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'reading_states';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ReadingState> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('document_id')) {
+      context.handle(
+        _documentIdMeta,
+        documentId.isAcceptableOrUnknown(data['document_id']!, _documentIdMeta),
+      );
+    }
+    if (data.containsKey('page')) {
+      context.handle(
+        _pageMeta,
+        page.isAcceptableOrUnknown(data['page']!, _pageMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_pageMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {documentId};
+  @override
+  ReadingState map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ReadingState(
+      documentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}document_id'],
+      )!,
+      page: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}page'],
+      )!,
+      updatedAt: $ReadingStatesTable.$converterupdatedAt.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}updated_at'],
+        )!,
+      ),
+    );
+  }
+
+  @override
+  $ReadingStatesTable createAlias(String alias) {
+    return $ReadingStatesTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<DateTime, int> $converterupdatedAt = const _UtcMillis();
+}
+
+class ReadingState extends DataClass implements Insertable<ReadingState> {
+  final int documentId;
+
+  /// Counted from 1.
+  final int page;
+  final DateTime updatedAt;
+  const ReadingState({
+    required this.documentId,
+    required this.page,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['document_id'] = Variable<int>(documentId);
+    map['page'] = Variable<int>(page);
+    {
+      map['updated_at'] = Variable<int>(
+        $ReadingStatesTable.$converterupdatedAt.toSql(updatedAt),
+      );
+    }
+    return map;
+  }
+
+  ReadingStatesCompanion toCompanion(bool nullToAbsent) {
+    return ReadingStatesCompanion(
+      documentId: Value(documentId),
+      page: Value(page),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory ReadingState.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ReadingState(
+      documentId: serializer.fromJson<int>(json['documentId']),
+      page: serializer.fromJson<int>(json['page']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'documentId': serializer.toJson<int>(documentId),
+      'page': serializer.toJson<int>(page),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  ReadingState copyWith({int? documentId, int? page, DateTime? updatedAt}) =>
+      ReadingState(
+        documentId: documentId ?? this.documentId,
+        page: page ?? this.page,
+        updatedAt: updatedAt ?? this.updatedAt,
+      );
+  ReadingState copyWithCompanion(ReadingStatesCompanion data) {
+    return ReadingState(
+      documentId: data.documentId.present
+          ? data.documentId.value
+          : this.documentId,
+      page: data.page.present ? data.page.value : this.page,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReadingState(')
+          ..write('documentId: $documentId, ')
+          ..write('page: $page, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(documentId, page, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ReadingState &&
+          other.documentId == this.documentId &&
+          other.page == this.page &&
+          other.updatedAt == this.updatedAt);
+}
+
+class ReadingStatesCompanion extends UpdateCompanion<ReadingState> {
+  final Value<int> documentId;
+  final Value<int> page;
+  final Value<DateTime> updatedAt;
+  const ReadingStatesCompanion({
+    this.documentId = const Value.absent(),
+    this.page = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+  });
+  ReadingStatesCompanion.insert({
+    this.documentId = const Value.absent(),
+    required int page,
+    required DateTime updatedAt,
+  }) : page = Value(page),
+       updatedAt = Value(updatedAt);
+  static Insertable<ReadingState> custom({
+    Expression<int>? documentId,
+    Expression<int>? page,
+    Expression<int>? updatedAt,
+  }) {
+    return RawValuesInsertable({
+      if (documentId != null) 'document_id': documentId,
+      if (page != null) 'page': page,
+      if (updatedAt != null) 'updated_at': updatedAt,
+    });
+  }
+
+  ReadingStatesCompanion copyWith({
+    Value<int>? documentId,
+    Value<int>? page,
+    Value<DateTime>? updatedAt,
+  }) {
+    return ReadingStatesCompanion(
+      documentId: documentId ?? this.documentId,
+      page: page ?? this.page,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (documentId.present) {
+      map['document_id'] = Variable<int>(documentId.value);
+    }
+    if (page.present) {
+      map['page'] = Variable<int>(page.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(
+        $ReadingStatesTable.$converterupdatedAt.toSql(updatedAt.value),
+      );
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReadingStatesCompanion(')
+          ..write('documentId: $documentId, ')
+          ..write('page: $page, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+abstract class _$LibraryDatabase extends GeneratedDatabase {
+  _$LibraryDatabase(QueryExecutor e) : super(e);
+  $LibraryDatabaseManager get managers => $LibraryDatabaseManager(this);
+  late final $DocumentsTable documents = $DocumentsTable(this);
+  late final $ReadingStatesTable readingStates = $ReadingStatesTable(this);
+  late final Index documentsSize = Index(
+    'documents_size',
+    'CREATE INDEX documents_size ON documents (size_bytes)',
+  );
+  @override
+  Iterable<TableInfo<Table, Object?>> get allTables =>
+      allSchemaEntities.whereType<TableInfo<Table, Object?>>();
+  @override
+  List<DatabaseSchemaEntity> get allSchemaEntities => [
+    documents,
+    readingStates,
+    documentsSize,
+  ];
+  @override
+  StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'documents',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('reading_states', kind: UpdateKind.delete)],
+    ),
+  ]);
+}
+
+typedef $$DocumentsTableCreateCompanionBuilder = DocumentsCompanion Function({
+  Value<int> id,
+  Value<String?> sourceUri,
+  Value<Uint8List?> bookmark,
+  Value<String?> privateFile,
+  required DocumentAccessKind access,
+  required String displayName,
+  Value<int?> sizeBytes,
+  Value<DateTime?> modifiedAt,
+  Value<int?> pageCount,
+  Value<bool> locked,
+  Value<String?> fingerprint,
+  Value<String?> thumbnailFile,
+  Value<bool> missing,
+  required DateTime addedAt,
+  Value<DateTime?> lastOpenedAt,
+  Value<bool> inHistory,
+  Value<DateTime?> favouritedAt,
+});
+typedef $$DocumentsTableUpdateCompanionBuilder = DocumentsCompanion Function({
+  Value<int> id,
+  Value<String?> sourceUri,
+  Value<Uint8List?> bookmark,
+  Value<String?> privateFile,
+  Value<DocumentAccessKind> access,
+  Value<String> displayName,
+  Value<int?> sizeBytes,
+  Value<DateTime?> modifiedAt,
+  Value<int?> pageCount,
+  Value<bool> locked,
+  Value<String?> fingerprint,
+  Value<String?> thumbnailFile,
+  Value<bool> missing,
+  Value<DateTime> addedAt,
+  Value<DateTime?> lastOpenedAt,
+  Value<bool> inHistory,
+  Value<DateTime?> favouritedAt,
+});
+
+final class $$DocumentsTableReferences
+    extends BaseReferences<_$LibraryDatabase, $DocumentsTable, DocumentRecord> {
+  $$DocumentsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$ReadingStatesTable, List<ReadingState>>
+  _readingStatesRefsTable(_$LibraryDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.readingStates,
+        aliasName: 'documents__id__reading_states__document_id',
+      );
+
+  $$ReadingStatesTableProcessedTableManager get readingStatesRefs {
+    final manager = $$ReadingStatesTableTableManager(
+      $_db,
+      $_db.readingStates,
+    ).filter((f) => f.documentId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_readingStatesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$DocumentsTableFilterComposer
+    extends Composer<_$LibraryDatabase, $DocumentsTable> {
+  $$DocumentsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceUri => $composableBuilder(
+    column: $table.sourceUri,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<Uint8List> get bookmark => $composableBuilder(
+    column: $table.bookmark,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get privateFile => $composableBuilder(
+    column: $table.privateFile,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<DocumentAccessKind, DocumentAccessKind, String>
+  get access => $composableBuilder(
+    column: $table.access,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sizeBytes => $composableBuilder(
+    column: $table.sizeBytes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<DateTime?, DateTime, int> get modifiedAt =>
+      $composableBuilder(
+        column: $table.modifiedAt,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<int> get pageCount => $composableBuilder(
+    column: $table.pageCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get locked => $composableBuilder(
+    column: $table.locked,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fingerprint => $composableBuilder(
+    column: $table.fingerprint,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get thumbnailFile => $composableBuilder(
+    column: $table.thumbnailFile,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get missing => $composableBuilder(
+    column: $table.missing,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<DateTime, DateTime, int> get addedAt =>
+      $composableBuilder(
+        column: $table.addedAt,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<DateTime?, DateTime, int> get lastOpenedAt =>
+      $composableBuilder(
+        column: $table.lastOpenedAt,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<bool> get inHistory => $composableBuilder(
+    column: $table.inHistory,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<DateTime?, DateTime, int> get favouritedAt =>
+      $composableBuilder(
+        column: $table.favouritedAt,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  Expression<bool> readingStatesRefs(
+    Expression<bool> Function($$ReadingStatesTableFilterComposer f) f,
+  ) {
+    final $$ReadingStatesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.readingStates,
+      getReferencedColumn: (t) => t.documentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ReadingStatesTableFilterComposer(
+            $db: $db,
+            $table: $db.readingStates,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$DocumentsTableOrderingComposer
+    extends Composer<_$LibraryDatabase, $DocumentsTable> {
+  $$DocumentsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceUri => $composableBuilder(
+    column: $table.sourceUri,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<Uint8List> get bookmark => $composableBuilder(
+    column: $table.bookmark,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get privateFile => $composableBuilder(
+    column: $table.privateFile,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get access => $composableBuilder(
+    column: $table.access,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sizeBytes => $composableBuilder(
+    column: $table.sizeBytes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get modifiedAt => $composableBuilder(
+    column: $table.modifiedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get pageCount => $composableBuilder(
+    column: $table.pageCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get locked => $composableBuilder(
+    column: $table.locked,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fingerprint => $composableBuilder(
+    column: $table.fingerprint,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get thumbnailFile => $composableBuilder(
+    column: $table.thumbnailFile,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get missing => $composableBuilder(
+    column: $table.missing,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get addedAt => $composableBuilder(
+    column: $table.addedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lastOpenedAt => $composableBuilder(
+    column: $table.lastOpenedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get inHistory => $composableBuilder(
+    column: $table.inHistory,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get favouritedAt => $composableBuilder(
+    column: $table.favouritedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$DocumentsTableAnnotationComposer
+    extends Composer<_$LibraryDatabase, $DocumentsTable> {
+  $$DocumentsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get sourceUri =>
+      $composableBuilder(column: $table.sourceUri, builder: (column) => column);
+
+  GeneratedColumn<Uint8List> get bookmark =>
+      $composableBuilder(column: $table.bookmark, builder: (column) => column);
+
+  GeneratedColumn<String> get privateFile => $composableBuilder(
+    column: $table.privateFile,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<DocumentAccessKind, String> get access =>
+      $composableBuilder(column: $table.access, builder: (column) => column);
+
+  GeneratedColumn<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get sizeBytes =>
+      $composableBuilder(column: $table.sizeBytes, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<DateTime?, int> get modifiedAt =>
+      $composableBuilder(
+        column: $table.modifiedAt,
+        builder: (column) => column,
+      );
+
+  GeneratedColumn<int> get pageCount =>
+      $composableBuilder(column: $table.pageCount, builder: (column) => column);
+
+  GeneratedColumn<bool> get locked =>
+      $composableBuilder(column: $table.locked, builder: (column) => column);
+
+  GeneratedColumn<String> get fingerprint => $composableBuilder(
+    column: $table.fingerprint,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get thumbnailFile => $composableBuilder(
+    column: $table.thumbnailFile,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get missing =>
+      $composableBuilder(column: $table.missing, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<DateTime, int> get addedAt =>
+      $composableBuilder(column: $table.addedAt, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<DateTime?, int> get lastOpenedAt =>
+      $composableBuilder(
+        column: $table.lastOpenedAt,
+        builder: (column) => column,
+      );
+
+  GeneratedColumn<bool> get inHistory =>
+      $composableBuilder(column: $table.inHistory, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<DateTime?, int> get favouritedAt =>
+      $composableBuilder(
+        column: $table.favouritedAt,
+        builder: (column) => column,
+      );
+
+  Expression<T> readingStatesRefs<T extends Object>(
+    Expression<T> Function($$ReadingStatesTableAnnotationComposer a) f,
+  ) {
+    final $$ReadingStatesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.readingStates,
+      getReferencedColumn: (t) => t.documentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ReadingStatesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.readingStates,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$DocumentsTableTableManager
+    extends
+        RootTableManager<
+          _$LibraryDatabase,
+          $DocumentsTable,
+          DocumentRecord,
+          $$DocumentsTableFilterComposer,
+          $$DocumentsTableOrderingComposer,
+          $$DocumentsTableAnnotationComposer,
+          $$DocumentsTableCreateCompanionBuilder,
+          $$DocumentsTableUpdateCompanionBuilder,
+          (DocumentRecord, $$DocumentsTableReferences),
+          DocumentRecord,
+          PrefetchHooks Function({bool readingStatesRefs})
+        > {
+  $$DocumentsTableTableManager(_$LibraryDatabase db, $DocumentsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DocumentsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DocumentsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DocumentsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String?> sourceUri = const Value.absent(),
+                Value<Uint8List?> bookmark = const Value.absent(),
+                Value<String?> privateFile = const Value.absent(),
+                Value<DocumentAccessKind> access = const Value.absent(),
+                Value<String> displayName = const Value.absent(),
+                Value<int?> sizeBytes = const Value.absent(),
+                Value<DateTime?> modifiedAt = const Value.absent(),
+                Value<int?> pageCount = const Value.absent(),
+                Value<bool> locked = const Value.absent(),
+                Value<String?> fingerprint = const Value.absent(),
+                Value<String?> thumbnailFile = const Value.absent(),
+                Value<bool> missing = const Value.absent(),
+                Value<DateTime> addedAt = const Value.absent(),
+                Value<DateTime?> lastOpenedAt = const Value.absent(),
+                Value<bool> inHistory = const Value.absent(),
+                Value<DateTime?> favouritedAt = const Value.absent(),
+              }) => DocumentsCompanion(
+                id: id,
+                sourceUri: sourceUri,
+                bookmark: bookmark,
+                privateFile: privateFile,
+                access: access,
+                displayName: displayName,
+                sizeBytes: sizeBytes,
+                modifiedAt: modifiedAt,
+                pageCount: pageCount,
+                locked: locked,
+                fingerprint: fingerprint,
+                thumbnailFile: thumbnailFile,
+                missing: missing,
+                addedAt: addedAt,
+                lastOpenedAt: lastOpenedAt,
+                inHistory: inHistory,
+                favouritedAt: favouritedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String?> sourceUri = const Value.absent(),
+                Value<Uint8List?> bookmark = const Value.absent(),
+                Value<String?> privateFile = const Value.absent(),
+                required DocumentAccessKind access,
+                required String displayName,
+                Value<int?> sizeBytes = const Value.absent(),
+                Value<DateTime?> modifiedAt = const Value.absent(),
+                Value<int?> pageCount = const Value.absent(),
+                Value<bool> locked = const Value.absent(),
+                Value<String?> fingerprint = const Value.absent(),
+                Value<String?> thumbnailFile = const Value.absent(),
+                Value<bool> missing = const Value.absent(),
+                required DateTime addedAt,
+                Value<DateTime?> lastOpenedAt = const Value.absent(),
+                Value<bool> inHistory = const Value.absent(),
+                Value<DateTime?> favouritedAt = const Value.absent(),
+              }) => DocumentsCompanion.insert(
+                id: id,
+                sourceUri: sourceUri,
+                bookmark: bookmark,
+                privateFile: privateFile,
+                access: access,
+                displayName: displayName,
+                sizeBytes: sizeBytes,
+                modifiedAt: modifiedAt,
+                pageCount: pageCount,
+                locked: locked,
+                fingerprint: fingerprint,
+                thumbnailFile: thumbnailFile,
+                missing: missing,
+                addedAt: addedAt,
+                lastOpenedAt: lastOpenedAt,
+                inHistory: inHistory,
+                favouritedAt: favouritedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$DocumentsTable, DocumentRecord>(table),
+                  $$DocumentsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({readingStatesRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (readingStatesRefs) db.readingStates,
+              ],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (readingStatesRefs)
+                    await $_getPrefetchedDataByColumns<
+                      DocumentRecord,
+                      $DocumentsTable,
+                      ReadingState,
+                      $ReadingStatesTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$DocumentsTableReferences
+                          ._readingStatesRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$DocumentsTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).readingStatesRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'document_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$DocumentsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LibraryDatabase,
+      $DocumentsTable,
+      DocumentRecord,
+      $$DocumentsTableFilterComposer,
+      $$DocumentsTableOrderingComposer,
+      $$DocumentsTableAnnotationComposer,
+      $$DocumentsTableCreateCompanionBuilder,
+      $$DocumentsTableUpdateCompanionBuilder,
+      (DocumentRecord, $$DocumentsTableReferences),
+      DocumentRecord,
+      PrefetchHooks Function({bool readingStatesRefs})
+    >;
+typedef $$ReadingStatesTableCreateCompanionBuilder =
+    ReadingStatesCompanion Function({
+      Value<int> documentId,
+      required int page,
+      required DateTime updatedAt,
+    });
+typedef $$ReadingStatesTableUpdateCompanionBuilder =
+    ReadingStatesCompanion Function({
+      Value<int> documentId,
+      Value<int> page,
+      Value<DateTime> updatedAt,
+    });
+
+final class $$ReadingStatesTableReferences
+    extends
+        BaseReferences<_$LibraryDatabase, $ReadingStatesTable, ReadingState> {
+  $$ReadingStatesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $DocumentsTable _documentIdTable(_$LibraryDatabase db) =>
+      db.documents.createAlias('reading_states__document_id__documents__id');
+
+  $$DocumentsTableProcessedTableManager get documentId {
+    final $_column = $_itemColumn<int>('document_id')!;
+
+    final manager = $$DocumentsTableTableManager(
+      $_db,
+      $_db.documents,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_documentIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ReadingStatesTableFilterComposer
+    extends Composer<_$LibraryDatabase, $ReadingStatesTable> {
+  $$ReadingStatesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get page => $composableBuilder(
+    column: $table.page,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<DateTime, DateTime, int> get updatedAt =>
+      $composableBuilder(
+        column: $table.updatedAt,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  $$DocumentsTableFilterComposer get documentId {
+    final $$DocumentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableFilterComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ReadingStatesTableOrderingComposer
+    extends Composer<_$LibraryDatabase, $ReadingStatesTable> {
+  $$ReadingStatesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get page => $composableBuilder(
+    column: $table.page,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$DocumentsTableOrderingComposer get documentId {
+    final $$DocumentsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableOrderingComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ReadingStatesTableAnnotationComposer
+    extends Composer<_$LibraryDatabase, $ReadingStatesTable> {
+  $$ReadingStatesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get page =>
+      $composableBuilder(column: $table.page, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<DateTime, int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $$DocumentsTableAnnotationComposer get documentId {
+    final $$DocumentsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ReadingStatesTableTableManager
+    extends
+        RootTableManager<
+          _$LibraryDatabase,
+          $ReadingStatesTable,
+          ReadingState,
+          $$ReadingStatesTableFilterComposer,
+          $$ReadingStatesTableOrderingComposer,
+          $$ReadingStatesTableAnnotationComposer,
+          $$ReadingStatesTableCreateCompanionBuilder,
+          $$ReadingStatesTableUpdateCompanionBuilder,
+          (ReadingState, $$ReadingStatesTableReferences),
+          ReadingState,
+          PrefetchHooks Function({bool documentId})
+        > {
+  $$ReadingStatesTableTableManager(
+    _$LibraryDatabase db,
+    $ReadingStatesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ReadingStatesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ReadingStatesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ReadingStatesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> documentId = const Value.absent(),
+                Value<int> page = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+              }) => ReadingStatesCompanion(
+                documentId: documentId,
+                page: page,
+                updatedAt: updatedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> documentId = const Value.absent(),
+                required int page,
+                required DateTime updatedAt,
+              }) => ReadingStatesCompanion.insert(
+                documentId: documentId,
+                page: page,
+                updatedAt: updatedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ReadingStatesTable, ReadingState>(table),
+                  $$ReadingStatesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({documentId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (documentId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.documentId,
+                        referencedTable: $$ReadingStatesTableReferences
+                            ._documentIdTable(db),
+                        referencedColumn: $$ReadingStatesTableReferences
+                            ._documentIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ReadingStatesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LibraryDatabase,
+      $ReadingStatesTable,
+      ReadingState,
+      $$ReadingStatesTableFilterComposer,
+      $$ReadingStatesTableOrderingComposer,
+      $$ReadingStatesTableAnnotationComposer,
+      $$ReadingStatesTableCreateCompanionBuilder,
+      $$ReadingStatesTableUpdateCompanionBuilder,
+      (ReadingState, $$ReadingStatesTableReferences),
+      ReadingState,
+      PrefetchHooks Function({bool documentId})
+    >;
+
+class $LibraryDatabaseManager {
+  final _$LibraryDatabase _db;
+  $LibraryDatabaseManager(this._db);
+  $$DocumentsTableTableManager get documents =>
+      $$DocumentsTableTableManager(_db, _db.documents);
+  $$ReadingStatesTableTableManager get readingStates =>
+      $$ReadingStatesTableTableManager(_db, _db.readingStates);
+}

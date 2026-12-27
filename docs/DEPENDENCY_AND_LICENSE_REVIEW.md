@@ -62,25 +62,27 @@ The photos were soft generated images, so real photos will shrink less. The engi
 |---|---|---|
 | State | flutter_riverpod 3.5.0 | MIT |
 | Navigation | go_router 18.2.1 | BSD-3 |
-| Database | drift 2.36.0, drift_flutter 0.3.1 (dev: drift_dev, build_runner) | MIT |
+| Database | drift 2.36.0, sqlite3 3.9.4 (dev: drift_dev, build_runner) | MIT |
 | Preferences | shared_preferences 2.5.6 | BSD-3 |
 | Interface | material_ui 1.14.0 (brings in cupertino_ui) | BSD-3 |
 | Printing | printing 6.0.0 | Apache 2.0 |
 | Images to PDF layout | pdf 3.14.0 | Apache 2.0 |
 | Image picking | image_picker 1.2.4 | Apache 2.0, BSD-3 |
-| Sharing | share_plus 13.3.1 | BSD-3 |
 | Ads and consent | google_mobile_ads 9.3.0 | Apache 2.0 |
 | iOS tracking prompt, only if needed | app_tracking_transparency 2.0.7 | MIT |
 | Keep awake | wakelock_plus 1.8.2 | BSD-3 |
-| Paths, links, app version | path_provider, url_launcher, package_info_plus 10.2.2 | BSD-3 |
+| Paths, links, app version | path_provider 2.1.7, path, url_launcher, package_info_plus 10.2.2 | BSD-3 |
+| Native memory for reading files | ffi | BSD-3 |
 | Store rating | in_app_review 2.0.12 | MIT |
 | Languages, hashing | intl 0.20.3, crypto 3.0.8 | BSD-3 |
 
-These resolve together on Flutter 3.50.4. Phase 2 installs only flutter_riverpod, go_router, material_ui, shared_preferences, package_info_plus and intl; the rest join in the phase that needs them. Those six build for Android; iOS is not built yet.
+These resolve together on Flutter 3.50.4. Phase 2 installs only flutter_riverpod, go_router, material_ui, shared_preferences, package_info_plus and intl; the rest join in the phase that needs them. Phase 3 adds pdfrx, drift, sqlite3, path_provider, path, crypto and ffi, and Robolectric (MIT) for Android tests only. All of them build for Android and iOS.
 
 **Not used**
 
 - `file_picker` for documents, because it does not handle lasting access to a picked file for us. A small channel of our own does (see the architecture).
+- `drift_flutter`, because opening the database takes one line without it.
+- `share_plus`, because it needs a file path. On Android the originals have none and would have to be copied to be shared.
 - `receive_sharing_intent`, because the same channel already receives files from other apps.
 
 No planned package is paid or restrictive. AdMob has its own terms of service in addition to the package licence.

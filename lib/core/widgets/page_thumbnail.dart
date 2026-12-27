@@ -4,12 +4,20 @@ import '../../app/theme/app_colors.dart';
 
 /// The first page of a document, or a drawn page while there is no [image].
 class PageThumbnail extends StatelessWidget {
-  const PageThumbnail({required this.width, this.image, super.key});
+  const PageThumbnail({
+    required this.width,
+    this.image,
+    this.lockedLabel,
+    super.key,
+  });
 
   static const aspectRatio = 0.76;
 
   final double width;
   final ImageProvider? image;
+
+  /// Shows a lock with this label. The page of a locked document stays private.
+  final String? lockedLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -17,7 +25,7 @@ class PageThumbnail extends StatelessWidget {
       size: Size(width, width / aspectRatio),
       painter: const _PagePainter(),
     );
-    return ExcludeSemantics(
+    final page = ExcludeSemantics(
       child: Container(
         width: width,
         height: width / aspectRatio,
@@ -37,9 +45,30 @@ class PageThumbnail extends StatelessWidget {
             : Image(
                 image: image!,
                 fit: BoxFit.cover,
+                gaplessPlayback: true,
                 errorBuilder: (_, _, _) => placeholder,
               ),
       ),
+    );
+    if (lockedLabel == null) return page;
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        page,
+        Container(
+          padding: EdgeInsets.all(width * 0.1),
+          decoration: const BoxDecoration(
+            color: Palette.navy,
+            shape: BoxShape.circle,
+          ),
+          child: Icon(
+            Icons.lock_rounded,
+            size: width * 0.36,
+            color: Palette.white,
+            semanticLabel: lockedLabel,
+          ),
+        ),
+      ],
     );
   }
 }

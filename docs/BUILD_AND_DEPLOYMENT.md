@@ -5,7 +5,7 @@ Release signing, store builds and submission are added in Phase 10.
 ## Tools
 
 - Flutter 3.50.4 (stable)
-- Android: Android SDK 36 and Java 17 or later
+- Android: Android SDK 36 and Java 17 or later. The Android code tests need Java 21.
 - iOS: macOS with Xcode 26 or later
 
 ## Commands
@@ -16,6 +16,8 @@ Release signing, store builds and submission are added in Phase 10.
 | Run on a connected phone | `flutter run` |
 | Check code | `dart format .`, `flutter analyze`, `flutter test` |
 | Android test build | `flutter build apk --debug` |
+| Android code tests, after a test build | `cd android && ./gradlew :app:testDebugUnitTest` |
+| Regenerate database code after changing a table | `dart run build_runner build` |
 | iOS compile check, without signing | `flutter build ios --debug --no-codesign` |
 
 ## Identifiers
@@ -33,7 +35,11 @@ The version is `version` in `pubspec.yaml`. The minimum versions are Android 7.0
 
 ## Design screenshots
 
-`flutter test tool/screenshots/screenshots_test.dart` writes to `docs/design/phase-2`.
+`python3 tool/screenshots/example_files.py` (needs reportlab), then `flutter test tool/screenshots/screenshots_test.dart`. They write to `docs/design/phase-3`.
+
+## Checks on GitHub
+
+`.github/workflows/checks.yml` runs on pull requests into `develop` and `main`: format, analyzer and tests on Linux, and an unsigned iOS build on macOS.
 
 ## Signing
 

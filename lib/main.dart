@@ -1,26 +1,61 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/nizy_app.dart';
+import 'app/router.dart';
+import 'app/routes.dart';
+import 'data/database/library_database.dart';
+import 'data/documents/document_access.dart';
+import 'data/documents/document_repository.dart';
 import 'data/settings/settings_repository.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // Read before the first frame so the app never flashes the wrong theme.
-  final preferences = await SharedPreferencesWithCache.create(
-    cacheOptions: const SharedPreferencesWithCacheOptions(
-      allowList: SettingsRepository.keys,
+  final access = PlatformDocumentAccess();
+  // Read before the first frame, so the app never flashes the wrong theme or
+  // Home on the way to a file from another app.
+  final (preferences, support, cache, incoming) = await (
+    SharedPreferencesWithCache.create(
+      cacheOptions: const SharedPreferencesWithCacheOptions(
+        allowList: SettingsRepository.keys,
+      ),
     ),
+    getApplicationSupportDirectory(),
+    getApplicationCacheDirectory(),
+    access.takeIncoming(),
+  ).wait;
+
+  // Android and iOS leave this folder out of backups by its name.
+  final library = Directory(p.join(support.path, 'library'));
+  await library.create(recursive: true);
+  final documents = DocumentRepository(
+    database: LibraryDatabase.file(
+      File(p.join(library.path, 'library.sqlite')),
+    ),
+    access: access,
+    copies: Directory(p.join(library.path, 'copies')),
+    thumbnails: Directory(p.join(cache.path, 'thumbnails')),
   );
+
   runApp(
     ProviderScope(
       overrides: [
         settingsRepositoryProvider.overrideWithValue(
           SettingsRepository(preferences),
         ),
+        documentAccessProvider.overrideWithValue(access),
+        documentRepositoryProvider.overrideWithValue(documents),
+        if (incoming != null)
+          initialLocationProvider.overrideWithValue(Routes.file(incoming)),
       ],
       child: const NizyApp(),
     ),
   );
+  unawaited(documents.cleanUp());
 }
