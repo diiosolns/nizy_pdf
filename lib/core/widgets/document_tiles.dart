@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/app_theme.dart';
@@ -9,25 +11,38 @@ import 'page_thumbnail.dart';
 
 typedef DocumentCallback = void Function(DocumentSummary document);
 
-/// Size, page count when known, and the last opened date.
+/// Size and pages when known, and the last opened date. A document that was
+/// started shows its progress in place of the page count.
 String documentDetails(
   DocumentSummary document,
   DateTime now,
   AppLocalizations l10n, {
   bool withPages = true,
 }) => [
-  formatFileSize(document.sizeBytes, l10n.localeName),
-  if (withPages && document.pageCount != null)
+  if (document.sizeBytes case final size?)
+    formatFileSize(size, l10n.localeName),
+  if (withPages && document.isUnfinished)
+    l10n.pageOf(document.currentPage!, document.pageCount!)
+  else if (withPages && document.pageCount != null)
     l10n.pageCount(document.pageCount!),
   formatOpenedDate(document.lastOpened, now, l10n),
 ].join(' · ');
+
+/// A missing file cannot open, so a tap offers what can still be done.
+VoidCallback? _tapAction(
+  DocumentSummary document, {
+  required DocumentCallback? onOpen,
+  required DocumentCallback? onMore,
+}) {
+  final action = document.isAvailable ? onOpen : onMore;
+  return action == null ? null : () => action(document);
+}
 
 /// One document in a list.
 class DocumentRow extends StatelessWidget {
   const DocumentRow({
     required this.document,
     required this.now,
-    this.thumbnail,
     this.onOpen,
     this.onMore,
     this.onFind,
@@ -36,7 +51,6 @@ class DocumentRow extends StatelessWidget {
 
   final DocumentSummary document;
   final DateTime now;
-  final ImageProvider? thumbnail;
   final DocumentCallback? onOpen;
   final DocumentCallback? onMore;
 
@@ -50,13 +64,13 @@ class DocumentRow extends StatelessWidget {
     final missing = !document.isAvailable;
     return AppCard(
       padding: const EdgeInsets.fromLTRB(Space.m, Space.s, 0, Space.s),
-      onTap: missing || onOpen == null ? null : () => onOpen!(document),
+      onTap: _tapAction(document, onOpen: onOpen, onMore: onMore),
       child: Row(
         children: [
           if (missing)
             const _MissingThumbnail()
           else
-            PageThumbnail(width: 44, image: thumbnail),
+            _Thumbnail(document, width: 44),
           const SizedBox(width: Space.m),
           Expanded(
             child: Column(
@@ -121,7 +135,6 @@ class DocumentGridTile extends StatelessWidget {
   const DocumentGridTile({
     required this.document,
     required this.now,
-    this.thumbnail,
     this.onOpen,
     this.onMore,
     super.key,
@@ -133,7 +146,6 @@ class DocumentGridTile extends StatelessWidget {
 
   final DocumentSummary document;
   final DateTime now;
-  final ImageProvider? thumbnail;
   final DocumentCallback? onOpen;
   final DocumentCallback? onMore;
 
@@ -144,7 +156,7 @@ class DocumentGridTile extends StatelessWidget {
     final missing = !document.isAvailable;
     return AppCard(
       padding: const EdgeInsets.fromLTRB(Space.m, Space.m, 0, Space.s),
-      onTap: missing || onOpen == null ? null : () => onOpen!(document),
+      onTap: _tapAction(document, onOpen: onOpen, onMore: onMore),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -158,7 +170,7 @@ class DocumentGridTile extends StatelessWidget {
               ),
               child: missing
                   ? const _MissingThumbnail()
-                  : PageThumbnail(width: 64, image: thumbnail),
+                  : _Thumbnail(document, width: 64),
             ),
           ),
           const SizedBox(height: Space.s),
@@ -214,15 +226,9 @@ class DocumentGridTile extends StatelessWidget {
 
 /// The unfinished document at the top of Home.
 class ContinueReadingCard extends StatelessWidget {
-  const ContinueReadingCard({
-    required this.document,
-    this.thumbnail,
-    this.onOpen,
-    super.key,
-  });
+  const ContinueReadingCard({required this.document, this.onOpen, super.key});
 
   final DocumentSummary document;
-  final ImageProvider? thumbnail;
   final DocumentCallback? onOpen;
 
   @override
@@ -237,7 +243,7 @@ class ContinueReadingCard extends StatelessWidget {
         onTap: onOpen == null ? null : () => onOpen!(document),
         child: Row(
           children: [
-            PageThumbnail(width: 72, image: thumbnail),
+            _Thumbnail(document, width: 72),
             const SizedBox(width: Space.l),
             Expanded(
               child: Column(
@@ -277,6 +283,23 @@ class ContinueReadingCard extends StatelessWidget {
       ),
     );
   }
+}
+
+class _Thumbnail extends StatelessWidget {
+  const _Thumbnail(this.document, {required this.width});
+
+  final DocumentSummary document;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) => PageThumbnail(
+    width: width,
+    lockedLabel: document.isLocked ? AppLocalizations.of(context).locked : null,
+    image: switch (document.thumbnailPath) {
+      final path? => FileImage(File(path)),
+      null => null,
+    },
+  );
 }
 
 class _MoreButton extends StatelessWidget {

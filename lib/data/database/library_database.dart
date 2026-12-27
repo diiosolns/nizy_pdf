@@ -1,0 +1,99 @@
+import 'dart:io';
+
+import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
+
+part 'library_database.g.dart';
+
+/// How the app can reach a document.
+enum DocumentAccessKind {
+  /// The original can be opened again after a restart.
+  persistent,
+
+  /// Another app lent the file for a moment and no copy exists yet.
+  temporary,
+
+  /// The app keeps its own copy.
+  privateCopy,
+}
+
+/// Stores times as UTC milliseconds.
+class _UtcMillis extends TypeConverter<DateTime, int> {
+  const _UtcMillis();
+
+  @override
+  DateTime fromSql(int fromDb) =>
+      DateTime.fromMillisecondsSinceEpoch(fromDb, isUtc: true);
+
+  @override
+  int toSql(DateTime value) => value.millisecondsSinceEpoch;
+}
+
+@DataClassName('DocumentRecord')
+@TableIndex(name: 'documents_size', columns: {#sizeBytes})
+class Documents extends Table {
+  IntColumn get id => integer().autoIncrement()();
+
+  /// Android content URI or iOS file URL.
+  TextColumn get sourceUri => text().nullable().unique()();
+
+  /// iOS security-scoped bookmark.
+  BlobColumn get bookmark => blob().nullable()();
+
+  /// File name of the app's own copy. Never a full path, because the iOS
+  /// container moves between installs.
+  TextColumn get privateFile => text().nullable()();
+
+  TextColumn get access => textEnum<DocumentAccessKind>()();
+  TextColumn get displayName => text()();
+  IntColumn get sizeBytes => integer().nullable()();
+  IntColumn get modifiedAt => integer().map(const _UtcMillis()).nullable()();
+  IntColumn get pageCount => integer().nullable()();
+
+  /// Opening it needs a password.
+  BoolColumn get locked => boolean().withDefault(const Constant(false))();
+
+  /// SHA-256. Calculated only when two files might be the same.
+  TextColumn get fingerprint => text().nullable()();
+  TextColumn get thumbnailFile => text().nullable()();
+
+  /// The file could not be found the last time the app looked.
+  BoolColumn get missing => boolean().withDefault(const Constant(false))();
+
+  IntColumn get addedAt => integer().map(const _UtcMillis())();
+  IntColumn get lastOpenedAt => integer().map(const _UtcMillis()).nullable()();
+  BoolColumn get inHistory => boolean().withDefault(const Constant(false))();
+  IntColumn get favouritedAt => integer().map(const _UtcMillis()).nullable()();
+}
+
+/// Kept apart from [Documents] because it changes while reading.
+@DataClassName('ReadingState')
+class ReadingStates extends Table {
+  IntColumn get documentId =>
+      integer().references(Documents, #id, onDelete: KeyAction.cascade)();
+
+  /// Counted from 1.
+  IntColumn get page => integer()();
+  IntColumn get updatedAt => integer().map(const _UtcMillis())();
+
+  @override
+  Set<Column> get primaryKey => {documentId};
+}
+
+@DriftDatabase(tables: [Documents, ReadingStates])
+class LibraryDatabase extends _$LibraryDatabase {
+  LibraryDatabase(super.executor);
+
+  /// Runs SQLite away from the UI thread.
+  LibraryDatabase.file(File file)
+    : super(NativeDatabase.createInBackground(file));
+
+  @override
+  int get schemaVersion => 1;
+
+  // For version 2 and later, see "Migrations" in docs/DATABASE_DESIGN.md.
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    beforeOpen: (details) => customStatement('PRAGMA foreign_keys = ON'),
+  );
+}

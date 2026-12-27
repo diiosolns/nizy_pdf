@@ -2,7 +2,7 @@
 
 A fast, offline PDF reader and toolkit for Android and iOS, built with Flutter. No account, no server, and no uploads: documents are opened and edited on the device.
 
-**Status:** Phase 2 of 10 (design system). The app has its four tabs, themes and branding, but cannot open a PDF yet. See [development progress](docs/DEVELOPMENT_PROGRESS.md).
+**Status:** Phase 3 of 10 (file management). The app opens PDFs, keeps a searchable list of recent files and has a basic reader. See [development progress](docs/DEVELOPMENT_PROGRESS.md).
 
 ## Targets
 
@@ -30,6 +30,7 @@ Tests: `flutter analyze` and `flutter test`. See [build and deployment](docs/BUI
 - [Dependencies and licences](docs/DEPENDENCY_AND_LICENSE_REVIEW.md)
 - [Roadmap and risks](docs/DEVELOPMENT_ROADMAP.md)
 - [Build and deployment](docs/BUILD_AND_DEPLOYMENT.md)
+- [Security](docs/SECURITY.md)
 - [Test plan](docs/TEST_PLAN.md)
 - [Test results](docs/TEST_RESULTS.md)
 - [Progress and next step](docs/DEVELOPMENT_PROGRESS.md)

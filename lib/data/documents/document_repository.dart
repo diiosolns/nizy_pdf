@@ -1,0 +1,591 @@
+import 'dart:io';
+import 'dart:math';
+
+import 'package:drift/drift.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' as p;
+
+import '../database/library_database.dart';
+import 'document_access.dart';
+import 'document_failure.dart';
+import 'document_source.dart';
+import 'document_summary.dart';
+
+/// Every document the app knows, where it is, and what is kept about it.
+///
+/// Nothing here changes or deletes an original, except [rename], which the
+/// user asks for by name.
+class DocumentRepository {
+  DocumentRepository({
+    required LibraryDatabase database,
+    required this._access,
+    required this.copies,
+    required this.thumbnails,
+    this.copyBudget = 500 * 1000 * 1000,
+    this.thumbnailLimit = 300,
+    DateTime Function() clock = DateTime.now,
+  }) : _db = database,
+       _clock = clock,
+       _started = clock();
+
+  final LibraryDatabase _db;
+  final DocumentAccess _access;
+  final DateTime Function() _clock;
+  final DateTime _started;
+
+  /// Holds the app's own copies of borrowed files.
+  final Directory copies;
+  final Directory thumbnails;
+
+  /// Bytes. When copies need more, the ones opened longest ago go first.
+  final int copyBudget;
+  final int thumbnailLimit;
+
+  /// Recent and favourite documents, in no particular order.
+  Stream<List<DocumentSummary>> watch() {
+    final query = _db.select(_db.documents).join([
+      leftOuterJoin(
+        _db.readingStates,
+        _db.readingStates.documentId.equalsExp(_db.documents.id),
+      ),
+    ])..where(_listed(_db.documents));
+    return query.watch().map(
+      (rows) => [
+        for (final row in rows)
+          _summary(
+            row.readTable(_db.documents),
+            row.readTableOrNull(_db.readingStates),
+          ),
+      ],
+    );
+  }
+
+  Future<DocumentRecord> record(int id) => _byId(id).getSingle();
+
+  Future<int?> page(int id) async {
+    final state = await (_db.select(
+      _db.readingStates,
+    )..where((row) => row.documentId.equals(id))).getSingleOrNull();
+    return state?.page;
+  }
+
+  // Opening
+
+  /// The entry for a file from the picker or another app. Finds the existing
+  /// entry when the same file was opened before. A new entry stays out of the
+  /// lists until [markOpened].
+  Future<int> resolve(String uri) async {
+    final details = await _access.describe(DocumentLocation(uri));
+    final known = await _byUri(details.location.uri);
+    if (known != null) {
+      await _refresh(known, details);
+      return known.id;
+    }
+
+    final match = await _findSameContent(details);
+    if (match.record case final same?) {
+      if (match.copy != null) await _deleteFile(copies, match.copy);
+      if (details.persistent) {
+        if (same.access != DocumentAccessKind.persistent || same.missing) {
+          await _adopt(same, details);
+        } else {
+          await _releaseQuietly(details.location);
+        }
+      }
+      return same.id;
+    }
+
+    return _db
+        .into(_db.documents)
+        .insert(
+          DocumentsCompanion.insert(
+            sourceUri: Value(
+              match.copy == null || details.persistent
+                  ? details.location.uri
+                  : null,
+            ),
+            bookmark: Value(details.location.bookmark),
+            privateFile: Value(match.copy),
+            access: match.copy != null
+                ? DocumentAccessKind.privateCopy
+                : _kind(details),
+            displayName: details.name,
+            sizeBytes: Value(details.sizeBytes),
+            modifiedAt: Value(details.modified),
+            fingerprint: Value(match.fingerprint),
+            addedAt: _clock(),
+          ),
+        );
+  }
+
+  /// Opens the document for reading. Copies it first when it is a stream.
+  Future<DocumentSource> open(int id) async {
+    final document = await record(id);
+    try {
+      final source = await _openRecord(document);
+      if (source != null) {
+        if (document.missing) await _setMissing(id, false);
+        return source;
+      }
+      final file = await _copyIn(_location(document));
+      final lasting = document.access == DocumentAccessKind.persistent;
+      await _update(
+        id,
+        DocumentsCompanion(
+          privateFile: Value(file),
+          access: const Value(DocumentAccessKind.privateCopy),
+          sourceUri: lasting ? const Value.absent() : const Value(null),
+          missing: const Value(false),
+        ),
+      );
+      return FileSource(p.join(copies.path, file));
+    } on DocumentFailure catch (failure) {
+      if (failure.problem
+          case DocumentProblem.notFound || DocumentProblem.accessLost) {
+        await _setMissing(id, true);
+      }
+      rethrow;
+    }
+  }
+
+  /// Puts the document on top of the recent list.
+  Future<void> markOpened(
+    int id, {
+    required int pageCount,
+    required bool locked,
+    required int sizeBytes,
+  }) => _update(
+    id,
+    DocumentsCompanion(
+      lastOpenedAt: Value(_clock()),
+      inHistory: const Value(true),
+      missing: const Value(false),
+      pageCount: Value(pageCount),
+      locked: Value(locked),
+      sizeBytes: Value(sizeBytes),
+    ),
+  );
+
+  Future<void> savePage(int id, int page) async {
+    // The document may be gone by the time a late save arrives.
+    if (await _byId(id).getSingleOrNull() == null) return;
+    await _db
+        .into(_db.readingStates)
+        .insertOnConflictUpdate(
+          ReadingStatesCompanion.insert(
+            documentId: Value(id),
+            page: page,
+            updatedAt: _clock(),
+          ),
+        );
+  }
+
+  /// Copies a borrowed file into the app, so that it still opens after the
+  /// other app takes its permission back. Does nothing for other files.
+  Future<void> keepCopy(int id) async {
+    final document = await record(id);
+    if (document.access != DocumentAccessKind.temporary) return;
+    final file = await _copyIn(_location(document));
+    await _update(
+      id,
+      DocumentsCompanion(
+        privateFile: Value(file),
+        access: const Value(DocumentAccessKind.privateCopy),
+        // Another app may use the same address for a different file later.
+        sourceUri: const Value(null),
+        bookmark: const Value(null),
+      ),
+    );
+    await _trimCopies(keep: id);
+  }
+
+  // Thumbnails
+
+  Future<bool> needsThumbnail(int id) async {
+    final document = await record(id);
+    if (document.locked) return false;
+    final file = document.thumbnailFile;
+    return file == null || !File(p.join(thumbnails.path, file)).existsSync();
+  }
+
+  Future<void> saveThumbnail(int id, Uint8List png) async {
+    final old = (await record(id)).thumbnailFile;
+    final file = _newName('png');
+    await thumbnails.create(recursive: true);
+    await File(p.join(thumbnails.path, file)).writeAsBytes(png);
+    await _update(id, DocumentsCompanion(thumbnailFile: Value(file)));
+    await _deleteFile(thumbnails, old);
+    final surplus =
+        await (_db.select(_db.documents)
+              ..where((row) => row.thumbnailFile.isNotNull())
+              ..orderBy([(row) => OrderingTerm.desc(row.lastOpenedAt)])
+              ..limit(-1, offset: thumbnailLimit))
+            .get();
+    for (final document in surplus) {
+      await _update(
+        document.id,
+        const DocumentsCompanion(thumbnailFile: Value(null)),
+      );
+      await _deleteFile(thumbnails, document.thumbnailFile);
+    }
+  }
+
+  // Managing
+
+  Future<bool> canRename(int id) async {
+    final document = await record(id);
+    if (document.sourceUri == null) return true;
+    try {
+      return (await _access.describe(_location(document))).canRename;
+    } on DocumentFailure {
+      return false;
+    }
+  }
+
+  /// Renames the original, or only the entry when the app holds the copy.
+  Future<void> rename(int id, String name) async {
+    final document = await record(id);
+    if (document.sourceUri == null) {
+      return _update(id, DocumentsCompanion(displayName: Value(name)));
+    }
+    final details = await _access.rename(_location(document), name);
+    await _update(
+      id,
+      DocumentsCompanion(
+        sourceUri: Value(details.location.uri),
+        bookmark: Value(details.location.bookmark),
+        displayName: Value(details.name),
+        modifiedAt: Value(details.modified ?? document.modifiedAt),
+      ),
+    );
+  }
+
+  Future<void> share(int id) async {
+    final document = await record(id);
+    final file = document.privateFile;
+    if (file == null) {
+      return _access.share(_location(document), document.displayName);
+    }
+    return _access.shareFile(p.join(copies.path, file), document.displayName);
+  }
+
+  /// Points a missing document at the file the user found. Its page and
+  /// favourite status stay.
+  Future<void> relink(int id, String uri) async {
+    final details = await _access.describe(DocumentLocation(uri));
+    final other = await _byUri(details.location.uri);
+    if (other != null && other.id != id) {
+      // The file is already listed, so the missing entry is a duplicate.
+      await _delete(await record(id));
+      return;
+    }
+    await _adopt(await record(id), details);
+    await keepCopy(id);
+  }
+
+  /// Takes the document out of the recent list. The original stays.
+  Future<void> removeFromHistory(int id) async {
+    await _update(id, const DocumentsCompanion(inHistory: Value(false)));
+    await discardIfUnlisted(id);
+  }
+
+  /// Deletes an entry that is neither recent nor a favourite, for example
+  /// after a file turned out not to be a PDF.
+  Future<void> discardIfUnlisted(int id) async {
+    final document = await _byId(id).getSingleOrNull();
+    if (document == null ||
+        document.inHistory ||
+        document.favouritedAt != null) {
+      return;
+    }
+    await _delete(document);
+  }
+
+  /// Checks which files are still there.
+  Future<void> refreshAvailability() async {
+    final documents = await (_db.select(
+      _db.documents,
+    )..where((row) => _listed(row) & row.privateFile.isNull())).get();
+    if (documents.isEmpty) return;
+    final found = await _access.exists(documents.map(_location).toList());
+    for (final (index, document) in documents.indexed) {
+      final exists = found[index];
+      if (exists != null && exists == document.missing) {
+        await _setMissing(document.id, !exists);
+      }
+    }
+  }
+
+  /// Removes what an interrupted earlier run left behind.
+  Future<void> cleanUp() async {
+    final leftovers =
+        await (_db.select(_db.documents)..where(
+              (row) =>
+                  _listed(row).not() &
+                  row.addedAt.isSmallerThanValue(
+                    _started.toUtc().millisecondsSinceEpoch,
+                  ),
+            ))
+            .get();
+    for (final document in leftovers) {
+      await _delete(document);
+    }
+    final documents = await _db.select(_db.documents).get();
+    await _deleteStrays(copies, {for (final d in documents) d.privateFile});
+    await _deleteStrays(thumbnails, {
+      for (final d in documents) d.thumbnailFile,
+    });
+  }
+
+  // Internal
+
+  static Expression<bool> _listed($DocumentsTable row) =>
+      row.inHistory | row.favouritedAt.isNotNull();
+
+  static DocumentLocation _location(DocumentRecord document) =>
+      DocumentLocation(document.sourceUri!, document.bookmark);
+
+  static DocumentAccessKind _kind(DocumentDetails details) => details.persistent
+      ? DocumentAccessKind.persistent
+      : DocumentAccessKind.temporary;
+
+  SimpleSelectStatement<$DocumentsTable, DocumentRecord> _byId(int id) =>
+      _db.select(_db.documents)..where((row) => row.id.equals(id));
+
+  Future<DocumentRecord?> _byUri(String uri) => (_db.select(
+    _db.documents,
+  )..where((row) => row.sourceUri.equals(uri))).getSingleOrNull();
+
+  Future<void> _update(int id, DocumentsCompanion values) => (_db.update(
+    _db.documents,
+  )..where((row) => row.id.equals(id))).write(values);
+
+  Future<void> _setMissing(int id, bool missing) =>
+      _update(id, DocumentsCompanion(missing: Value(missing)));
+
+  DocumentSummary _summary(DocumentRecord document, ReadingState? reading) =>
+      DocumentSummary(
+        id: document.id,
+        name: document.displayName,
+        lastOpened: (document.lastOpenedAt ?? document.addedAt).toLocal(),
+        sizeBytes: document.sizeBytes,
+        modified: document.modifiedAt?.toLocal(),
+        pageCount: document.pageCount,
+        currentPage: reading?.page,
+        thumbnailPath: switch (document.thumbnailFile) {
+          final file? => p.join(thumbnails.path, file),
+          null => null,
+        },
+        isFavourite: document.favouritedAt != null,
+        isAvailable: !document.missing,
+        isLocked: document.locked,
+        isPrivateCopy: document.access == DocumentAccessKind.privateCopy,
+        inHistory: document.inHistory,
+      );
+
+  /// Returns null when the file has to be copied first.
+  Future<DocumentSource?> _openRecord(DocumentRecord document) async {
+    final file = document.privateFile;
+    if (file == null) return _access.open(_location(document));
+    final path = p.join(copies.path, file);
+    if (!File(path).existsSync()) {
+      throw const DocumentFailure(DocumentProblem.notFound);
+    }
+    return FileSource(path);
+  }
+
+  /// A known file was handed to the app again and may have changed.
+  Future<void> _refresh(DocumentRecord known, DocumentDetails details) async {
+    // A value the provider leaves out says nothing.
+    final changed =
+        details.sizeBytes != null && details.sizeBytes != known.sizeBytes ||
+        details.modified != null &&
+            details.modified!.millisecondsSinceEpoch !=
+                known.modifiedAt?.millisecondsSinceEpoch;
+    if (changed) {
+      await _adopt(known, details);
+    } else {
+      await _update(
+        known.id,
+        DocumentsCompanion(
+          displayName: Value(details.name),
+          bookmark: Value(details.location.bookmark),
+          missing: const Value(false),
+        ),
+      );
+    }
+  }
+
+  /// Uses the file in [details] from now on, and forgets what was derived
+  /// from the old one.
+  Future<void> _adopt(DocumentRecord document, DocumentDetails details) async {
+    final old = document.sourceUri;
+    await _update(
+      document.id,
+      DocumentsCompanion(
+        sourceUri: Value(details.location.uri),
+        bookmark: Value(details.location.bookmark),
+        privateFile: const Value(null),
+        access: Value(_kind(details)),
+        displayName: Value(details.name),
+        sizeBytes: Value(details.sizeBytes),
+        modifiedAt: Value(details.modified),
+        fingerprint: const Value(null),
+        thumbnailFile: const Value(null),
+        missing: const Value(false),
+      ),
+    );
+    await _deleteFile(copies, document.privateFile);
+    await _deleteFile(thumbnails, document.thumbnailFile);
+    if (old != null && old != details.location.uri) {
+      await _releaseQuietly(_location(document));
+    }
+  }
+
+  /// Compares contents only with files of the same size, so that opening a new
+  /// file normally costs nothing extra. Two lasting originals with different
+  /// names are two documents, even when their contents match.
+  Future<({DocumentRecord? record, String? fingerprint, String? copy})>
+  _findSameContent(DocumentDetails details) async {
+    const none = (record: null, fingerprint: null, copy: null);
+    final size = details.sizeBytes;
+    if (size == null) return none;
+    final candidates = await (_db.select(
+      _db.documents,
+    )..where((row) => _listed(row) & row.sizeBytes.equals(size))).get();
+    candidates.removeWhere(
+      (candidate) =>
+          details.persistent &&
+          candidate.access == DocumentAccessKind.persistent &&
+          candidate.displayName != details.name,
+    );
+    if (candidates.isEmpty) return none;
+
+    String? copy;
+    var source = await _access.open(details.location);
+    if (source == null) {
+      copy = await _copyIn(details.location);
+      source = FileSource(p.join(copies.path, copy));
+    }
+    final fingerprint = await _fingerprint(source);
+    for (final candidate in candidates) {
+      if (await _fingerprintOf(candidate) == fingerprint) {
+        return (record: candidate, fingerprint: fingerprint, copy: copy);
+      }
+    }
+    return (record: null, fingerprint: fingerprint, copy: copy);
+  }
+
+  Future<String?> _fingerprintOf(DocumentRecord document) async {
+    if (document.fingerprint case final known?) return known;
+    try {
+      final source = await _openRecord(document);
+      if (source == null) return null;
+      final fingerprint = await _fingerprint(source);
+      await _update(
+        document.id,
+        DocumentsCompanion(fingerprint: Value(fingerprint)),
+      );
+      return fingerprint;
+    } on DocumentFailure {
+      return null;
+    }
+  }
+
+  static Future<String> _fingerprint(DocumentSource source) async {
+    try {
+      return await source.fingerprint();
+    } finally {
+      source.close();
+    }
+  }
+
+  static final _random = Random();
+
+  String _newName(String extension) =>
+      '${_clock().microsecondsSinceEpoch.toRadixString(36)}'
+      '${_random.nextInt(1 << 30).toRadixString(36)}.$extension';
+
+  /// Copies the file into the app and returns the new file name.
+  Future<String> _copyIn(DocumentLocation location) async {
+    final name = _newName('pdf');
+    await copies.create(recursive: true);
+    try {
+      await _access.copyTo(location, p.join(copies.path, name));
+      return name;
+    } catch (_) {
+      await _deleteFile(copies, name);
+      rethrow;
+    }
+  }
+
+  Future<void> _trimCopies({required int keep}) async {
+    final documents =
+        await (_db.select(_db.documents)
+              ..where((row) => row.privateFile.isNotNull())
+              ..orderBy([(row) => OrderingTerm.desc(row.lastOpenedAt)]))
+            .get();
+    var total = 0;
+    for (final document in documents) {
+      total += document.sizeBytes ?? 0;
+      if (total > copyBudget &&
+          document.id != keep &&
+          document.favouritedAt == null) {
+        await _delete(document);
+      }
+    }
+  }
+
+  /// Deletes the entry and the app's own files, never the original.
+  Future<void> _delete(DocumentRecord document) async {
+    await (_db.delete(
+      _db.documents,
+    )..where((row) => row.id.equals(document.id))).go();
+    await _deleteFile(copies, document.privateFile);
+    await _deleteFile(thumbnails, document.thumbnailFile);
+    if (document.sourceUri != null) {
+      await _releaseQuietly(_location(document));
+    }
+  }
+
+  Future<void> _releaseQuietly(DocumentLocation location) async {
+    try {
+      await _access.release(location);
+    } on DocumentFailure {
+      // Nothing was held.
+    }
+  }
+
+  static Future<void> _deleteFile(Directory folder, String? name) async {
+    if (name == null) return;
+    try {
+      await File(p.join(folder.path, name)).delete();
+    } on FileSystemException {
+      // Already gone.
+    }
+  }
+
+  Future<void> _deleteStrays(Directory folder, Set<String?> known) async {
+    if (!folder.existsSync()) return;
+    await for (final file in folder.list()) {
+      if (file is File &&
+          !known.contains(p.basename(file.path)) &&
+          (await file.lastModified()).isBefore(_started)) {
+        await _deleteFile(folder, p.basename(file.path));
+      }
+    }
+  }
+}
+
+/// Overridden in `main` once the folders are known.
+final documentRepositoryProvider = Provider<DocumentRepository>(
+  (ref) => throw UnimplementedError('documentRepositoryProvider not set'),
+);
+
+final documentAccessProvider = Provider<DocumentAccess>(
+  (ref) => throw UnimplementedError('documentAccessProvider not set'),
+);
+
+final documentsProvider = StreamProvider<List<DocumentSummary>>(
+  (ref) => ref.watch(documentRepositoryProvider).watch(),
+);

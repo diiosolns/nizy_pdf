@@ -16,6 +16,20 @@ Layouts approved by the owner on 27 December 2026. File names and numbers in the
 **Tool result and tablet Home**
 ![Tool result and tablet Home](design/result-and-tablet.png)
 
+## Built in Phase 3
+
+Screenshots of the real app on made-up files, drawn by the test tool, not by a phone.
+
+| Home | Grid | Menu | Sort |
+|---|---|---|---|
+| ![](design/phase-3/home-light.png) | ![](design/phase-3/grid-light.png) | ![](design/phase-3/menu-light.png) | ![](design/phase-3/sort-light.png) |
+
+| Search | Reader for now | Password | Problem |
+|---|---|---|---|
+| ![](design/phase-3/search-light.png) | ![](design/phase-3/reader-light.png) | ![](design/phase-3/password-light.png) | ![](design/phase-3/problem-light.png) |
+
+The dark versions are in [design/phase-3](design/phase-3). Sort, search, the menu and file information had no approved layout, so they follow the approved style.
+
 ## Built in Phase 2
 
 Screenshots of the real Flutter widgets, drawn by the test tool, not by a phone. The first two use example documents.
@@ -38,14 +52,17 @@ All of them are in [design/phase-2](design/phase-2). Differences from the approv
 | `PageFrame` | `core/widgets/page_frame.dart` | Title, actions and scrolling content of a tab |
 | `AppCard` | `core/widgets/app_card.dart` | Every rounded surface |
 | `DocumentRow`, `DocumentGridTile`, `ContinueReadingCard` | `core/widgets/document_tiles.dart` | Home, Favourites and search |
-| `PageThumbnail` | `core/widgets/page_thumbnail.dart` | First page, or a drawn page until one is cached |
+| `PageThumbnail` | `core/widgets/page_thumbnail.dart` | First page, a drawn page until one is cached, or a lock |
+| `showDocumentMenu`, `findDocument` | `core/documents/document_actions.dart` | Everything a document offers besides opening |
+| `showSortSheet` | `core/documents/sort_sheet.dart` | Sorting |
+| `MessageView` | `core/widgets/message_view.dart` | A problem with one action |
 | `EmptyState` | `core/widgets/empty_state.dart` | Lists with nothing to show |
 | `SettingsGroup`, `SettingsRow` | `core/widgets/settings_group.dart` | Settings |
 | `showChoiceSheet` | `core/widgets/choice_sheet.dart` | Picking one option |
 | `ToolCard` | `features/tools/tool_card.dart` | Tools |
 | `NizyLogo` | `core/widgets/nizy_logo.dart` | Logo inside the app |
 
-A component without its callback is disabled or hides that action. That is why Open PDF and the tools look grey in Phase 2.
+A component without its callback is disabled or hides that action. That is why the tools look grey until Phase 6.
 
 ## Navigation
 
@@ -53,10 +70,11 @@ Four tabs, always in this order: Home, Favourites, Tools, Settings. Tablets keep
 
 ## Behaviour
 
-- **Home:** Open PDF is the only filled button. Continue Reading appears only when there is an unfinished document.
-- **Rows:** one tap opens. Everything else is in the overflow menu. The star appears on a row only when it is a favourite.
+- **Home:** Open PDF is the only filled button. Continue Reading appears only when a document was read past page 1 and not to the end. That document is also in Recent, so its menu stays within reach.
+- **Rows:** one tap opens. Everything else is in the overflow menu. The star appears on a row only when it is a favourite. A started document shows its page in place of the page count.
 - **Reader:** one tap shows or hides the controls. Low light and page changes take one tap from the bottom bar.
-- **Missing file:** the row stays, says what happened, and offers Find file.
+- **Missing file:** the row stays, says what happened, and offers Find file. A tap on the row opens the menu, so it can also be removed.
+- **Remove from history:** happens at once for an original. When the app holds the only copy it knows of, it asks first.
 - **Tools:** choose files, adjust, then one button to run. The result screen offers Open and Share.
 
 ## Colour

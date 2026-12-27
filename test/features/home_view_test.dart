@@ -29,13 +29,14 @@ void main() {
     await tester.pumpWidget(wrapView(home(log: log)));
     await tester.tap(find.text('Tenancy agreement.pdf'));
     await tester.tap(find.byTooltip('More options for Tenancy agreement.pdf'));
-    await tester.tap(find.text('Site drawings.pdf')); // Missing: no action.
+    await tester.tap(find.text('Site drawings.pdf')); // Missing.
     await tester.tap(find.text('Find file'));
     await tester.tap(find.text('Business plan 2027.pdf'));
     await tester.tap(find.text('Open PDF'));
     expect(log, [
       'open Tenancy agreement.pdf',
       'more Tenancy agreement.pdf',
+      'more Site drawings.pdf',
       'find Site drawings.pdf',
       'open Business plan 2027.pdf',
       'pick',

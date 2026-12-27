@@ -1,0 +1,316 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:drift/drift.dart' show Value;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:nizy_pdf/data/database/library_database.dart';
+import 'package:nizy_pdf/data/documents/document_failure.dart';
+
+import '../support/library.dart';
+
+const _uri = 'content://files/a.pdf';
+
+Matcher _fails(DocumentProblem problem) => throwsA(
+  isA<DocumentFailure>().having((f) => f.problem, 'problem', problem),
+);
+
+void main() {
+  late TestLibrary library;
+  setUp(() => library = TestLibrary());
+
+  Future<void> favourite(int id) =>
+      (library.database.update(library.database.documents)
+            ..where((row) => row.id.equals(id)))
+          .write(DocumentsCompanion(favouritedAt: Value(library.now)));
+
+  group('opening', () {
+    test('a file is listed only after it opened', () async {
+      library.addFile(_uri);
+      final id = await library.documents.resolve(_uri);
+      expect(await library.list(), isEmpty);
+      await library.openLikeReader(_uri);
+      final document = await library.only();
+      expect(document.id, id);
+      expect(document.name, 'a.pdf');
+      expect(document.pageCount, 3);
+      expect(document.sizeBytes, threePages.lengthSync());
+    });
+
+    test('a lasting file is read in place, also after a restart', () async {
+      library.addFile(_uri);
+      final id = await library.openLikeReader(_uri);
+      await library.restart();
+      (await library.documents.open(id)).close();
+      expect(library.namesIn(library.copies), isEmpty);
+    });
+
+    test('a borrowed file still opens after the lender closed it', () async {
+      library.addFile(_uri, content: 'letter', persistent: false);
+      final id = await library.openLikeReader(_uri);
+      library.access.files.clear();
+      await library.restart();
+      await library.documents.refreshAvailability();
+      final source = await library.documents.open(id);
+      expect(source.size, 'letter'.length);
+      final document = await library.only();
+      expect(document.isPrivateCopy, isTrue);
+      expect(document.isAvailable, isTrue);
+    });
+
+    test('a stream is copied before reading', () async {
+      library.addFile(_uri, content: 'cloud', stream: true);
+      final id = await library.documents.resolve(_uri);
+      final source = await library.documents.open(id);
+      expect(source.size, 'cloud'.length);
+      expect(library.namesIn(library.copies), hasLength(1));
+    });
+
+    test('a changed cloud file is copied again when picked again', () async {
+      final file = library.addFile(_uri, content: 'old', stream: true);
+      final id = await library.openLikeReader(_uri);
+      file.file.writeAsStringSync('newer');
+      expect(await library.openLikeReader(_uri), id);
+      expect(library.namesIn(library.copies), hasLength(1));
+      expect((await library.only()).sizeBytes, 'newer'.length);
+    });
+
+    test('a full phone leaves no half copy, and the file is kept', () async {
+      library.addFile(_uri, content: 'big', persistent: false);
+      final id = await library.documents.resolve(_uri);
+      await library.documents.markOpened(
+        id,
+        pageCount: 1,
+        locked: false,
+        sizeBytes: 3,
+      );
+      library.access.storageFull = true;
+      await expectLater(
+        library.documents.keepCopy(id),
+        _fails(DocumentProblem.lowStorage),
+      );
+      expect(library.namesIn(library.copies), isEmpty);
+      expect((await library.only()).isAvailable, isTrue);
+    });
+  });
+
+  group('the same file again', () {
+    test('by address', () async {
+      library.addFile(_uri);
+      final id = await library.openLikeReader(_uri);
+      expect(await library.openLikeReader(_uri), id);
+      expect(await library.list(), hasLength(1));
+    });
+
+    test('sent twice by a messaging app', () async {
+      for (final uri in ['content://chat/1', 'content://chat/2']) {
+        library.addFile(uri, content: 'same', persistent: false);
+        await library.openLikeReader(uri);
+      }
+      expect(await library.list(), hasLength(1));
+      expect(library.namesIn(library.copies), hasLength(1));
+    });
+
+    test('sent twice as a stream', () async {
+      for (final uri in ['content://chat/1', 'content://chat/2']) {
+        library.addFile(uri, content: 'same', persistent: false, stream: true);
+        await library.openLikeReader(uri);
+      }
+      expect(await library.list(), hasLength(1));
+      expect(library.namesIn(library.copies), hasLength(1));
+    });
+
+    test('a lasting original replaces the copy and keeps the page', () async {
+      library
+        ..addFile('content://chat/1', content: 'same', persistent: false)
+        ..addFile(_uri, content: 'same');
+      final id = await library.openLikeReader('content://chat/1');
+      await library.documents.savePage(id, 2);
+      expect(await library.openLikeReader(_uri), id);
+      final document = await library.only();
+      expect(document.isPrivateCopy, isFalse);
+      expect(document.currentPage, 2);
+      expect(library.namesIn(library.copies), isEmpty);
+    });
+
+    test('same size but other contents are two documents', () async {
+      library
+        ..addFile('content://chat/1', content: 'one', persistent: false)
+        ..addFile('content://chat/2', content: 'two', persistent: false);
+      await library.openLikeReader('content://chat/1');
+      await library.openLikeReader('content://chat/2');
+      expect(await library.list(), hasLength(2));
+    });
+
+    test('two originals with different names stay two documents', () async {
+      library
+        ..addFile('content://files/a.pdf')
+        ..addFile('content://files/b.pdf');
+      await library.openLikeReader('content://files/a.pdf');
+      await library.openLikeReader('content://files/b.pdf');
+      expect(await library.list(), hasLength(2));
+    });
+  });
+
+  group('missing files', () {
+    test('are marked, and unmarked when they return', () async {
+      final file = library.addFile(_uri)..revoked = false;
+      final id = await library.openLikeReader(_uri);
+      file.revoked = true;
+      await library.documents.refreshAvailability();
+      expect((await library.only()).isAvailable, isFalse);
+      await expectLater(
+        library.documents.open(id),
+        _fails(DocumentProblem.accessLost),
+      );
+      file.revoked = false;
+      await library.documents.refreshAvailability();
+      expect((await library.only()).isAvailable, isTrue);
+    });
+
+    test('are marked when opening finds out first', () async {
+      library.addFile(_uri);
+      final id = await library.openLikeReader(_uri);
+      library.access.files.clear();
+      await expectLater(
+        library.documents.open(id),
+        _fails(DocumentProblem.notFound),
+      );
+      expect((await library.only()).isAvailable, isFalse);
+    });
+
+    test('keep their page when found again', () async {
+      library.addFile(_uri);
+      final id = await library.openLikeReader(_uri);
+      await library.documents.savePage(id, 3);
+      library.access.files.clear();
+      library.addFile('content://files/moved.pdf');
+      await library.documents.relink(id, 'content://files/moved.pdf');
+      final document = await library.only();
+      expect(document.name, 'moved.pdf');
+      expect(document.currentPage, 3);
+      expect(document.isAvailable, isTrue);
+      expect(library.access.released, [_uri]);
+    });
+
+    test('found again as a listed document leave one entry', () async {
+      library
+        ..addFile(_uri, content: 'one')
+        ..addFile('content://files/b.pdf', content: 'other');
+      final id = await library.openLikeReader(_uri);
+      final other = await library.openLikeReader('content://files/b.pdf');
+      library.access.files.remove(_uri);
+      await library.documents.relink(id, 'content://files/b.pdf');
+      expect((await library.only()).id, other);
+    });
+  });
+
+  group('removing', () {
+    test('never touches the original', () async {
+      final file = library.addFile(_uri);
+      final before = file.file.readAsBytesSync();
+      final id = await library.openLikeReader(_uri);
+      await library.documents.removeFromHistory(id);
+      expect(await library.list(), isEmpty);
+      expect(file.file.readAsBytesSync(), before);
+      expect(library.access.released, [_uri]);
+    });
+
+    test('deletes the copy the app made', () async {
+      library.addFile(_uri, persistent: false);
+      final id = await library.openLikeReader(_uri);
+      await library.documents.removeFromHistory(id);
+      expect(library.namesIn(library.copies), isEmpty);
+      expect(library.access.files[_uri]!.file.existsSync(), isTrue);
+    });
+
+    test('from history keeps a favourite and its copy', () async {
+      library.addFile(_uri, persistent: false);
+      final id = await library.openLikeReader(_uri);
+      await favourite(id);
+      await library.documents.removeFromHistory(id);
+      expect((await library.only()).inHistory, isFalse);
+      expect(library.namesIn(library.copies), hasLength(1));
+    });
+
+    test('a late page save does not fail', () async {
+      library.addFile(_uri);
+      final id = await library.openLikeReader(_uri);
+      await library.documents.removeFromHistory(id);
+      await library.documents.savePage(id, 2);
+    });
+  });
+
+  group('renaming', () {
+    test('changes the original when the provider allows it', () async {
+      library.addFile(_uri, canRename: true);
+      final id = await library.openLikeReader(_uri);
+      expect(await library.documents.canRename(id), isTrue);
+      await library.documents.rename(id, 'b.pdf');
+      expect((await library.only()).name, 'b.pdf');
+      (await library.documents.open(id)).close();
+    });
+
+    test('is not offered when the provider forbids it', () async {
+      library.addFile(_uri);
+      final id = await library.openLikeReader(_uri);
+      expect(await library.documents.canRename(id), isFalse);
+    });
+
+    test('changes only the entry of a copy', () async {
+      library.addFile(_uri, persistent: false);
+      final id = await library.openLikeReader(_uri);
+      expect(await library.documents.canRename(id), isTrue);
+      await library.documents.rename(id, 'mine.pdf');
+      expect((await library.only()).name, 'mine.pdf');
+      expect(library.access.files[_uri]!.name, 'a.pdf');
+      await library.documents.share(id);
+      expect(library.access.shared, ['copy as mine.pdf']);
+    });
+  });
+
+  group('limits', () {
+    test('old copies make room, favourites and new ones stay', () async {
+      library = TestLibrary(copyBudget: 25);
+      final ids = <int>[];
+      for (var i = 0; i < 4; i++) {
+        final uri = 'content://chat/$i';
+        library.addFile(uri, content: 'ten bytes$i', persistent: false);
+        ids.add(await library.openLikeReader(uri));
+        if (i == 0) await favourite(ids.first);
+      }
+      final left = (await library.list()).map((document) => document.id);
+      expect(left, unorderedEquals([ids[0], ids[2], ids[3]]));
+      expect(library.namesIn(library.copies), hasLength(3));
+    });
+
+    test('thumbnails of the oldest documents go first', () async {
+      library = TestLibrary(thumbnailLimit: 2);
+      final png = Uint8List.fromList(utf8.encode('png'));
+      for (var i = 0; i < 3; i++) {
+        final uri = 'content://files/$i';
+        library.addFile(uri, content: '$i' * (i + 1));
+        final id = await library.openLikeReader(uri);
+        await library.documents.saveThumbnail(id, png);
+      }
+      expect(library.namesIn(library.thumbnails), hasLength(2));
+      final oldest = (await library.list()).firstWhere((d) => d.name == '0');
+      expect(oldest.thumbnailPath, isNull);
+    });
+
+    test('a start removes what an interrupted run left', () async {
+      library.addFile(_uri, persistent: false);
+      final id = await library.openLikeReader(_uri);
+      library.addFile('content://files/broken.pdf', content: 'broken');
+      await library.documents.resolve('content://files/broken.pdf');
+      File('${library.copies.path}/stray.pdf').writeAsStringSync('half');
+      await library.restart();
+      await library.documents.cleanUp();
+      final rows = await library.database
+          .select(library.database.documents)
+          .get();
+      expect(rows.single.id, id);
+      expect(library.namesIn(library.copies), [rows.single.privateFile]);
+    });
+  });
+}

@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../documents/document_sort.dart';
+
 enum ThemePreference { system, light, dark }
 
 /// Simple preferences. Documents and reading positions belong in the database.
@@ -8,7 +10,10 @@ class SettingsRepository {
   SettingsRepository(this._preferences);
 
   static const _themeKey = 'theme';
-  static const keys = {_themeKey};
+  static const _gridKey = 'show_grid';
+  static const _sortFieldKey = 'sort_field';
+  static const _sortAscendingKey = 'sort_ascending';
+  static const keys = {_themeKey, _gridKey, _sortFieldKey, _sortAscendingKey};
 
   final SharedPreferencesWithCache _preferences;
 
@@ -18,6 +23,24 @@ class SettingsRepository {
 
   Future<void> setTheme(ThemePreference value) =>
       _preferences.setString(_themeKey, value.name);
+
+  bool get showGrid => _preferences.getBool(_gridKey) ?? false;
+
+  Future<void> setShowGrid(bool value) => _preferences.setBool(_gridKey, value);
+
+  DocumentSort get sort {
+    final field = SortField.values
+        .asNameMap()[_preferences.getString(_sortFieldKey)];
+    final ascending = _preferences.getBool(_sortAscendingKey);
+    return field == null || ascending == null
+        ? DocumentSort.standard
+        : DocumentSort(field, ascending: ascending);
+  }
+
+  Future<void> setSort(DocumentSort value) async {
+    await _preferences.setString(_sortFieldKey, value.field.name);
+    await _preferences.setBool(_sortAscendingKey, value.ascending);
+  }
 }
 
 /// Overridden in `main` once the preferences are loaded.
@@ -37,5 +60,35 @@ class ThemePreferenceController extends Notifier<ThemePreference> {
   Future<void> select(ThemePreference value) {
     state = value;
     return ref.read(settingsRepositoryProvider).setTheme(value);
+  }
+}
+
+/// Grid instead of list on Home.
+final showGridProvider = NotifierProvider<ShowGridController, bool>(
+  ShowGridController.new,
+);
+
+class ShowGridController extends Notifier<bool> {
+  @override
+  bool build() => ref.watch(settingsRepositoryProvider).showGrid;
+
+  Future<void> set(bool value) {
+    state = value;
+    return ref.read(settingsRepositoryProvider).setShowGrid(value);
+  }
+}
+
+final documentSortProvider =
+    NotifierProvider<DocumentSortController, DocumentSort>(
+      DocumentSortController.new,
+    );
+
+class DocumentSortController extends Notifier<DocumentSort> {
+  @override
+  DocumentSort build() => ref.watch(settingsRepositoryProvider).sort;
+
+  Future<void> set(DocumentSort value) {
+    state = value;
+    return ref.read(settingsRepositoryProvider).setSort(value);
   }
 }

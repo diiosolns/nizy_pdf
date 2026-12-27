@@ -31,10 +31,10 @@ Each phase ends with updated documents, a report and the owner's approval before
 | Risk | Effect | Plan |
 |---|---|---|
 | The cloud workspace can build for Android but cannot run an emulator | Nothing is seen running before it reaches a phone | The owner installs a test APK after each phase |
-| No macOS, iPhone or Apple account available yet | iOS code can be written but not verified | macOS runner for compile checks; a real iPhone for Phase 9 |
+| No macOS, iPhone or Apple account available yet | iOS code can be written but not verified | The `Checks` workflow compiles it on GitHub's macOS runner; a real iPhone for Phase 9 |
 | No low-end Android phone available yet | Speed and memory claims cannot be made | Needed from Phase 4 |
-| Files from messaging apps give temporary access only | Recents would break | Private copy after the first page appears |
-| Reading straight from an Android content URI is untested | More copying and slower first open | Prototype at the start of Phase 3 |
+| Files from messaging apps give temporary access only | Recents would break | Private copy after the first page appears (built in Phase 3) |
+| Reading straight from an Android content URI works on Linux but is untried on a phone | More copying and slower first open | Try with the Phase 3 test APK; fall back to private copies |
 | `material_ui` is new, and some packages may still use the old library | Mismatched or broken widgets | Use packages without their own widgets where possible; test screens in debug mode |
 | Compression adds about 11 MB or more before store compression | Larger download on low-end phones | Measure in Phase 6, then decide |
 | Printing may load the whole file into memory | Failure on very large files | Test in Phase 4; print through a small native call if needed |

@@ -1,15 +1,17 @@
 # Development progress
 
-**Current phase:** 2, `feature/ui-design-system`
+**Current phase:** 3, `feature/file-management`
 **State:** built for Android and tested on Linux, waiting for the owner's review
 
 ## Last completed work
 
-Flutter project, platform settings, logo, icons, splash, both themes, four tabs, theme setting, shared components, and the Home and Tools layouts. Home and Tools have no working actions yet, so Open PDF and the tool cards are disabled.
+Opening PDFs from the picker and from other apps, the document database, Home with recents, search, sorting and thumbnails, and the document menu. The reader is basic: it scrolls, zooms, asks for passwords and returns to the last page.
 
 ## Outstanding
 
-- The Android app builds but has not been started on a phone. The iOS app has not been built, because that needs macOS.
+- Nothing has been tried on a phone yet. The checklist is in [TEST_PLAN.md](TEST_PLAN.md#phone-checklist-for-phase-3).
+- The iOS code has never been compiled, because that needs macOS. The `Checks` workflow does it on the first pull request.
+- On iOS an original cannot be renamed, only copies inside the app.
 - The proposed IDs `com.diiosolns.nizypdf` have not been checked against existing store registrations.
 
 ## Decisions by the owner
@@ -18,9 +20,9 @@ Flutter project, platform settings, logo, icons, splash, both themes, four tabs,
 
 ## Next step
 
-Phase 3 on `feature/file-management`, branched from `develop`:
+Phase 4 on `feature/pdf-reader`, branched from `develop`:
 
-1. Prototype reading a PDF straight from an Android content URI, because the storage design depends on it.
-2. Add Drift with the tables in [DATABASE_DESIGN.md](DATABASE_DESIGN.md) and migration tests.
-3. Write the document access channel in Kotlin and Swift.
-4. Feed `HomeView` in `lib/features/home/home_view.dart` with real documents, and add search, sorting and the overflow menu.
+1. Fix what the phone checklist and the iOS build find.
+2. Extend `lib/features/reader`: auto-hiding controls, fit width and page, horizontal scrolling, jump to page, page thumbnails, outline, rotation, low light, text selection, search and printing.
+3. Add the reading settings to `reading_states` as database version 2, with a migration test.
+4. Measure speed and memory on a low-end phone. Reading through a file descriptor uses Dart's main thread, so check scrolling in large files first.

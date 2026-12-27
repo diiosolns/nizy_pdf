@@ -14,11 +14,11 @@ Screen  ->  Controller (Riverpod)  ->  Repository  ->  Drift / files / PDF engin
 lib/
   main.dart
   app/          app widget, router, theme, startup
-  core/         errors, file sizes, logging, shared widgets
+  core/         formats, document menu, shared widgets
   data/
     database/   Drift tables, DAOs, migrations
-    documents/  document repository, access channel, thumbnails
-    pdf/        PDF engine interface and its pdfrx implementation
+    documents/  document repository, access channel, sorting and search
+    pdf/        PDF engine
     settings/   SharedPreferences repository
   features/
     home/  reader/  favourites/  tools/  settings/  ads/
@@ -35,9 +35,9 @@ A feature may use `core` and `data`. It may not import another feature, except t
 
 Flutter 3.50 deprecates `package:flutter/material.dart` in favour of the separate `material_ui` and `cupertino_ui` packages ([migration guide](https://docs.flutter.dev/release/breaking-changes/material-ui-and-cupertino-ui)). The two sets of widgets are different types and do not share themes. The app starts on `material_ui`, which pdfrx 3.9 also uses. CI should fail on any import of the old library in `lib/`.
 
-### PDF engine behind an interface
+### One place for the PDF engine
 
-`PdfEngine` covers open, page info, render thumbnail, assemble and save. The reader widget uses pdfrx directly, because wrapping a viewer widget adds cost with no benefit. Tools use only the interface, so the compression engine can be added or replaced without changing screens.
+`PdfEngine` in `lib/data/pdf` opens documents and draws thumbnails; Phase 6 adds assembling and saving. The reader widget uses pdfrx directly, because wrapping a viewer widget adds cost with no benefit. Tools use only `PdfEngine`, so the compression engine can be added or replaced without changing screens.
 
 PDFium handles one call at a time within the process, and pdfrx runs it off the UI thread. Heavy tool work therefore queues behind page rendering. The app runs one tool job at a time.
 
@@ -51,19 +51,24 @@ General picker packages do not give us both persistent access and "open with" ha
 | Keep access | `takePersistableUriPermission` | security-scoped bookmark stored in the database |
 | Open from other apps | `ACTION_VIEW` and `ACTION_SEND` for `application/pdf` | document types with open in place, scene URL callbacks |
 | Read | file descriptor from `ContentResolver` | coordinated read inside start/stop security scope |
-| Rename | `DocumentsContract.renameDocument` when the provider's flags allow it | file coordinator, when permitted |
+| Rename | `DocumentsContract.renameDocument` when the provider's flags allow it | not possible for a single picked file; copies inside the app can be renamed |
+| Share | the original, lent to the chosen app | share sheet |
 
-No storage permission is needed on either platform.
+No storage permission is needed on either platform. The code is in `DocumentAccess.kt`, `DocumentAccess.swift` and `lib/data/documents/document_access.dart`.
+
+On Android the activity is `singleTask`, so a file from another app reaches the running app instead of starting a second one on the same database. Flutter's own deep linking is off on both platforms, because it would treat the file address as a page of the app.
 
 ### Opening a document
 
-1. Record the request (cold start, warm start or picker) and go to the reader route at once.
-2. If the descriptor supports seeking, read from it directly. If not, copy to private storage first and show progress.
-3. If a password is required, show the prompt. The password stays in memory only while the document is open.
-4. Show the page, then save metadata and the thumbnail in the background.
-5. If access is temporary, as with most messaging apps, make a private copy after the first page appears, so that Recents still works later.
+1. The picker, a list or another app leads to the reader route at once. The reader does the rest.
+2. `DocumentRepository.resolve` finds the existing entry or adds one that stays hidden until the file has opened.
+3. Android hands Dart a file descriptor, and PDFium reads from it with `pread`. Nothing is copied. A stream that cannot seek, as from some cloud providers, is copied into the app first.
+4. If a password is required, the reader asks. The password stays in memory only while the document is open.
+5. After the first page appears, a borrowed file is copied into the app, because messaging apps take their permission back. Then the thumbnail is drawn.
 
-Files are matched first by source URI, then by size and SHA-256 fingerprint. A repeat open reuses the entry and any private copy. Reading directly from a descriptor through pdfrx's `openCustom` callback is planned but not yet tested on a device; the fallback is a private copy.
+The descriptor route is tested on Linux with the real engine, and still has to be tried on a phone. PDFium asks for data on Dart's main thread, so Phase 4 measures scrolling in large files.
+
+Back from a file that another app opened goes to Home, where the document is now on top.
 
 ### Tools
 
@@ -81,9 +86,11 @@ One `AdService` owns consent, initialisation and the banner. It starts after the
 
 ## Errors
 
-Repositories return typed failures: `needsPassword`, `wrongPassword`, `corrupt`, `notFound`, `accessLost`, `unsupported`, `lowStorage`, `cancelled`. Each has one message per language and one recovery action. pdfrx reports a missing password and a wrong password with the same exception, so the app tells them apart by whether an attempt was made.
+Repositories throw a `DocumentFailure` with one of `notFound`, `accessLost`, `corrupt`, `unsupported`, `lowStorage` or `unknown`. Each has one message per language. A password is asked for again until it is right or the user leaves.
 
 ## Security
+
+See also [SECURITY.md](SECURITY.md).
 
 - The Android and iOS engine builds are made without a JavaScript engine, so scripts inside a PDF cannot run. The Android build settings were checked (`pdf_enable_v8 = false`); the iOS build is still to be checked in Phase 4.
 - External links show the full address and ask before opening. Only `http`, `https`, `mailto` and `tel` are allowed.
@@ -92,4 +99,4 @@ Repositories return typed failures: `needsPassword`, `wrongPassword`, `corrupt`,
 
 ## Performance
 
-Page images, thumbnails and private copies each have a size limit with least-recently-used removal. Limits are set from device measurements in Phase 4.
+Thumbnails (300) and private copies (500 MB) have limits, and the documents opened longest ago lose theirs first. Page images have pdfrx's default limit. Phase 4 adjusts these from device measurements.

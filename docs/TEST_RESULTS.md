@@ -1,5 +1,32 @@
 # Test results
 
+## Phase 3, 27 December 2026
+
+Run on Linux with Flutter 3.50.4.
+
+**Passed**
+
+- `dart format`: nothing to change. `flutter analyze`: no issues.
+- `flutter test`: 107 tests. The new ones use a real database, real files and the real PDF engine; only other apps, the picker and the share sheet are faked. They cover:
+  - opening through a file descriptor, streams, borrowed files after a restart, and files opened from another app with Nizy PDF closed or running
+  - the same file opened twice, missing and found files, withdrawn permission, a full phone during copying
+  - damaged, empty, non-PDF and locked files, with a wrong and a right password
+  - sorting, search, the grid, rename, share, removing, and that the original is unchanged
+  - every new screen at 200% text on a small phone and in landscape, with touch size and labels
+- Android code tests: 10, on a simulated Android 16. They cover files from other apps, the picker, lasting access, copying, sharing and error codes.
+- The release APK builds for 64-bit and 32-bit ARM, 52.7 MB together. Its 64-bit libraries are aligned for 16 KB pages, and it asks for no user-facing permission.
+
+**Failed**
+
+- None in the final run.
+
+**Not run**
+
+- Anything on a phone, including real pickers, WhatsApp, Telegram and email.
+- Handing a file descriptor from Android to Dart. The simulated Android cannot do it. Each side is tested alone.
+- The iOS code. It has not been compiled.
+- Moving from an older database, because this is the first version.
+
 ## Phase 2, 27 December 2026
 
 Run on Linux with Flutter 3.50.4.
