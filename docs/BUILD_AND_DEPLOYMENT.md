@@ -5,7 +5,7 @@ Release signing, store builds and submission are added in Phase 10.
 ## Tools
 
 - Flutter 3.50.4 (stable)
-- Android: Android SDK 36 and Java 17 or later
+- Android: Android SDK 36 and Java 17 or later. The Android code tests need Java 21.
 - iOS: macOS with Xcode 26 or later
 
 ## Commands

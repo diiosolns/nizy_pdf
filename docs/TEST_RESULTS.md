@@ -14,17 +14,18 @@ Run on Linux with Flutter 3.50.4.
   - sorting, search, the grid, rename, share, removing, and that the original is unchanged
   - every new screen at 200% text on a small phone and in landscape, with touch size and labels
 - Android code tests: 10, on a simulated Android 16. They cover files from other apps, the picker, lasting access, copying, sharing and error codes.
+- The iOS app compiles without signing on GitHub's macOS runner.
 - The release APK builds for 64-bit and 32-bit ARM, 52.7 MB together. Its 64-bit libraries are aligned for 16 KB pages, and it asks for no user-facing permission.
 
 **Failed**
 
-- None in the final run.
+- The first run on GitHub used Java 17, and Robolectric needs Java 21 for Android 16. The workflow now uses 21. The failure and the fix were both repeated here.
 
 **Not run**
 
 - Anything on a phone, including real pickers, WhatsApp, Telegram and email.
 - Handing a file descriptor from Android to Dart. The simulated Android cannot do it. Each side is tested alone.
-- The iOS code. It has not been compiled.
+- The iOS app on an iPhone or simulator.
 - Moving from an older database, because this is the first version.
 
 ## Phase 2, 27 December 2026

@@ -10,7 +10,7 @@ Opening PDFs from the picker and from other apps, the document database, Home wi
 ## Outstanding
 
 - Nothing has been tried on a phone yet. The checklist is in [TEST_PLAN.md](TEST_PLAN.md#phone-checklist-for-phase-3).
-- The iOS code has never been compiled, because that needs macOS. The `Checks` workflow does it on the first pull request.
+- The iOS app compiles on GitHub's macOS runner but has never been run.
 - On iOS an original cannot be renamed, only copies inside the app.
 - The proposed IDs `com.diiosolns.nizypdf` have not been checked against existing store registrations.
 
