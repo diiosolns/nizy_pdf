@@ -2,7 +2,7 @@
 
 A fast, offline PDF reader and toolkit for Android and iOS, built with Flutter. No account, no server, and no uploads: documents are opened and edited on the device.
 
-**Status:** Phase 1 of 10 (project setup). There is no app code yet. See [development progress](docs/DEVELOPMENT_PROGRESS.md).
+**Status:** Phase 2 of 10 (design system). The app has its four tabs, themes and branding, but cannot open a PDF yet. See [development progress](docs/DEVELOPMENT_PROGRESS.md).
 
 ## Targets
 
@@ -12,6 +12,15 @@ A fast, offline PDF reader and toolkit for Android and iOS, built with Flutter. 
 | Android | minimum API 24, target API 36, application ID `com.diiosolns.nizypdf` (proposed) |
 | iOS | minimum 15.0, bundle ID `com.diiosolns.nizypdf` (proposed) |
 
+## Run it
+
+```
+flutter pub get
+flutter run
+```
+
+Tests: `flutter analyze` and `flutter test`. See [build and deployment](docs/BUILD_AND_DEPLOYMENT.md) for setup, identifiers, icons and screenshots.
+
 ## Documentation
 
 - [Requirements](docs/SOFTWARE_REQUIREMENTS_SPECIFICATION.md)
@@ -20,6 +29,8 @@ A fast, offline PDF reader and toolkit for Android and iOS, built with Flutter. 
 - [Screens and design](docs/UI_UX_DESIGN.md)
 - [Dependencies and licences](docs/DEPENDENCY_AND_LICENSE_REVIEW.md)
 - [Roadmap and risks](docs/DEVELOPMENT_ROADMAP.md)
+- [Build and deployment](docs/BUILD_AND_DEPLOYMENT.md)
+- [Test plan](docs/TEST_PLAN.md)
 - [Test results](docs/TEST_RESULTS.md)
 - [Progress and next step](docs/DEVELOPMENT_PROGRESS.md)
 

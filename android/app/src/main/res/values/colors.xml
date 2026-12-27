@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Same values as lib/app/theme/app_colors.dart -->
+    <color name="brand_blue">#2563EB</color>
+    <color name="app_background">#F8FAFC</color>
+</resources>

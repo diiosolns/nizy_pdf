@@ -1,24 +1,26 @@
 # Development progress
 
-**Current phase:** 1, `feature/project-setup`
-**State:** complete, waiting for the owner's review
+**Current phase:** 2, `feature/ui-design-system`
+**State:** built for Android and tested on Linux, waiting for the owner's review
 
 ## Last completed work
 
-Requirements, architecture, database design, screen layouts, dependency review with an engine trial, roadmap and risks.
+Flutter project, platform settings, logo, icons, splash, both themes, four tabs, theme setting, shared components, and the Home and Tools layouts. Home and Tools have no working actions yet, so Open PDF and the tool cards are disabled.
 
 ## Outstanding
 
-- The owner's approval of the layouts and dependencies.
-- The Android SDK cannot be downloaded in the cloud workspace (`dl.google.com` is blocked).
+- The Android app builds but has not been started on a phone. The iOS app has not been built, because that needs macOS.
 - The proposed IDs `com.diiosolns.nizypdf` have not been checked against existing store registrations.
-- Whether the repository should be public. It was public on 27 December 2026, while the brief asks for private by default.
+
+## Decisions by the owner
+
+- 27 December 2026: layouts approved, PR 1 merged, repository stays public.
 
 ## Next step
 
-Phase 2 on `feature/ui-design-system`, branched from `develop`:
+Phase 3 on `feature/file-management`, branched from `develop`:
 
-1. Run `flutter create --org com.diiosolns --project-name nizy_pdf --platforms android,ios .`, then set both IDs to `com.diiosolns.nizypdf`, because the default would be different.
-2. Set Android minimum 24 and target 36, and iOS minimum 15.0.
-3. Add `material_ui`, pin the packages from the dependency review, and forbid the old Material import.
-4. Build the theme, logo, icons, splash, four-tab shell and shared components, with widget tests.
+1. Prototype reading a PDF straight from an Android content URI, because the storage design depends on it.
+2. Add Drift with the tables in [DATABASE_DESIGN.md](DATABASE_DESIGN.md) and migration tests.
+3. Write the document access channel in Kotlin and Swift.
+4. Feed `HomeView` in `lib/features/home/home_view.dart` with real documents, and add search, sorting and the overflow menu.

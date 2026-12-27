@@ -64,7 +64,7 @@ The photos were soft generated images, so real photos will shrink less. The engi
 | Navigation | go_router 18.2.1 | BSD-3 |
 | Database | drift 2.36.0, drift_flutter 0.3.1 (dev: drift_dev, build_runner) | MIT |
 | Preferences | shared_preferences 2.5.6 | BSD-3 |
-| Interface | material_ui 1.14.0, cupertino_ui 1.1.8 | BSD-3 |
+| Interface | material_ui 1.14.0 (brings in cupertino_ui) | BSD-3 |
 | Printing | printing 6.0.0 | Apache 2.0 |
 | Images to PDF layout | pdf 3.14.0 | Apache 2.0 |
 | Image picking | image_picker 1.2.4 | Apache 2.0, BSD-3 |
@@ -72,11 +72,11 @@ The photos were soft generated images, so real photos will shrink less. The engi
 | Ads and consent | google_mobile_ads 9.3.0 | Apache 2.0 |
 | iOS tracking prompt, only if needed | app_tracking_transparency 2.0.7 | MIT |
 | Keep awake | wakelock_plus 1.8.2 | BSD-3 |
-| Paths, links, app version | path_provider, url_launcher, package_info_plus | BSD-3 |
+| Paths, links, app version | path_provider, url_launcher, package_info_plus 10.2.2 | BSD-3 |
 | Store rating | in_app_review 2.0.12 | MIT |
 | Languages, hashing | intl 0.20.3, crypto 3.0.8 | BSD-3 |
 
-These resolve together on Flutter 3.50.4. No Android or iOS build has been made with them yet.
+These resolve together on Flutter 3.50.4. Phase 2 installs only flutter_riverpod, go_router, material_ui, shared_preferences, package_info_plus and intl; the rest join in the phase that needs them. Those six build for Android; iOS is not built yet.
 
 **Not used**
 

@@ -1,0 +1,40 @@
+# Build and deployment
+
+Release signing, store builds and submission are added in Phase 10.
+
+## Tools
+
+- Flutter 3.50.4 (stable)
+- Android: Android SDK 36 and Java 17 or later
+- iOS: macOS with Xcode 26 or later
+
+## Commands
+
+| Task | Command |
+|---|---|
+| Install packages and generate the language files | `flutter pub get` |
+| Run on a connected phone | `flutter run` |
+| Check code | `dart format .`, `flutter analyze`, `flutter test` |
+| Android test build | `flutter build apk --debug` |
+| iOS compile check, without signing | `flutter build ios --debug --no-codesign` |
+
+## Identifiers
+
+Both are `com.diiosolns.nizypdf`, which is a proposal until the app is registered. Each is set in one place:
+
+- Android: `nizy.applicationId` in `android/gradle.properties`
+- iOS: `NIZY_BUNDLE_ID` in `ios/Flutter/App.xcconfig` (the unit test target has its own ID in the Xcode project)
+
+The version is `version` in `pubspec.yaml`. The minimum versions are Android 7.0 (API 24) and iOS 15.0.
+
+## Branding
+
+`branding/logo.svg` is the source drawing. After changing it, update the same shape in `tool/generate_icons.py`, `lib/core/widgets/nizy_logo.dart` and the three vector files in `android/app/src/main/res/drawable`, then run `python3 tool/generate_icons.py` (needs Pillow). It writes the older Android icons, all iOS icons, the iOS launch image and the 512-pixel store icon.
+
+## Design screenshots
+
+`flutter test tool/screenshots/screenshots_test.dart` writes to `docs/design/phase-2`.
+
+## Signing
+
+Release builds use the debug key for now and must not be published. Keys and `key.properties` never go into the repository; `.gitignore` excludes them.

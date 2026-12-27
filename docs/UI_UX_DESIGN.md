@@ -1,6 +1,6 @@
 # Screens and design
 
-Proposed layouts for review before Phase 2. File names and numbers in the pictures are examples and will not ship.
+Layouts approved by the owner on 27 December 2026. File names and numbers in the pictures are examples and will not ship.
 
 ## Layouts
 
@@ -16,6 +16,37 @@ Proposed layouts for review before Phase 2. File names and numbers in the pictur
 **Tool result and tablet Home**
 ![Tool result and tablet Home](design/result-and-tablet.png)
 
+## Built in Phase 2
+
+Screenshots of the real Flutter widgets, drawn by the test tool, not by a phone. The first two use example documents.
+
+| Home, light | Home, dark | Home as it starts now | Settings |
+|---|---|---|---|
+| ![](design/phase-2/example-home-light.png) | ![](design/phase-2/example-home-dark.png) | ![](design/phase-2/app-home-light.png) | ![](design/phase-2/app-settings-light.png) |
+
+All of them are in [design/phase-2](design/phase-2). Differences from the approved layouts:
+
+- Icons come from the Material set that ships with Flutter, so some shapes differ slightly.
+- A wide tablet shows four documents in a row instead of three.
+- The missing-file outline is solid instead of dashed.
+- The banner space on Tools and Favourites is left out until Phase 8.
+
+## Components
+
+| Component | File | Used for |
+|---|---|---|
+| `PageFrame` | `core/widgets/page_frame.dart` | Title, actions and scrolling content of a tab |
+| `AppCard` | `core/widgets/app_card.dart` | Every rounded surface |
+| `DocumentRow`, `DocumentGridTile`, `ContinueReadingCard` | `core/widgets/document_tiles.dart` | Home, Favourites and search |
+| `PageThumbnail` | `core/widgets/page_thumbnail.dart` | First page, or a drawn page until one is cached |
+| `EmptyState` | `core/widgets/empty_state.dart` | Lists with nothing to show |
+| `SettingsGroup`, `SettingsRow` | `core/widgets/settings_group.dart` | Settings |
+| `showChoiceSheet` | `core/widgets/choice_sheet.dart` | Picking one option |
+| `ToolCard` | `features/tools/tool_card.dart` | Tools |
+| `NizyLogo` | `core/widgets/nizy_logo.dart` | Logo inside the app |
+
+A component without its callback is disabled or hides that action. That is why Open PDF and the tools look grey in Phase 2.
+
 ## Navigation
 
 Four tabs, always in this order: Home, Favourites, Tools, Settings. Tablets keep the same bottom tabs and use the extra width for a second column. The reader and tool flows cover the tabs.
@@ -30,15 +61,15 @@ Four tabs, always in this order: Home, Favourites, Tools, Settings. Tablets keep
 
 ## Colour
 
-Contrast was calculated with the WCAG formula. Body text needs 4.5:1; icons and large text need 3:1.
+Contrast was calculated with the WCAG formula, and `test/app/theme_test.dart` checks every pair. Body text needs 4.5:1; icons and large text need 3:1.
 
 | Use | Light | Contrast | Dark | Contrast |
 |---|---|---|---|---|
 | Button, white label | `#2563EB` | 5.17 | `#2563EB` | 5.17 |
-| Headings | `#0F172A` on `#F8FAFC` | 17.06 | `#F1F5F9` | |
+| Headings | `#0F172A` on `#F8FAFC` | 17.06 | `#F1F5F9` on `#0F172A` | 16.30 |
 | Secondary text | `#64748B` on `#F8FAFC` | 4.55 | `#A3B1C6` on `#1E293B` | 6.73 |
 | Links and selected tab | `#1D4ED8` on `#E8EFFD` | 5.81 | `#93B9FD` on `#24386A` | 5.73 |
-| Error text | `#B91C1C` on white | 6.47 | to choose in Phase 2 | |
+| Error text | `#B91C1C` on white | 6.47 | `#FCA5A5` on `#1E293B` | 7.71 |
 
 Three changes to the brief's palette were needed:
 
@@ -54,6 +85,8 @@ The system font is used on each platform (Roboto, San Francisco), which keeps th
 
 The layouts place the banner under the page title on Tools and Favourites, with its height reserved. AdMob [discourages](https://support.google.com/admob/answer/6275345) banners next to navigation buttons or between content and a bottom menu, which rules out the usual spot above the tabs. Home stays ad-free by default so that nothing competes with Open PDF. This is a proposal for Phase 8.
 
-## Logo direction
+## Logo
 
-A white N on the primary blue, with a red dot for the PDF accent. The final logo, adaptive icon and splash screen are Phase 2 work.
+![](../branding/play-store-icon-512.png)
+
+A white N on the primary blue. Its right stem is cut short and topped with a red dot, so the mark also reads as "Ni". It was drawn for this project. The source is [branding/logo.svg](../branding/logo.svg). The splash screen shows the logo on the theme's background colour.
