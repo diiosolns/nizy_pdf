@@ -52,20 +52,6 @@ void main() {
     await settle(tester);
   }
 
-  /// Scrolls to [finder], which a long list may not have built yet.
-  Future<void> reveal(WidgetTester tester, Finder finder) async {
-    for (final step in [-150.0, 150.0]) {
-      for (var i = 0; i < 25 && finder.evaluate().isEmpty; i++) {
-        await tester.drag(
-          find.byType(Scrollable).hitTestable().last,
-          Offset(0, step),
-        );
-        await tester.pump(const Duration(milliseconds: 400));
-      }
-    }
-    await tester.ensureVisible(finder);
-  }
-
   Future<void> tap(
     WidgetTester tester,
     Finder finder, {

@@ -5,6 +5,7 @@ abstract final class Routes {
   static const favourites = '/favourites';
   static const tools = '/tools';
   static const settings = '/settings';
+  static const privacy = '/privacy';
   static const search = '/search';
   static const reader = '/reader';
 

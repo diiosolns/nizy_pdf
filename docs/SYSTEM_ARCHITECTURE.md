@@ -20,6 +20,7 @@ lib/
     documents/  document repository, access channel, sorting and search
     pdf/        PDF engine
     pdf/tools/  reading and writing PDF objects, page assembly, compression
+    device/     screen and share sheet channel
     settings/   SharedPreferences repository
     tools/      runs tool jobs
   features/
@@ -77,13 +78,23 @@ The descriptor route is tested on Linux with the real engine, and still has to b
 
 `ReaderController` owns the open document, the page and the view. `ReaderView` holds the pdfrx viewer and the bars. The bars lie over the pages, so the page does not jump when they hide; the viewer has a margin of the same size, so the first and last lines can be pulled out from under them.
 
-- **View:** scrolling, fit and rotation are kept for each document, low light for the whole app. Rotation changes only the pages in memory, never the file, and is left out of a printed copy.
+- **View:** scrolling and fit come from the settings, except where the user chose something else for a document. Rotation is kept for each document, low light for the whole app. Rotation changes only the pages in memory, never the file, and is left out of a printed copy.
 - **Low light** turns light colours dark and leaves pictures alone. When the nearby pages have no text the document is treated as a scan, and pictures are darkened too.
 - **Search** starts at the current page, ignores case, matches across line ends, and stops at 1,000 matches.
 - **Bookmarks** come from `BookmarkRepository`. The button and the list watch the same query, so they always agree.
 - **Links and outline** keep the current zoom instead of the one in the file.
 
 Back from a file that another app opened goes to Home, where the document is now on top.
+
+### Settings and language
+
+Each setting is one line in `settings_repository.dart`: a provider with a way to read it and to write it. Preferences are read before the first frame, so the app never starts in the wrong language or theme.
+
+`NizyApp` passes the chosen language to Flutter, or nothing when the app should follow the phone. A phone in another language gets English. `PdfTexts` gives the PDF viewer the app's words, so a screen reader hears page numbers in the same language.
+
+Keeping the screen on goes through a second small channel, `nizy_pdf/device`. All open readers share one provider for it, which ends when the last one closes.
+
+Clearing the history deletes only entries that are in no other list. Favourites and files made by the tools stay with everything about them.
 
 ### Tools
 

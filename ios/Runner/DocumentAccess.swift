@@ -206,7 +206,7 @@ final class DocumentAccess: NSObject, UIDocumentPickerDelegate {
   // MARK: Picking and sharing
 
   private func pick(many: Bool, _ result: @escaping FlutterResult) {
-    guard pickResult == nil, let screen = topScreen() else {
+    guard pickResult == nil, let screen = Self.topScreen() else {
       result(nil)
       return
     }
@@ -239,7 +239,7 @@ final class DocumentAccess: NSObject, UIDocumentPickerDelegate {
 
   /// Asks for a place outside the app and lets iOS copy the file there.
   private func save(path: String, name: String, _ result: @escaping FlutterResult) {
-    guard pickResult == nil, saveResult == nil, let screen = topScreen() else {
+    guard pickResult == nil, saveResult == nil, let screen = Self.topScreen() else {
       result(false)
       return
     }
@@ -279,7 +279,7 @@ final class DocumentAccess: NSObject, UIDocumentPickerDelegate {
     path: String?, source: () throws -> URL, name: String, _ result: @escaping FlutterResult
   ) {
     do {
-      guard let screen = topScreen() else { throw Failure(code: "unknown") }
+      guard let screen = Self.topScreen() else { throw Failure(code: "unknown") }
       let url: URL
       var folder: URL?
       if let path {
@@ -318,7 +318,7 @@ final class DocumentAccess: NSObject, UIDocumentPickerDelegate {
         if scoped { url.stopAccessingSecurityScopedResource() }
       }
       guard UIPrintInteractionController.isPrintingAvailable,
-        UIPrintInteractionController.canPrint(url), let view = topScreen()?.view
+        UIPrintInteractionController.canPrint(url), let view = Self.topScreen()?.view
       else {
         release()
         throw Failure(code: "cannot_print")
@@ -354,7 +354,7 @@ final class DocumentAccess: NSObject, UIDocumentPickerDelegate {
     }
   }
 
-  private func topScreen() -> UIViewController? {
+  static func topScreen() -> UIViewController? {
     let scene = UIApplication.shared.connectedScenes
       .compactMap { $0 as? UIWindowScene }.first
     var screen = scene?.windows.first { $0.isKeyWindow }?.rootViewController

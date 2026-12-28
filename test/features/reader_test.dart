@@ -5,25 +5,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nizy_pdf/features/reader/find_bar.dart';
 import 'package:nizy_pdf/features/reader/reader_bars.dart';
 import 'package:pdfrx/pdfrx.dart';
-import 'package:plugin_platform_interface/plugin_platform_interface.dart';
-import 'package:url_launcher_platform_interface/link.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
+import '../support/fake_launcher.dart';
 import '../support/library.dart';
 import '../support/test_app.dart';
-
-class _Launcher extends UrlLauncherPlatform with MockPlatformInterfaceMixin {
-  final opened = <String>[];
-
-  @override
-  LinkDelegate? get linkDelegate => null;
-
-  @override
-  Future<bool> launchUrl(String url, LaunchOptions options) async {
-    opened.add('$url ${options.mode.name}');
-    return true;
-  }
-}
 
 /// The reader in the whole app, with the real PDF engine.
 void main() {
@@ -441,8 +427,8 @@ void main() {
   });
 
   group('links', () {
-    late _Launcher launcher;
-    setUp(() => UrlLauncherPlatform.instance = launcher = _Launcher());
+    late FakeLauncher launcher;
+    setUp(() => UrlLauncherPlatform.instance = launcher = FakeLauncher());
 
     Future<void> tapLink(WidgetTester tester, double y) async {
       await tester.tapAt(onScreen(tester, 1, 100, y));

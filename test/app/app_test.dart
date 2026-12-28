@@ -85,6 +85,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(tab('Settings'));
     await tester.pumpAndSettle();
+    await reveal(tester, find.text('Open-source licences'));
     await tester.tap(find.text('Open-source licences'));
     await tester.pumpAndSettle();
     expect(find.byType(LicensePage), findsOneWidget);

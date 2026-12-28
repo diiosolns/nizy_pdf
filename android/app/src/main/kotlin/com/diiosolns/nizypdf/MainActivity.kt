@@ -7,6 +7,7 @@ import io.flutter.embedding.engine.FlutterEngine
 
 class MainActivity : FlutterActivity() {
     private var documents: DocumentAccess? = null
+    private var device: DeviceControls? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Coming back from the recent apps list, or after Android closed the
@@ -22,11 +23,14 @@ class MainActivity : FlutterActivity() {
         documents = DocumentAccess(this, flutterEngine.dartExecutor.binaryMessenger).also {
             it.receive(intent)
         }
+        device = DeviceControls(this, flutterEngine.dartExecutor.binaryMessenger)
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         documents?.dispose()
         documents = null
+        device?.dispose()
+        device = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 

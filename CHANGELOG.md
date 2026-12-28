@@ -6,6 +6,11 @@ This file follows [Keep a Changelog](https://keepachangelog.com/) and the projec
 
 ### Added
 
+- Kiswahili (Phase 7): every text in the app, chosen in Settings or taken from the phone.
+- Settings for scrolling, zoom, resuming where you stopped, and keeping the screen on while reading.
+- Clear history and Clear thumbnails. Clear history first says which copies and bookmarks would go.
+- A privacy policy inside the app, in both languages.
+- Rate, share and contact in Settings. They stay hidden until their addresses are filled in.
 - Tools (Phase 6): merge and reorder, split, extract, rotate, remove pages, images to PDF, and compress. All of them work offline.
 - A page picker that takes taps or typed ranges and shows the result before anything is saved.
 - Three compression levels with the size before and after. A copy that is not smaller is not saved.
@@ -37,4 +42,6 @@ This file follows [Keep a Changelog](https://keepachangelog.com/) and the projec
 
 ### Fixed
 
+- Changing only the zoom of a document also fixed its scrolling, so a later change in Settings would not have reached it.
+- A long match count could push the search field out of a small screen.
 - A missing file that was found as a document already in the list lost its star and page. The listed document now takes them over, and the reader opens it.

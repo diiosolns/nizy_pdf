@@ -13,6 +13,7 @@ import '../../data/documents/document_repository.dart';
 import '../../data/documents/document_summary.dart';
 import '../../l10n/app_localizations.dart';
 import '../format/document_format.dart';
+import '../widgets/confirm_dialog.dart';
 import 'rename_dialog.dart';
 
 String problemText(DocumentProblem problem, AppLocalizations l10n) =>
@@ -169,25 +170,13 @@ Future<void> _deleteOutput(
   final l10n = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
   final documents = ref.read(documentRepositoryProvider);
-  final confirmed = await showDialog<bool>(
-    context: context,
-    builder: (context) => AlertDialog(
-      scrollable: true,
-      title: Text(l10n.deleteFileTitle),
-      content: Text(l10n.deleteFileBody(document.name)),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(l10n.cancel),
-        ),
-        TextButton(
-          onPressed: () => Navigator.pop(context, true),
-          child: Text(l10n.delete),
-        ),
-      ],
-    ),
+  final confirmed = await confirm(
+    context,
+    title: l10n.deleteFileTitle,
+    body: l10n.deleteFileBody(document.name),
+    action: l10n.delete,
   );
-  if (confirmed != true) return;
+  if (!confirmed) return;
   await documents.deleteOutput(document.id);
   messenger
     ..hideCurrentSnackBar()
@@ -259,30 +248,15 @@ Future<bool> _confirmForgetting(
       .count(document.id);
   if (!document.isPrivateCopy && bookmarks == 0) return true;
   if (!context.mounted) return false;
-  final confirmed = await showDialog<bool>(
-    context: context,
-    builder: (context) => AlertDialog(
-      scrollable: true,
-      title: Text(l10n.removeCopyTitle),
-      content: Text(
-        [
-          if (document.isPrivateCopy) l10n.removeCopyBody,
-          if (bookmarks > 0) l10n.removeBookmarksBody(bookmarks),
-        ].join('\n\n'),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(l10n.cancel),
-        ),
-        TextButton(
-          onPressed: () => Navigator.pop(context, true),
-          child: Text(l10n.remove),
-        ),
-      ],
-    ),
+  return confirm(
+    context,
+    title: l10n.removeCopyTitle,
+    body: [
+      if (document.isPrivateCopy) l10n.removeCopyBody,
+      if (bookmarks > 0) l10n.removeBookmarksBody(bookmarks),
+    ].join('\n\n'),
+    action: l10n.remove,
   );
-  return confirmed ?? false;
 }
 
 Future<void> showInformation(BuildContext context, DocumentSummary document) {

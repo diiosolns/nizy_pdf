@@ -1,4 +1,4 @@
-// Writes design screenshots to docs/design/phase-6. Not part of the test suite.
+// Writes design screenshots to docs/design/phase-7. Not part of the test suite.
 //
 //   python3 tool/screenshots/example_files.py
 //   flutter test tool/screenshots/screenshots_test.dart
@@ -10,12 +10,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizy_pdf/data/pdf/pdf_engine.dart';
+import 'package:nizy_pdf/l10n/app_localizations.dart';
 
 import '../../test/support/library.dart';
 import '../../test/support/test_app.dart';
 
 const _phone = Size(390, 844);
-const _down = Offset(0, 900);
 
 Future<void> _loadFonts() async {
   // The fonts ship with the Flutter SDK that runs this test.
@@ -39,7 +39,7 @@ Future<void> _capture(WidgetTester tester, String name) async {
     final layer = view.debugLayer! as OffsetLayer;
     final image = await layer.toImage(view.paintBounds);
     final data = await image.toByteData(format: ui.ImageByteFormat.png);
-    final file = File('docs/design/phase-6/$name.png');
+    final file = File('docs/design/phase-7/$name.png');
     await file.parent.create(recursive: true);
     await file.writeAsBytes(data!.buffer.asUint8List());
   });
@@ -86,27 +86,19 @@ Future<TestLibrary> _exampleLibrary() async {
   return library;
 }
 
-/// The picker gives the app its own copies, which the app deletes.
-Future<List<String>> _examplePictures() async {
-  final folder = await Directory.systemTemp.createTemp('nizy');
-  addTearDown(() => folder.delete(recursive: true));
-  return [
-    for (var n = 1; n <= 3; n++)
-      (await File('build/screenshot-files/photo-$n.jpg')
-              .copy('${folder.path}/$n.jpg'))
-          .path,
-  ];
-}
-
 void main() {
   setUpAll(_loadFonts);
 
-  for (final dark in [false, true]) {
-    final suffix = dark ? 'dark' : 'light';
+  for (final (language, dark) in [('en', false), ('sw', false), ('sw', true)]) {
+    final suffix = '$language-${dark ? 'dark' : 'light'}';
 
     testWidgets('app $suffix', (tester) async {
       _screen(tester, _phone);
-      resetPreferences({'theme': suffix});
+      resetPreferences({
+        'language': language,
+        'theme': dark ? 'dark' : 'light',
+      });
+      final l10n = lookupAppLocalizations(Locale(language));
       Future<void> shot(String name) async {
         await settle(tester);
         // Pictures decode outside the test clock.
@@ -119,75 +111,44 @@ void main() {
         await _capture(tester, '$name-$suffix');
       }
 
-      final pictures = await tester.runAsync(_examplePictures);
       await tester.runAsync(() async {
         final library = await _exampleLibrary();
-        await tester.pumpWidget(
-          await buildApp(library: library, pictures: pictures!),
-        );
+        await tester.pumpWidget(await buildApp(library: library));
       });
       await settle(tester);
       Future<void> tap(Finder finder) async {
-        if (finder.evaluate().isNotEmpty) await tester.ensureVisible(finder);
+        await reveal(tester, finder);
         await tester.pump();
         await tester.tap(finder);
         await settle(tester, rounds: 30);
       }
 
-      Future<void> back() => tap(find.byType(BackButton).last);
-      Future<void> start(String tool, String file) async {
-        await tap(find.text(tool));
-        await tap(find.text(file).last);
-      }
-
-      await tap(find.text('Tools').last);
-      await tap(find.text('Merge'));
-      await tap(find.text('Business plan 2027.pdf').last);
-      await tap(find.text('Tenancy agreement.pdf').last);
-      await shot('choose');
-      await tap(find.text('Add 2 files'));
-      await shot('merge');
-      await tester.tap(find.text('Merge 2 files'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-      await _capture(tester, 'working-$suffix');
-      await settle(tester, rounds: 40);
-      await shot('result');
-      await back();
-      await start('Split', 'Business plan 2027.pdf');
-      await tester.enterText(find.byType(TextField), '1-4, 5-9');
-      await shot('split');
-      await back();
-      await start('Rotate', 'Business plan 2027.pdf');
-      await tap(find.text('2'));
-      await tap(find.text('3'));
-      await tester.drag(find.byType(CustomScrollView).last, _down);
-      await shot('rotate');
-      await back();
-      await start('Remove pages', 'Business plan 2027.pdf');
-      await tap(find.text('2'));
-      await tester.drag(find.byType(CustomScrollView).last, _down);
-      await shot('remove');
-      await back();
-      await tap(find.text('Images to PDF'));
-      await shot('images');
-      await back();
-      await start('Compress', 'Safari photos.pdf');
-      await shot('compress');
-      await tap(find.widgetWithText(FilledButton, 'Compress'));
-      for (var i = 0; i < 400 && find.text('Before').evaluate().isEmpty; i++) {
-        await settle(tester, rounds: 1);
-      }
-      await shot('compressed');
-      await back();
+      await shot('home');
+      await tap(find.text('Business plan 2027.pdf').first);
+      await shot('reader');
+      await tap(find.byType(BackButton));
+      await tap(find.byIcon(Icons.build_outlined));
       await shot('tools');
-      await tester.scrollUntilVisible(
-        find.text('Files you made'),
-        200,
-        scrollable: find.byType(Scrollable).hitTestable().last,
-      );
-      await tap(find.text('Files you made'));
-      await shot('files');
+      await tap(find.text(l10n.toolRemove));
+      await tap(find.text('Business plan 2027.pdf').last);
+      await tap(find.text('2'));
+      await shot('remove');
+      await tap(find.byType(BackButton).last);
+      await tap(find.byIcon(Icons.tune_rounded));
+      // Tall enough for the whole list.
+      _screen(tester, const Size(390, 1130));
+      await shot('settings');
+      _screen(tester, _phone);
+      await tap(find.text(l10n.settingsLanguage));
+      await shot('language');
+      // Beside the sheet, which closes it.
+      await tester.tapAt(const Offset(200, 20));
+      await settle(tester);
+      await tap(find.text(l10n.clearHistory));
+      await shot('clear');
+      await tap(find.text(l10n.cancel));
+      await tap(find.text(l10n.privacyPolicy));
+      await shot('privacy');
       await tester.pumpWidget(const SizedBox());
       await settle(tester);
     });

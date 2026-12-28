@@ -5,9 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nizy_pdf/data/documents/document_failure.dart';
 import 'package:nizy_pdf/data/documents/document_repository.dart';
+import 'package:nizy_pdf/data/documents/reading_view.dart';
+import 'package:nizy_pdf/data/settings/settings_repository.dart';
 import 'package:nizy_pdf/features/reader/reader_controller.dart';
 
 import '../support/library.dart';
+import '../support/test_app.dart';
 
 const _uri = 'content://files/a.pdf';
 const _target = FileTarget(_uri);
@@ -19,13 +22,19 @@ void main() {
   late TestLibrary library;
   late ProviderContainer container;
 
-  setUp(() {
-    library = TestLibrary();
+  Future<void> startApp() async {
     container = ProviderContainer.test(
       overrides: [
+        settingsRepositoryProvider.overrideWithValue(await loadSettings()),
         documentRepositoryProvider.overrideWithValue(library.documents),
       ],
     );
+  }
+
+  setUp(() async {
+    resetPreferences();
+    library = TestLibrary();
+    await startApp();
   });
 
   ReaderController controller() =>
@@ -84,12 +93,36 @@ void main() {
     await until<ReaderReady>();
     controller().pageChanged(2);
     await leave();
-    container = ProviderContainer.test(
-      overrides: [
-        documentRepositoryProvider.overrideWithValue(library.documents),
-      ],
-    );
+    await startApp();
     expect((await until<ReaderReady>()).firstPage, 2);
+  });
+
+  test('starts on the first page when resuming is off', () async {
+    library.addFile(_uri);
+    await until<ReaderReady>();
+    controller().pageChanged(2);
+    await leave();
+    resetPreferences({'resume': false});
+    await startApp();
+    expect((await until<ReaderReady>()).firstPage, 1);
+    // The place is not forgotten, in case resuming is switched on again.
+    await leave();
+    resetPreferences();
+    await startApp();
+    expect((await until<ReaderReady>()).firstPage, 2);
+  });
+
+  test('follows the settings except where the document differs', () async {
+    library.addFile(_uri);
+    final before = (await until<ReaderReady>()).view;
+    expect(before, const ReadingView());
+    await controller().show(before.copyWith(fit: PageFit.page));
+    await leave();
+    resetPreferences({'scrolling': 'horizontal', 'fit': 'width'});
+    await startApp();
+    final view = (await until<ReaderReady>()).view;
+    expect(view.scrolling, PageScrolling.horizontal);
+    expect(view.fit, PageFit.page);
   });
 
   test('leaving at once still keeps a borrowed file', () async {

@@ -8,6 +8,7 @@ import 'package:pdfrx/pdfrx.dart';
 
 import '../../app/theme/app_theme.dart';
 import '../../core/documents/document_actions.dart';
+import '../../data/device/device.dart';
 import '../../data/documents/bookmark_repository.dart';
 import '../../data/documents/document_repository.dart';
 import '../../data/documents/document_summary.dart';
@@ -332,6 +333,7 @@ class _ReaderViewState extends ConsumerState<ReaderView> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(readingScreenProvider);
     final lowLight = ref.watch(lowLightProvider);
     final id = widget.ready.id;
     final bookmarked = ref.watch(

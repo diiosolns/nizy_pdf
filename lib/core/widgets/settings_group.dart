@@ -89,3 +89,25 @@ class SettingsRow extends StatelessWidget {
     );
   }
 }
+
+/// A setting that is on or off. The whole row switches it.
+class SettingsSwitch extends StatelessWidget {
+  const SettingsSwitch({
+    required this.title,
+    required this.value,
+    required this.onChanged,
+    super.key,
+  });
+
+  final String title;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) => SwitchListTile(
+    title: Text(title, style: Theme.of(context).textTheme.bodyLarge),
+    value: value,
+    onChanged: onChanged,
+    contentPadding: const EdgeInsets.only(left: Space.l, right: Space.m),
+  );
+}

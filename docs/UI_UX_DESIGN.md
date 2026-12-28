@@ -60,7 +60,19 @@ In landscape the slider and buttons share one row.
 |---|---|---|---|
 | ![](design/phase-6/result-light.png) | ![](design/phase-6/compressed-light.png) | ![](design/phase-6/tools-dark.png) | ![](design/phase-6/files-dark.png) |
 
-The dark versions are in [design/phase-3](design/phase-3), [design/phase-4](design/phase-4), [design/phase-5](design/phase-5) and [design/phase-6](design/phase-6). Sort, search, the menu and file information had no approved layout, so they follow the approved style.
+**Settings and Kiswahili, Phase 7**
+
+| Settings | In Kiswahili | Language | Clear history |
+|---|---|---|---|
+| ![](design/phase-7/settings-en-light.png) | ![](design/phase-7/settings-sw-dark.png) | ![](design/phase-7/language-sw-light.png) | ![](design/phase-7/clear-en-light.png) |
+
+| Home | Reader | Tools | Privacy policy |
+|---|---|---|---|
+| ![](design/phase-7/home-sw-light.png) | ![](design/phase-7/reader-sw-light.png) | ![](design/phase-7/tools-sw-light.png) | ![](design/phase-7/privacy-sw-light.png) |
+
+Ad choices follow in Phase 8. Share, rate and contact are built but hidden until their addresses exist.
+
+The dark versions are in [design/phase-3](design/phase-3), [design/phase-4](design/phase-4), [design/phase-5](design/phase-5), [design/phase-6](design/phase-6) and [design/phase-7](design/phase-7). Sort, search, the menu and file information had no approved layout, so they follow the approved style.
 
 ## Built in Phase 2
 
@@ -89,8 +101,9 @@ All of them are in [design/phase-2](design/phase-2). Differences from the approv
 | `showSortSheet` | `core/documents/sort_sheet.dart` | Sorting |
 | `MessageView` | `core/widgets/message_view.dart` | A problem with one action |
 | `EmptyState` | `core/widgets/empty_state.dart` | Lists with nothing to show |
-| `SettingsGroup`, `SettingsRow` | `core/widgets/settings_group.dart` | Settings |
+| `SettingsGroup`, `SettingsRow`, `SettingsSwitch` | `core/widgets/settings_group.dart` | Settings |
 | `showChoiceSheet` | `core/widgets/choice_sheet.dart` | Picking one option |
+| `confirm` | `core/widgets/confirm_dialog.dart` | A question before something is deleted |
 | `ToolCard` | `features/tools/tool_card.dart` | Tools |
 | `ToolFrame` | `features/tools/tool_frame.dart` | Settings of a tool, with one button below |
 | `PagePicker` | `features/tools/page_picker.dart` | Choosing pages by picture |
@@ -114,6 +127,9 @@ Four tabs, always in this order: Home, Favourites, Tools, Settings. Tablets keep
 - **Tools:** choose files, adjust, then one button to run. While a tool works, Back and Stop ask first. The result screen offers Open, Share and Save to phone.
 - **Choosing pages:** tapping pictures and typing ranges change the same selection. A wrong range is explained and switches the button off.
 - **Files you made:** under Tools and in Settings. These files stay until the user deletes them, and deleting asks first.
+- **Settings:** every change works at once. Scrolling and Zoom apply to files the user did not set differently while reading. With resuming off, Home hides Continue Reading, because the file would open on page 1.
+- **Language:** follows the phone until the user chooses. Each language is listed under its own name.
+- **Clear history and Clear thumbnails:** show how much there is, ask first, and turn into plain information when there is nothing to clear.
 
 ## Colour
 

@@ -1,5 +1,37 @@
 # Test results
 
+## Phase 7, 28 December 2026
+
+Run on Linux with Flutter 3.50.4.
+
+**Passed**
+
+- `dart format`: nothing to change. `flutter analyze`: no issues.
+- `flutter test`: 274 tests, 32 more than in Phase 6. The new ones cover:
+  - every text present in both languages with the same values, and none left in English
+  - the language of the phone, a phone in a third language, a choice in the app, and the same after a restart
+  - page numbers in Kiswahili for a screen reader
+  - scrolling and zoom from Settings, for new files and for files with a choice of their own
+  - files on page 1 with resuming off, and the old place kept
+  - the screen kept on in the reader only, also when one file replaces another
+  - thumbnails cleared and drawn again
+  - history cleared: what is announced, and that favourites, files made by the tools and originals stay
+  - rate, share and contact hidden without an address, and working with one
+  - the privacy policy in the app and in the documents saying the same
+  - Settings in both languages, and the other main screens in Kiswahili, on a small phone and in landscape at 200% text
+- Android code tests: 21, 2 of them new, for keeping the screen on and sharing a text. This time they ran here with everything they need.
+- The release APK builds, 55.6 MB with 64-bit and 32-bit ARM, 0.3 MB more than in Phase 6. It is aligned for 16 KB pages, has no permission to use the internet, asks for no user-facing permission, and is signed like the earlier test apps.
+
+**Failed**
+
+- None in the final run. On the way, the Kiswahili test found a match count that did not fit beside the search field on a small screen. It is fixed.
+
+**Not run**
+
+- Anything on a phone.
+- The new iOS code has not been compiled yet. GitHub does that on the pull request.
+- The Kiswahili has not been read by a fluent speaker.
+
 ## Phase 6, 28 December 2026
 
 Run on Linux with Flutter 3.50.4.
