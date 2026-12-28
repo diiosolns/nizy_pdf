@@ -20,17 +20,17 @@ Run on Linux with Flutter 3.50.4.
   - every tool screen on a small phone and in landscape at 200% text, on a tablet and in the dark theme, with touch size, labels and contrast
 - New files were also read with two other PDF programs (qpdf through pikepdf, and Poppler), which reported no errors.
 - The release APK builds, 55.3 MB with 64-bit and 32-bit ARM, 1.1 MB more than in Phase 5. It is aligned for 16 KB pages, asks for no user-facing permission, and is signed like the earlier test apps.
+- Android code tests: 19, 4 of them new. Here they ran without Robolectric's native library, which could not be downloaded (HTTP 429). GitHub runs them with it.
+- The iOS app compiles without signing on GitHub's macOS runner.
 - Speed on Linux, which is **not** phone performance: compressing a 26.6 MB photo PDF took between 0.6 and 1.8 seconds.
 
 **Failed**
 
-- None in the final run.
+- The first run on GitHub: 5 of the 19 Android code tests. Their shared helper did not accept an empty answer. The app's own code was right. The failure and the fix were both repeated here.
 
 **Not run**
 
 - Anything on a phone, including the photo picker, saving to a folder, and speed and memory with large files.
-- Android code tests, 4 of them new: they compile, but a package they need could not be downloaded, because the server limited requests (HTTP 429). GitHub runs them on the pull request.
-- The iOS code of this phase has not been compiled yet. GitHub does that on the pull request.
 
 ## Phase 5, 28 December 2026
 

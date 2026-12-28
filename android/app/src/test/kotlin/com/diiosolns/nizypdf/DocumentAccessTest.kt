@@ -64,7 +64,7 @@ class DocumentAccessTest {
             message.flip()
             handler!!.onMessage(message) { reply ->
                 reply!!.flip()
-                val result = try {
+                val result: Any? = try {
                     codec.decodeEnvelope(reply)
                 } catch (error: io.flutter.plugin.common.FlutterException) {
                     "error:${error.code}"
