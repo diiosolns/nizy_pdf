@@ -42,6 +42,7 @@ The emulator drew every frame slower than 16 ms, as expected without a graphics 
 **Failed, then fixed**
 
 - **The release build of Phase 8 stopped at its start.** The advertising SDK brings WorkManager 2.7, whose database class is created by name. The release build removed its constructor. The app tests, the debug build and GitHub's checks could not see it. `android/app/proguard-rules.pro` keeps it now, and GitHub starts the release build on every pull request.
+- The first run on GitHub: its emulator did not start, because the tool that makes the phone and the emulator used different folders. The app was not reached. The workflow now names the folder and stops at once when the emulator does.
 - Nizy PDF was listed in its own share sheet.
 - Each missing file made Home read and draw its list again.
 
