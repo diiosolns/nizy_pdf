@@ -68,14 +68,18 @@ class DocumentRepository {
 
   Future<DocumentRecord> record(int id) => _byId(id).getSingle();
 
-  /// Where the reader stopped and how the document was shown.
-  Future<({int page, ReadingView view})> reading(int id) async {
+  /// Where the reader stopped and how to show the document: [standard], except
+  /// for what the user chose for this one.
+  Future<({int page, ReadingView view})> reading(
+    int id, {
+    ReadingView standard = const ReadingView(),
+  }) async {
     final state = await (_db.select(
       _db.readingStates,
     )..where((row) => row.documentId.equals(id))).getSingleOrNull();
     return (
       page: state?.page ?? 1,
-      view: const ReadingView().copyWith(
+      view: standard.copyWith(
         scrolling: state?.scrolling,
         fit: state?.fit,
         turns: state?.turns,
@@ -188,17 +192,24 @@ class DocumentRepository {
     ),
   );
 
-  Future<void> saveView(int id, ReadingView view, {required int page}) =>
-      _saveReading(
-        ReadingStatesCompanion.insert(
-          documentId: Value(id),
-          page: page,
-          scrolling: Value(view.scrolling),
-          fit: Value(view.fit),
-          turns: Value(view.turns),
-          updatedAt: _clock(),
-        ),
-      );
+  /// Keeps what changed since [before]. The rest still follows the settings.
+  Future<void> saveView(
+    int id,
+    ReadingView view, {
+    required ReadingView before,
+    required int page,
+  }) => _saveReading(
+    ReadingStatesCompanion.insert(
+      documentId: Value(id),
+      page: page,
+      scrolling: view.scrolling == before.scrolling
+          ? const Value.absent()
+          : Value(view.scrolling),
+      fit: view.fit == before.fit ? const Value.absent() : Value(view.fit),
+      turns: Value(view.turns),
+      updatedAt: _clock(),
+    ),
+  );
 
   Future<void> _saveReading(ReadingStatesCompanion values) async {
     // The document may be gone by the time a late save arrives.
@@ -252,6 +263,29 @@ class DocumentRepository {
         document.id,
         const DocumentsCompanion(thumbnailFile: Value(null)),
       );
+      await _deleteFile(thumbnails, document.thumbnailFile);
+    }
+  }
+
+  /// Bytes used by the pictures of first pages.
+  Future<int> thumbnailSize() async {
+    if (!thumbnails.existsSync()) return 0;
+    var total = 0;
+    await for (final file in thumbnails.list()) {
+      if (file is File) total += (await file.stat()).size;
+    }
+    return total;
+  }
+
+  /// Each picture is drawn again when its document is opened.
+  Future<void> clearThumbnails() async {
+    final drawn = await (_db.select(
+      _db.documents,
+    )..where((row) => row.thumbnailFile.isNotNull())).get();
+    await _db
+        .update(_db.documents)
+        .write(const DocumentsCompanion(thumbnailFile: Value(null)));
+    for (final document in drawn) {
       await _deleteFile(thumbnails, document.thumbnailFile);
     }
   }
@@ -356,6 +390,42 @@ class DocumentRepository {
     await _update(id, const DocumentsCompanion(inHistory: Value(false)));
     await discardIfUnlisted(id);
   }
+
+  /// What [clearHistory] would delete for good.
+  Future<({int copies, int bookmarks})> historyLosses() async {
+    final leaving = await _onlyInHistory();
+    final count = _db.bookmarks.id.count();
+    final bookmarks = _db.selectOnly(_db.bookmarks)
+      ..addColumns([count])
+      ..where(_db.bookmarks.documentId.isIn(leaving.map((row) => row.id)));
+    return (
+      copies: leaving
+          .where((row) => row.access == DocumentAccessKind.privateCopy)
+          .length,
+      bookmarks: (await bookmarks.getSingle()).read(count) ?? 0,
+    );
+  }
+
+  /// Empties the recent list. Favourites, files made by the tools and all
+  /// originals stay.
+  Future<void> clearHistory() async {
+    final leaving = await _onlyInHistory();
+    await (_db.update(_db.documents)..where((row) => row.inHistory)).write(
+      const DocumentsCompanion(inHistory: Value(false)),
+    );
+    for (final document in leaving) {
+      await _delete(document);
+    }
+  }
+
+  Future<List<DocumentRecord>> _onlyInHistory() =>
+      (_db.select(_db.documents)..where(
+            (row) =>
+                row.inHistory &
+                row.favouritedAt.isNull() &
+                _isGenerated(row).not(),
+          ))
+          .get();
 
   /// Deletes an entry that is neither recent nor a favourite, for example
   /// after a file turned out not to be a PDF. Files made by a tool stay.
@@ -843,3 +913,11 @@ final documentsProvider = StreamProvider<List<DocumentSummary>>(
 final outputsProvider = StreamProvider<List<OutputSummary>>(
   (ref) => ref.watch(documentRepositoryProvider).watchOutputs(),
 );
+
+/// Measured again whenever a list changes.
+final thumbnailSizeProvider = FutureProvider.autoDispose<int>((ref) {
+  ref
+    ..watch(documentsProvider)
+    ..watch(outputsProvider);
+  return ref.watch(documentRepositoryProvider).thumbnailSize();
+});

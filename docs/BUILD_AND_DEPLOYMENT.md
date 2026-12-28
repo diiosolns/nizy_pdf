@@ -29,13 +29,23 @@ Both are `com.diiosolns.nizypdf`, which is a proposal until the app is registere
 
 The version is `version` in `pubspec.yaml`. The minimum versions are Android 7.0 (API 24) and iOS 15.0.
 
+## Contact and store addresses
+
+`lib/app/app_links.dart` holds the contact address and the two store pages. Settings hides the action of every address that is empty.
+
+## Texts
+
+`lib/l10n/app_en.arb` is the template and `app_sw.arb` the Kiswahili. `flutter pub get` turns them into code. A text that is missing in one language, or lost one of its values, fails `test/l10n/translations_test.dart`. After changing the privacy texts, change [PRIVACY_POLICY.md](PRIVACY_POLICY.md) too; the same test compares them.
+
+A new language needs its ARB file, a name in `LanguagePreference`, a row in Settings and an entry under `CFBundleLocalizations` in `ios/Runner/Info.plist`.
+
 ## Branding
 
 `branding/logo.svg` is the source drawing. After changing it, update the same shape in `tool/generate_icons.py`, `lib/core/widgets/nizy_logo.dart` and the three vector files in `android/app/src/main/res/drawable`, then run `python3 tool/generate_icons.py` (needs Pillow). It writes the older Android icons, all iOS icons, the iOS launch image and the 512-pixel store icon.
 
 ## Design screenshots
 
-`python3 tool/screenshots/example_files.py` (needs reportlab and Pillow), then `flutter test tool/screenshots/screenshots_test.dart`. They write to `docs/design/phase-6`.
+`python3 tool/screenshots/example_files.py` (needs reportlab and Pillow), then `flutter test tool/screenshots/screenshots_test.dart`. They write to `docs/design/phase-7`.
 
 ## Checks on GitHub
 

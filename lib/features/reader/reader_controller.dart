@@ -6,6 +6,7 @@ import '../../data/documents/document_failure.dart';
 import '../../data/documents/document_repository.dart';
 import '../../data/documents/reading_view.dart';
 import '../../data/pdf/pdf_engine.dart';
+import '../../data/settings/settings_repository.dart';
 
 /// What the reader was asked to open.
 sealed class ReaderTarget {
@@ -140,7 +141,9 @@ class ReaderController extends Notifier<ReaderState> {
       firstPage: before.firstPage,
       view: view,
     );
-    unawaited(_documents.saveView(before.id, view, page: _page));
+    unawaited(
+      _documents.saveView(before.id, view, before: before.view, page: _page),
+    );
     if (view.turns != before.view.turns) await before.document.turn(view.turns);
   }
 
@@ -159,6 +162,12 @@ class ReaderController extends Notifier<ReaderState> {
       _settling ??= _settle(ref.read(pdfEngineProvider));
 
   Future<void> _start(PdfEngine engine) async {
+    // Read now, because the user may leave during the waits below.
+    final resume = ref.read(resumeProvider);
+    final standard = ReadingView(
+      scrolling: ref.read(scrollingProvider),
+      fit: ref.read(fitProvider),
+    );
     int? id;
     try {
       id = switch (target) {
@@ -166,7 +175,7 @@ class ReaderController extends Notifier<ReaderState> {
         FileTarget(:final uri) => await _documents.resolve(uri),
       };
       final record = await _documents.record(id);
-      final reading = await _documents.reading(id);
+      final reading = await _documents.reading(id, standard: standard);
       final source = await _documents.open(id);
       final open = await engine.open(source, askPassword: _askPassword);
       if (!ref.mounted) {
@@ -177,7 +186,7 @@ class ReaderController extends Notifier<ReaderState> {
       _id = id;
       _open = open;
       final count = open.pageCount;
-      _page = reading.page.clamp(1, count);
+      _page = resume ? reading.page.clamp(1, count) : 1;
       await open.turn(reading.view.turns);
       if (!ref.mounted) return;
       state = ReaderReady(

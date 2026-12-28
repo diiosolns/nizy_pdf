@@ -68,7 +68,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return HomeView(
       now: DateTime.now(),
       recent: sort.apply(recent),
-      continueReading: continueReading(recent),
+      // Without resuming, the file would open on its first page.
+      continueReading: ref.watch(resumeProvider)
+          ? continueReading(recent)
+          : null,
       showGrid: showGrid,
       onOpenPdf: () => pickAndOpen(context, ref),
       onOpen: (document) => openDocument(context, document),

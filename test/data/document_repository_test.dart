@@ -282,6 +282,43 @@ void main() {
       expect(library.namesIn(library.copies), hasLength(1));
     });
 
+    test('the whole history keeps favourites and files made here', () async {
+      final original = library.addFile(_uri);
+      library
+        ..addFile('content://chat/b.pdf', content: 'b', persistent: false)
+        ..addFile('content://files/c.pdf', content: 'cc');
+      final gone = await library.openLikeReader(_uri);
+      await library.documents.saveThumbnail(gone, Uint8List(10));
+      await library.openLikeReader('content://chat/b.pdf');
+      final star = await library.openLikeReader('content://files/c.pdf');
+      await favourite(star);
+      final made = File('${library.folder.path}/made.pdf')
+        ..writeAsStringSync('made');
+      final output = (await library.documents.addOutputs(PdfTool.merge, [
+        (path: made.path, name: 'Made.pdf', pageCount: 1),
+      ])).single;
+      await library.documents.markOpened(
+        output,
+        pageCount: 1,
+        locked: false,
+        sizeBytes: 4,
+      );
+
+      expect(await library.documents.historyLosses(), (
+        copies: 1,
+        bookmarks: 0,
+      ));
+      await library.documents.clearHistory();
+      final left = await library.only();
+      expect((left.id, left.inHistory), (star, false));
+      expect(await library.documents.watchOutputs().first, hasLength(1));
+      // Only the file made here is left in the app.
+      expect(library.namesIn(library.copies), hasLength(1));
+      expect(library.namesIn(library.thumbnails), isEmpty);
+      expect(library.access.released, [_uri]);
+      expect(original.file.existsSync(), isTrue);
+    });
+
     test('a late page save does not fail', () async {
       library.addFile(_uri);
       final id = await library.openLikeReader(_uri);

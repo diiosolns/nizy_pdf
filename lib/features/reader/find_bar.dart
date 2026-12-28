@@ -124,12 +124,19 @@ class _FindBarState extends State<FindBar> {
                       padding: const EdgeInsets.symmetric(horizontal: Space.s),
                       child: Semantics(
                         liveRegion: true,
-                        child: Text(
-                          l10n.findPosition(
-                            (search.currentIndex ?? 0) + 1,
-                            total,
+                        // Gets smaller before the search words lose their room.
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 96),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              l10n.findPosition(
+                                (search.currentIndex ?? 0) + 1,
+                                total,
+                              ),
+                              style: theme.textTheme.bodySmall,
+                            ),
                           ),
-                          style: theme.textTheme.bodySmall,
                         ),
                       ),
                     ),

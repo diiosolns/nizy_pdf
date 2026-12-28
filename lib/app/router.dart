@@ -9,6 +9,7 @@ import '../features/home/home_screen.dart';
 import '../features/home/search_screen.dart';
 import '../features/reader/reader_controller.dart';
 import '../features/reader/reader_screen.dart';
+import '../features/settings/privacy_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/tools/outputs_screen.dart';
 import '../features/tools/tool_screen.dart';
@@ -37,6 +38,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.search,
         builder: (context, state) => const SearchScreen(),
+      ),
+      GoRoute(
+        path: Routes.privacy,
+        builder: (context, state) => const PrivacyScreen(),
       ),
       GoRoute(
         path: Routes.outputs,

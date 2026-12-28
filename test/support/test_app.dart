@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nizy_pdf/app/app_links.dart';
 import 'package:nizy_pdf/app/nizy_app.dart';
 import 'package:nizy_pdf/app/router.dart';
 import 'package:nizy_pdf/app/routes.dart';
 import 'package:nizy_pdf/app/theme/app_theme.dart';
+import 'package:nizy_pdf/data/device/device.dart';
 import 'package:nizy_pdf/data/documents/bookmark_repository.dart';
 import 'package:nizy_pdf/data/documents/document_repository.dart';
 import 'package:nizy_pdf/data/settings/settings_repository.dart';
@@ -16,6 +18,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
+import 'fake_device.dart';
 import 'library.dart';
 
 /// Replaces the stored preferences. Call [loadSettings] again to act as a
@@ -38,6 +41,8 @@ Future<Widget> buildApp({
   TestLibrary? library,
   String? incoming,
   List<String> pictures = const [],
+  FakeDevice? device,
+  AppLinks? links,
 }) async {
   library ??= TestLibrary();
   return ProviderScope(
@@ -46,6 +51,8 @@ Future<Widget> buildApp({
     overrides: [
       settingsRepositoryProvider.overrideWithValue(await loadSettings()),
       appVersionProvider.overrideWith((ref) => '0.1.0'),
+      deviceProvider.overrideWithValue(device ?? FakeDevice()),
+      if (links != null) appLinksProvider.overrideWithValue(links),
       documentRepositoryProvider.overrideWithValue(library.documents),
       bookmarkRepositoryProvider.overrideWithValue(
         BookmarkRepository(library.database),
@@ -86,4 +93,18 @@ Future<void> settle(WidgetTester tester, {int rounds = 12}) async {
     );
     await tester.pump(const Duration(milliseconds: 100));
   }
+}
+
+/// Scrolls to [finder], which a long list may not have built yet.
+Future<void> reveal(WidgetTester tester, Finder finder) async {
+  for (final step in [-150.0, 150.0]) {
+    for (var i = 0; i < 25 && finder.evaluate().isEmpty; i++) {
+      await tester.drag(
+        find.byType(Scrollable).hitTestable().last,
+        Offset(0, step),
+      );
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+  }
+  await tester.ensureVisible(finder);
 }

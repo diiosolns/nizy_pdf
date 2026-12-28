@@ -46,7 +46,7 @@ At least one of `source_uri` and `private_file` is set. Search and sorting run i
 | turns | integer | Quarter turns to the right, 0 by default, added in version 2 |
 | updated_at | integer | |
 
-Kept apart from `documents` because it is written often while reading. Writes are grouped by the second and also happen when the app goes to the background. Empty view columns mean that the user has not chosen, so the defaults of Phase 7 will apply. The exact zoom and position on the page are not kept.
+Kept apart from `documents` because it is written often while reading. Writes are grouped by the second and also happen when the app goes to the background. Empty view columns mean that the user has not chosen, so the settings apply. The exact zoom and position on the page are not kept.
 
 ## bookmarks
 

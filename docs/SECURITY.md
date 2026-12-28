@@ -15,7 +15,8 @@ A PDF is treated as untrusted input, and what the user reads is treated as priva
 |---|---|---|
 | Names, sizes, dates, favourites, last page and view, bookmarks and their names | `library/library.sqlite` in private storage | The document is removed |
 | Copies of files from apps that lend them only for a moment | `library/copies` in private storage, under random names | The document is removed, or the copies pass 500 MB and it is the oldest without a star or bookmarks |
-| Pictures of first pages | Cache folder, at most 300 | The document is removed, or the system clears the cache |
+| Pictures of first pages | Cache folder, at most 300 | The document is removed, the user clears them in Settings, or the system clears the cache |
+| Language, theme and other settings, without any file names | The system's preferences storage, which phone backups may include | The app is removed |
 | Files made by the tools | `library/copies` in private storage, under random names | The user deletes them |
 | Working files of a tool, among them unlocked copies of locked documents | `library/working` in private storage | The job ends, fails or is stopped, or the next start |
 | An unlocked copy of a locked document, only while it prints | Cache folder, under a random name | The print screen closes, or the next start if the app was stopped |
@@ -23,6 +24,10 @@ A PDF is treated as untrusted input, and what the user reads is treated as priva
 The `library` folder is left out of Android and iCloud backups and device transfers. Files saved by the app are not encrypted beyond what the phone's own storage encryption gives.
 
 Deleting a private copy frees its space but does not overwrite it.
+
+**Clear history** in Settings deletes the entries, private copies and first-page pictures of all documents that are not favourites, with their page and bookmarks. Originals and files made by the tools stay.
+
+The [privacy policy](PRIVACY_POLICY.md) describes this for users.
 
 ## Passwords
 
@@ -61,4 +66,4 @@ The Android file provider covers only `library/copies` and is not exported. A sh
 
 ## Reporting a problem
 
-Tell the owner privately, not in a public issue. A contact address is added in Phase 7.
+Tell the owner privately, not in a public issue. A contact address is added once the owner has chosen one.

@@ -68,6 +68,18 @@ Results are recorded in [TEST_RESULTS.md](TEST_RESULTS.md). A check that was not
 9. Share a result to WhatsApp, and use Save to phone. The file appears in the folder you chose.
 10. Delete a file under Files you made.
 
+## Phone checklist for Phase 7
+
+1. Install over the Phase 6 test app. Files, favourites and bookmarks are still there.
+2. Set the phone to Kiswahili and start the app: it is in Kiswahili. Choose English in the app, close it fully and start it again: it stays in English.
+3. Read the Kiswahili on every screen and note words that sound wrong, or that are cut off.
+4. In Settings choose horizontal scrolling. A file you never changed opens that way.
+5. Turn off Resume where I stopped. A file opens on page 1.
+6. Turn on Keep screen on while reading and leave a file open longer than the phone's screen timeout. On Home the screen switches off as usual.
+7. Clear thumbnails, then open a file: its picture comes back.
+8. Clear history. Favourites and Files you made stay, and the originals are still in Downloads.
+9. Read the privacy policy in both languages.
+
 ## Test files
 
 Small, large, image-heavy, scanned, encrypted and corrupt PDFs, from Phase 3. Generated files are preferred, so that no private document enters the repository. `python3 tool/generate_test_files.py` writes those in `test/fixtures`.
