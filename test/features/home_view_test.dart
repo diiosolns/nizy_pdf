@@ -53,6 +53,27 @@ void main() {
     expect(find.text('File moved or deleted'), findsOneWidget);
   });
 
+  testWidgets('the grid shows progress as a bar', (tester) async {
+    setScreen(tester, const Size(390, 1200));
+    await tester.pumpWidget(
+      wrapView(
+        HomeView(
+          now: exampleNow,
+          recent: [exampleContinue, ...exampleRecent],
+          showGrid: true,
+        ),
+      ),
+    );
+    expect(
+      find.descendant(
+        of: find.byType(DocumentGridTile),
+        matching: find.byType(LinearProgressIndicator),
+      ),
+      findsOneWidget,
+    );
+    expect(find.bySemanticsLabel(RegExp('Page 12 of 24')), findsOneWidget);
+  });
+
   testWidgets('without documents it explains itself', (tester) async {
     await tester.pumpWidget(
       wrapView(HomeView(now: exampleNow, recent: const [])),

@@ -6,6 +6,11 @@ This file follows [Keep a Changelog](https://keepachangelog.com/) and the projec
 
 ### Added
 
+- Favourites (Phase 5): add or remove a star in a file's menu or in the reader, with a sorted list on its own tab.
+- Bookmarks: mark a page with one tap, name it, and return to it from the list beside Pages and Outline.
+- Reading progress as a bar in the grid.
+- A question before a removal that would delete bookmarks.
+- Database version 3, with a migration that keeps existing data.
 - Reader (Phase 4): controls that hide while reading, page slider, jump to page, page thumbnails and outline.
 - Vertical or horizontal scrolling, fit width or page, double-tap zoom and rotation, remembered for each document.
 - Low light, which leaves pictures as they are unless the document is a scan.
@@ -23,3 +28,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/) and the projec
 - Light and dark themes, and a theme setting that is remembered.
 - Four tabs, shared components, and the Home and Tools layouts, ready for real data.
 - Requirements, architecture, database design, screen layouts, dependency review and roadmap (Phase 1).
+
+### Fixed
+
+- A missing file that was found as a document already in the list lost its star and page. The listed document now takes them over, and the reader opens it.

@@ -1,4 +1,4 @@
-// Writes design screenshots to docs/design/phase-4. Not part of the test suite.
+// Writes design screenshots to docs/design/phase-5. Not part of the test suite.
 //
 //   python3 tool/screenshots/example_files.py
 //   flutter test tool/screenshots/screenshots_test.dart
@@ -9,6 +9,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nizy_pdf/data/documents/bookmark_repository.dart';
 import 'package:nizy_pdf/data/pdf/pdf_engine.dart';
 
 import '../../test/support/library.dart';
@@ -38,7 +39,7 @@ Future<void> _capture(WidgetTester tester, String name) async {
     final layer = view.debugLayer! as OffsetLayer;
     final image = await layer.toImage(view.paintBounds);
     final data = await image.toByteData(format: ui.ImageByteFormat.png);
-    final file = File('docs/design/phase-4/$name.png');
+    final file = File('docs/design/phase-5/$name.png');
     await file.parent.create(recursive: true);
     await file.writeAsBytes(data!.buffer.asUint8List());
   });
@@ -81,7 +82,27 @@ Future<TestLibrary> _exampleLibrary() async {
     await pdf.close();
     if (page != null) await library.documents.savePage(id, page);
   }
-  scan.copySync(library.addFile('content://files/Scan.pdf').file.path);
+  final documents = await library.list();
+  int idOf(String name) =>
+      documents.firstWhere((document) => document.name == name).id;
+  for (final name in [
+    'Katiba ya kikundi.pdf',
+    'Business plan 2027.pdf',
+    'School fees 2027.pdf',
+  ]) {
+    await library.documents.setFavourite(idOf(name), true);
+  }
+  final plan = idOf('Business plan 2027.pdf');
+  final bookmarks = BookmarkRepository(library.database);
+  for (final (page, name) in [(2, 'Rent and stock'), (7, null), (9, 'Staff')]) {
+    await bookmarks.toggle(plan, page);
+    if (name == null) continue;
+    final marks = await bookmarks.watch(plan).first;
+    await bookmarks.rename(
+      marks.firstWhere((mark) => mark.page == page).id,
+      name,
+    );
+  }
   return library;
 }
 
@@ -94,7 +115,6 @@ void main() {
     testWidgets('app $suffix', (tester) async {
       _screen(tester, _phone);
       resetPreferences({'theme': suffix});
-      late TestLibrary library;
       Future<void> shot(String name) async {
         // Pictures decode outside the test clock.
         for (final image in find.byType(Image).evaluate()) {
@@ -107,7 +127,7 @@ void main() {
       }
 
       await tester.runAsync(() async {
-        library = await _exampleLibrary();
+        final library = await _exampleLibrary();
         await tester.pumpWidget(await buildApp(library: library));
       });
       await settle(tester);
@@ -116,39 +136,37 @@ void main() {
         await settle(tester, rounds: 20);
       }
 
-      await tap(find.text('Business plan 2027.pdf').first);
+      await tap(find.byTooltip('Show as grid'));
+      await shot('grid');
+      await tap(find.byTooltip('Show as list'));
+      await tap(find.text('Favourites'));
+      await shot('favourites');
+      await tap(find.byTooltip('More options for Business plan 2027.pdf'));
+      await shot('menu');
+      await tester.tapAt(const Offset(200, 20));
+      await settle(tester);
+      await tap(find.text('Business plan 2027.pdf').hitTestable());
       await settle(tester, rounds: 40);
+      await tap(find.text('Bookmark'));
       await shot('reader');
       await tap(find.text('Pages'));
-      await settle(tester, rounds: 40);
-      await shot('pages');
-      await tap(find.text('Outline'));
-      await shot('outline');
+      await tap(find.text('Bookmarks'));
+      await shot('bookmarks');
+      await tap(find.byTooltip('More options for Page 7'));
+      await tap(find.text('Add name'));
+      await tester.enterText(find.byType(TextField).last, 'Suppliers');
+      await shot('name');
+      await tap(find.text('Save'));
       await tester.tapAt(const Offset(200, 20));
       await settle(tester);
-      await tap(find.text('View'));
-      await shot('view');
-      await tester.tapAt(const Offset(200, 20));
-      await settle(tester);
-      await tap(find.text('Low light'));
-      await shot('low-light');
-      await tap(find.text('Low light'));
-      await tap(find.text('Search'));
-      await tester.enterText(find.byType(TextField), 'shop');
-      await settle(tester, rounds: 40);
-      await shot('find');
-      await tester.tap(find.byTooltip('Close search'));
-      await settle(tester);
+      await tap(find.text('Pages'));
+      await tap(find.text('Bookmarks'));
+      await tap(find.text('Staff'));
+      await tap(find.text('Bookmark'));
+      await shot('undo');
       _screen(tester, _phone.flipped);
       await settle(tester, rounds: 30);
       await shot('landscape');
-      _screen(tester, _phone);
-      library.access.send('content://files/Scan.pdf');
-      await settle(tester, rounds: 40);
-      await tap(find.text('Search'));
-      await tester.enterText(find.byType(TextField), 'shop');
-      await settle(tester, rounds: 40);
-      await shot('scan');
       await tester.pumpWidget(const SizedBox());
     });
   }

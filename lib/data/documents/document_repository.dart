@@ -323,18 +323,31 @@ class DocumentRepository {
     }
   }
 
-  /// Points a missing document at the file the user found. Its page and
-  /// favourite status stay.
-  Future<void> relink(int id, String uri) async {
+  /// Points a missing document at the file the user found. Its page, bookmarks
+  /// and favourite status stay. Returns the entry that has the file now.
+  Future<int> relink(int id, String uri) async {
     final details = await _access.describe(DocumentLocation(uri));
     final other = await _byUri(details.location.uri);
     if (other != null && other.id != id) {
       // The file is already listed, so the missing entry is a duplicate.
-      await _delete(await record(id));
-      return;
+      final missing = await record(id);
+      await _handOver(missing, other);
+      await _delete(missing);
+      return other.id;
     }
     await _adopt(await record(id), details);
     await keepCopy(id);
+    return id;
+  }
+
+  /// Adds or removes the star. Without a star, a document that is not in the
+  /// recent list either is forgotten. The original stays.
+  Future<void> setFavourite(int id, bool favourite) async {
+    await _update(
+      id,
+      DocumentsCompanion(favouritedAt: Value(favourite ? _clock() : null)),
+    );
+    if (!favourite) await discardIfUnlisted(id);
   }
 
   /// Takes the document out of the recent list. The original stays.
@@ -497,6 +510,46 @@ class DocumentRepository {
     }
   }
 
+  /// Gives [to] what the user kept about [from], unless it has its own.
+  Future<void> _handOver(DocumentRecord from, DocumentRecord to) =>
+      _db.transaction(() async {
+        await _update(
+          to.id,
+          DocumentsCompanion(
+            favouritedAt: Value(to.favouritedAt ?? from.favouritedAt),
+            lastOpenedAt: Value(to.lastOpenedAt ?? from.lastOpenedAt),
+            inHistory: Value(to.inHistory || from.inHistory),
+          ),
+        );
+        final reading = await (_db.select(
+          _db.readingStates,
+        )..where((row) => row.documentId.equals(from.id))).getSingleOrNull();
+        if (reading != null) {
+          await _db
+              .into(_db.readingStates)
+              .insert(
+                reading.copyWith(documentId: to.id),
+                mode: InsertMode.insertOrIgnore,
+              );
+        }
+        final bookmarks = await (_db.select(
+          _db.bookmarks,
+        )..where((row) => row.documentId.equals(from.id))).get();
+        for (final bookmark in bookmarks) {
+          await _db
+              .into(_db.bookmarks)
+              .insert(
+                bookmark
+                    .toCompanion(false)
+                    .copyWith(
+                      id: const Value.absent(),
+                      documentId: Value(to.id),
+                    ),
+                mode: InsertMode.insertOrIgnore,
+              );
+        }
+      });
+
   /// Compares contents only with files of the same size, so that opening a new
   /// file normally costs nothing extra. Two lasting originals with different
   /// names are two documents, even when their contents match.
@@ -575,6 +628,12 @@ class DocumentRepository {
   }
 
   Future<void> _trimCopies({required int keep}) async {
+    final bookmarked = _db.selectOnly(_db.bookmarks, distinct: true)
+      ..addColumns([_db.bookmarks.documentId]);
+    final marked = {
+      for (final row in await bookmarked.get())
+        row.read(_db.bookmarks.documentId),
+    };
     final documents =
         await (_db.select(_db.documents)
               ..where((row) => row.privateFile.isNotNull())
@@ -585,7 +644,8 @@ class DocumentRepository {
       total += document.sizeBytes ?? 0;
       if (total > copyBudget &&
           document.id != keep &&
-          document.favouritedAt == null) {
+          document.favouritedAt == null &&
+          !marked.contains(document.id)) {
         await _delete(document);
       }
     }

@@ -1,17 +1,17 @@
 # Development progress
 
-**Current phase:** 4, `feature/pdf-reader`
+**Current phase:** 5, `feature/favourites-bookmarks`
 **State:** built for Android and tested on Linux, waiting for the owner's review.
 
 ## Last completed work
 
-The full reader: hiding controls, page slider, jump to page, thumbnails, outline, horizontal scrolling, fit and rotation remembered per document, low light, text selection, search, links, sharing and printing.
+Favourites with their own tab, bookmarks with names, progress in the grid, and a question before bookmarks are deleted. Reopening at the last page was built in Phase 4 and is tested again here.
 
 ## Outstanding
 
-- Nothing has been tried on a phone yet, including Phase 3. The checklists are in [TEST_PLAN.md](TEST_PLAN.md#phone-checklist-for-phase-3).
+- Nothing has been tried on a phone yet, including Phases 3 and 4. The checklists are in [TEST_PLAN.md](TEST_PLAN.md#phone-checklist-for-phase-3).
 - Speed and memory on a phone are not measured, so the limits for page images are pdfrx's own.
-- The Phase 4 iOS code, which adds printing, has not been compiled. GitHub does that on the pull request.
+- Reopening returns to the page, not to the exact place on it.
 - Low light reverses light and dark, so a dark coloured heading becomes a light one.
 - A screen reader reads the words of a link in a PDF, but the link button itself has no name. That is a gap in pdfrx.
 - On iOS an original cannot be renamed, only copies inside the app.
@@ -23,8 +23,8 @@ The full reader: hiding controls, page slider, jump to page, thumbnails, outline
 
 ## Next step
 
-Phase 5 on `feature/favourites-bookmarks`, branched from `develop`:
+Phase 6 on `feature/pdf-tools`, branched from `develop` after this phase is merged:
 
-1. Fix what the phone checklists and the iOS build find.
-2. Bookmarks: a table (database version 3), a button in the reader's bottom bar, and a third tab beside Pages and Outline.
-3. Favourites, and reading progress.
+1. Fix what the phone checklists find.
+2. The `outputs` table (database version 4) and the job runner: temporary file, check, move, clean-up.
+3. The tools, then the decision on compression.

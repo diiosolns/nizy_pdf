@@ -5,6 +5,7 @@ import 'package:nizy_pdf/app/nizy_app.dart';
 import 'package:nizy_pdf/app/router.dart';
 import 'package:nizy_pdf/app/routes.dart';
 import 'package:nizy_pdf/app/theme/app_theme.dart';
+import 'package:nizy_pdf/data/documents/bookmark_repository.dart';
 import 'package:nizy_pdf/data/documents/document_repository.dart';
 import 'package:nizy_pdf/data/settings/settings_repository.dart';
 import 'package:nizy_pdf/features/settings/settings_screen.dart';
@@ -40,6 +41,9 @@ Future<Widget> buildApp({TestLibrary? library, String? incoming}) async {
       settingsRepositoryProvider.overrideWithValue(await loadSettings()),
       appVersionProvider.overrideWith((ref) => '0.1.0'),
       documentRepositoryProvider.overrideWithValue(library.documents),
+      bookmarkRepositoryProvider.overrideWithValue(
+        BookmarkRepository(library.database),
+      ),
       documentAccessProvider.overrideWithValue(library.access),
       if (incoming != null)
         initialLocationProvider.overrideWithValue(Routes.file(incoming)),

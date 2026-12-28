@@ -11,6 +11,7 @@ import 'app/nizy_app.dart';
 import 'app/router.dart';
 import 'app/routes.dart';
 import 'data/database/library_database.dart';
+import 'data/documents/bookmark_repository.dart';
 import 'data/documents/document_access.dart';
 import 'data/documents/document_repository.dart';
 import 'data/pdf/pdf_engine.dart';
@@ -35,10 +36,11 @@ Future<void> main() async {
   // Android and iOS leave this folder out of backups by its name.
   final library = Directory(p.join(support.path, 'library'));
   await library.create(recursive: true);
+  final database = LibraryDatabase.file(
+    File(p.join(library.path, 'library.sqlite')),
+  );
   final documents = DocumentRepository(
-    database: LibraryDatabase.file(
-      File(p.join(library.path, 'library.sqlite')),
-    ),
+    database: database,
     access: access,
     copies: Directory(p.join(library.path, 'copies')),
     thumbnails: Directory(p.join(cache.path, 'thumbnails')),
@@ -53,6 +55,9 @@ Future<void> main() async {
         ),
         documentAccessProvider.overrideWithValue(access),
         documentRepositoryProvider.overrideWithValue(documents),
+        bookmarkRepositoryProvider.overrideWithValue(
+          BookmarkRepository(database),
+        ),
         if (incoming != null)
           initialLocationProvider.overrideWithValue(Routes.file(incoming)),
       ],

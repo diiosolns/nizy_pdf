@@ -227,6 +227,144 @@ void main() {
     expect(small, lessThan(300));
   });
 
+  group('bookmarks', () {
+    bool marked(WidgetTester tester) =>
+        find.byIcon(Icons.bookmark_rounded).evaluate().isNotEmpty;
+
+    Future<void> goTo(WidgetTester tester, int page) async {
+      await tap(tester, find.text('Pages'));
+      await tester.enterText(find.byType(TextField), '$page');
+      await tap(tester, find.text('Go'));
+    }
+
+    Future<void> openList(WidgetTester tester) async {
+      await tap(tester, find.text('Pages'));
+      await tap(tester, find.text('Bookmarks'));
+    }
+
+    Future<void> name(WidgetTester tester, String name) async {
+      await tap(tester, find.byTooltip('More options for Page 4'));
+      await tap(tester, find.text('Add name'));
+      await tester.enterText(find.byType(TextField).last, name);
+      await tap(tester, find.text('Save'));
+    }
+
+    testWidgets('mark a page, name it and lead back after a restart', (
+      tester,
+    ) async {
+      await read(tester, handbook);
+      await openList(tester);
+      expect(find.textContaining('No bookmarks yet'), findsOneWidget);
+      await tester.tapAt(const Offset(200, 20));
+      await settle(tester);
+
+      await goTo(tester, 4);
+      await tap(tester, find.text('Bookmark'));
+      expect(marked(tester), isTrue);
+      await goTo(tester, 1);
+      expect(marked(tester), isFalse);
+      await openList(tester);
+      await name(tester, 'Rent');
+      expect(find.text('Rent'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      await settle(tester);
+      await tester.runAsync(library.restart);
+      await start(tester);
+      expect(find.text('Page 1 of 6'), findsOneWidget);
+      await openList(tester);
+      await tap(tester, find.text('Rent'));
+      expect(find.text('Page 4 of 6'), findsOneWidget);
+      expect(marked(tester), isTrue);
+    });
+
+    testWidgets('a named one comes back with Undo', (tester) async {
+      await read(tester, handbook);
+      await goTo(tester, 4);
+      await tap(tester, find.text('Bookmark'));
+      // Without a name there is nothing to lose.
+      await tap(tester, find.text('Bookmark'));
+      expect(marked(tester), isFalse);
+      expect(find.byType(SnackBar), findsNothing);
+
+      await tap(tester, find.text('Bookmark'));
+      await openList(tester);
+      await name(tester, 'Rent');
+      await tester.tapAt(const Offset(200, 20));
+      await settle(tester);
+      await tap(tester, find.text('Bookmark'));
+      expect(marked(tester), isFalse);
+      // The message leaves the buttons free.
+      expect(controlsShown(tester), isTrue);
+      await tap(tester, find.text('Undo'));
+      expect(marked(tester), isTrue);
+      await openList(tester);
+      expect(find.text('Rent'), findsOneWidget);
+      await tap(tester, find.byTooltip('More options for Rent'));
+      await tap(tester, find.text('Remove'));
+      expect(find.textContaining('No bookmarks yet'), findsOneWidget);
+    });
+
+    testWidgets('a page that a shorter file lost is explained', (tester) async {
+      await read(tester, handbook);
+      await goTo(tester, 6);
+      await tap(tester, find.text('Bookmark'));
+      await tester.pumpWidget(const SizedBox());
+      await settle(tester);
+      await tester.runAsync(() async {
+        await library.restart();
+        threePages.copySync(library.access.files[uri]!.file.path);
+      });
+      await start(tester);
+      expect(find.text('Page 3 of 3'), findsOneWidget);
+      await openList(tester);
+      expect(find.text('No longer in this file'), findsOneWidget);
+      await tap(tester, find.text('Page 6'));
+      expect(find.text('No longer in this file'), findsOneWidget);
+    });
+  });
+
+  testWidgets('the star is in the menu', (tester) async {
+    await read(tester, handbook);
+    await tap(tester, find.byTooltip('More options'));
+    await tap(tester, find.text('Add to favourites'));
+    expect(find.text('Added to favourites'), findsOneWidget);
+    final listed = await tester.runAsync(library.only);
+    expect(listed!.isFavourite, isTrue);
+    await tap(tester, find.byTooltip('More options'));
+    await tap(tester, find.text('Remove from favourites'));
+    final after = await tester.runAsync(library.only);
+    expect(after!.isFavourite, isFalse);
+  });
+
+  testWidgets('wide pages count as read at the end', (tester) async {
+    await read(tester, handbook);
+    await tap(tester, find.text('View'));
+    await tap(tester, find.text('Right'));
+    await tester.tapAt(const Offset(200, 20));
+    await settle(tester);
+    // Several pages are on screen together.
+    for (var i = 0; i < 6; i++) {
+      await tester.drag(find.byType(PdfViewer), const Offset(0, -500));
+      await settle(tester);
+    }
+    expect(viewer(tester).pageNumber, 6);
+  });
+
+  testWidgets('two pages on one screen do not take turns', (tester) async {
+    await read(tester, scan);
+    await tap(tester, find.text('View'));
+    await tap(tester, find.text('Right'));
+    await tester.tapAt(const Offset(200, 20));
+    await settle(tester);
+    final seen = <int?>{};
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+      seen.add(viewer(tester).pageNumber);
+    }
+    expect(seen, hasLength(1));
+  });
+
   group('search', () {
     test('matches words in any case and across lines', () {
       final pattern = findPattern(' long  rains. ')!;
@@ -393,6 +531,15 @@ void main() {
     testWidgets('fits at 200% text, $size', (tester) async {
       await read(tester, handbook, size: size, textScale: 2);
       expect(tester.takeException(), isNull);
+      await tap(tester, find.text('Bookmark'));
+      await tap(tester, find.text('Pages'));
+      await tap(tester, find.text('Bookmarks'));
+      await tap(tester, find.byTooltip('More options for Page 1'));
+      await tap(tester, find.text('Add name'));
+      expect(tester.takeException(), isNull);
+      await tap(tester, find.text('Cancel'));
+      await tester.binding.handlePopRoute();
+      await settle(tester);
       for (final button in ['Pages', 'View']) {
         await tap(tester, find.text(button));
         expect(tester.takeException(), isNull);
@@ -422,6 +569,17 @@ void main() {
       await check();
       await tap(tester, find.text('Low light'));
       await check();
+      await tap(tester, find.text('Bookmark'));
+      await check();
+      await tap(tester, find.text('Pages'));
+      await tap(tester, find.text('Bookmarks'));
+      await check();
+      await tap(tester, find.byTooltip('More options for Page 1'));
+      await tap(tester, find.text('Add name'));
+      await check();
+      await tap(tester, find.text('Cancel'));
+      await tester.tapAt(const Offset(200, 20));
+      await settle(tester);
       await tap(tester, find.text('View'));
       await check();
       semantics.dispose();

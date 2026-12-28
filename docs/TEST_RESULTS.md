@@ -1,5 +1,36 @@
 # Test results
 
+## Phase 5, 28 December 2026
+
+Run on Linux with Flutter 3.50.4.
+
+**Passed**
+
+- `dart format`: nothing to change. `flutter analyze`: no issues.
+- `flutter test`: 163 tests, 22 more than in Phase 4. The new ones cover:
+  - a star added and removed on Home, Favourites and in the reader, also after a restart
+  - Favourites sorted, and kept when the document leaves history
+  - a bookmark added, named, opened after a restart, removed, and brought back with Undo
+  - a bookmark on a page that a shorter file no longer has
+  - a question before a removal that deletes bookmarks or the app's own copy
+  - a missing file found as one already listed, which takes over star, page and bookmarks
+  - copies with bookmarks kept when space is made
+  - reading to the end when several wide pages are on screen together
+  - version 1 and version 2 databases moved to version 3 with their data
+  - the new screens at 200% text on a small phone and in landscape, Favourites on a tablet, and touch size, labels and contrast
+- The release APK builds, 54.2 MB with 64-bit and 32-bit ARM. It is aligned for 16 KB pages, asks for no user-facing permission, and is signed like the Phase 3 and 4 test apps.
+- The Phase 4 iOS code compiled on GitHub.
+
+**Failed**
+
+- None in the final run.
+
+**Not run**
+
+- Anything on a phone, including installing over the Phase 4 test app.
+- Android code tests: a package they need could not be downloaded, because the server limited requests (HTTP 429). No Android code changed. GitHub runs them on the pull request.
+- The iOS build of this phase, which GitHub also does on the pull request. No Swift code changed.
+
 ## Phase 4, 27 December 2026
 
 Run on Linux with Flutter 3.50.4.

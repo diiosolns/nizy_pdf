@@ -38,9 +38,15 @@ Screenshots of the real app on made-up files, drawn by the test tool, not by a p
 |---|---|---|---|
 | ![](design/phase-4/find-light.png) | ![](design/phase-4/low-light-light.png) | ![](design/phase-4/scan-light.png) | ![](design/phase-4/reader-dark.png) |
 
-Bookmark joins the bottom bar in Phase 5. In landscape the slider and buttons share one row.
+In landscape the slider and buttons share one row.
 
-The dark versions are in [design/phase-3](design/phase-3) and [design/phase-4](design/phase-4). Sort, search, the menu and file information had no approved layout, so they follow the approved style.
+**Favourites and bookmarks, Phase 5**
+
+| Favourites | Grid with progress | Bookmark button | Bookmarks |
+|---|---|---|---|
+| ![](design/phase-5/favourites-light.png) | ![](design/phase-5/grid-light.png) | ![](design/phase-5/reader-light.png) | ![](design/phase-5/bookmarks-light.png) |
+
+The dark versions are in [design/phase-3](design/phase-3), [design/phase-4](design/phase-4) and [design/phase-5](design/phase-5). Sort, search, the menu and file information had no approved layout, so they follow the approved style.
 
 ## Built in Phase 2
 
@@ -83,10 +89,12 @@ Four tabs, always in this order: Home, Favourites, Tools, Settings. Tablets keep
 ## Behaviour
 
 - **Home:** Open PDF is the only filled button. Continue Reading appears only when a document was read past page 1 and not to the end. That document is also in Recent, so its menu stays within reach.
-- **Rows:** one tap opens. Everything else is in the overflow menu. The star appears on a row only when it is a favourite. A started document shows its page in place of the page count.
+- **Rows:** one tap opens. Everything else is in the overflow menu. The star appears on a row only when it is a favourite. A started document shows its page in place of the page count, or a bar in the grid.
+- **Favourites:** the star is added and removed in the menu of a file or of the reader. The list shares its order with Home, and search covers every document.
+- **Bookmarks:** one tap marks the page, another removes the mark. Undo is offered only when a name would be lost. Names are given in the list.
 - **Reader:** one tap shows or hides the controls, and scrolling hides them. They stay while a screen reader is on. Double tap zooms in and back. Back closes the search before the document. Low light and page changes take one tap from the bottom bar.
 - **Missing file:** the row stays, says what happened, and offers Find file. A tap on the row opens the menu, so it can also be removed.
-- **Remove from history:** happens at once for an original. When the app holds the only copy it knows of, it asks first.
+- **Remove from history:** happens at once for an original. When the app holds the only copy it knows of, or bookmarks would go, it asks first. Removing the last star works the same way.
 - **Tools:** choose files, adjust, then one button to run. The result screen offers Open and Share.
 
 ## Colour
