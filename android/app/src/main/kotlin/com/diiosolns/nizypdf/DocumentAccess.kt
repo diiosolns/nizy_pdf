@@ -37,6 +37,9 @@ class DocumentAccess(private val activity: Activity, messenger: BinaryMessenger)
     private val background = Executors.newCachedThreadPool()
 
     private var pickResult: MethodChannel.Result? = null
+    private var pickMany = false
+    private var saveResult: MethodChannel.Result? = null
+    private var saveSource: File? = null
     private var incoming: Uri? = null
 
     init {
@@ -77,7 +80,23 @@ class DocumentAccess(private val activity: Activity, messenger: BinaryMessenger)
     }
 
     fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?): Boolean {
+        if (requestCode == SAVE) {
+            onSaveAnswer(data?.data.takeIf { resultCode == Activity.RESULT_OK })
+            return true
+        }
         if (requestCode != PICK) return false
+        if (pickMany) {
+            val clip = data?.clipData
+            val uris = when {
+                resultCode != Activity.RESULT_OK -> emptyList()
+                clip != null -> (0 until clip.itemCount).mapNotNull { clip.getItemAt(it).uri }
+                else -> listOfNotNull(data?.data)
+            }
+            uris.forEach { keepAccess(it, data!!.flags) }
+            pickResult?.success(uris.map { it.toString() })
+            pickResult = null
+            return true
+        }
         val uri = data?.data.takeIf { resultCode == Activity.RESULT_OK }
         if (uri != null) keepAccess(uri, data!!.flags)
         val waiting = pickResult
@@ -92,7 +111,8 @@ class DocumentAccess(private val activity: Activity, messenger: BinaryMessenger)
 
     private fun onCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
-            "pick" -> pick(result)
+            "pick" -> pick(result, many = false)
+            "pickMany" -> pick(result, many = true)
             "takeIncoming" -> {
                 result.success(incoming?.toString())
                 incoming = null
@@ -107,6 +127,8 @@ class DocumentAccess(private val activity: Activity, messenger: BinaryMessenger)
             "rename" -> work(result) { rename(call.uri(), call.argument<String>("name")!!) }
             "share" -> respond(result) { share(call) }
             "print" -> print(call, result)
+            "save" -> save(call, result)
+            "freeSpace" -> work(result) { File(call.argument<String>("path")!!).usableSpace }
             "release" -> work(result) { release(call.uri()) }
             else -> result.notImplemented()
         }
@@ -140,18 +162,74 @@ class DocumentAccess(private val activity: Activity, messenger: BinaryMessenger)
         else -> "unknown"
     }
 
-    private fun pick(result: MethodChannel.Result) {
+    private fun pick(result: MethodChannel.Result, many: Boolean) {
         if (pickResult != null) return result.success(null)
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
             .addCategory(Intent.CATEGORY_OPENABLE)
             .setType(PDF)
+            .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, many)
         try {
             pickResult = result
+            pickMany = many
             @Suppress("DEPRECATION")
             activity.startActivityForResult(intent, PICK)
         } catch (_: ActivityNotFoundException) {
             pickResult = null
             result.error("unknown", null, null)
+        }
+    }
+
+    /** Asks for a place outside the app. Android itself asks before replacing a file. */
+    private fun save(call: MethodCall, result: MethodChannel.Result) {
+        if (saveResult != null) return result.success(false)
+        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE)
+            .setType(PDF)
+            .putExtra(Intent.EXTRA_TITLE, call.argument<String>("name")!!)
+        try {
+            saveResult = result
+            saveSource = File(call.argument<String>("path")!!)
+            @Suppress("DEPRECATION")
+            activity.startActivityForResult(intent, SAVE)
+        } catch (_: ActivityNotFoundException) {
+            saveResult = null
+            saveSource = null
+            result.error("unknown", null, null)
+        }
+    }
+
+    private fun onSaveAnswer(target: Uri?) {
+        val result = saveResult
+        val source = saveSource
+        saveResult = null
+        saveSource = null
+        if (target == null) {
+            result?.success(false)
+            return
+        }
+        if (result == null || source == null) {
+            // Android closed the app in between, so nothing will fill the file.
+            background.execute { deleteQuietly(target) }
+            return
+        }
+        work(result) {
+            try {
+                val output = resolver.openOutputStream(target, "wt") ?: throw Failure("not_found")
+                output.use { to -> source.inputStream().use { it.copyTo(to, 256 * 1024) } }
+            } catch (error: Exception) {
+                deleteQuietly(target)
+                throw error
+            }
+            true
+        }
+    }
+
+    /** Only for a file that this app has just created or started to write. */
+    private fun deleteQuietly(uri: Uri) {
+        try {
+            DocumentsContract.deleteDocument(resolver, uri)
+        } catch (_: Exception) {
+            // The provider does not allow it.
         }
     }
 
@@ -300,6 +378,7 @@ class DocumentAccess(private val activity: Activity, messenger: BinaryMessenger)
 
     private companion object {
         const val PICK = 4001
+        const val SAVE = 4002
         const val PDF = "application/pdf"
         const val SPARE_SPACE = 20L * 1024 * 1024
         const val READ_WRITE = Intent.FLAG_GRANT_READ_URI_PERMISSION or

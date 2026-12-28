@@ -5,10 +5,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/routes.dart';
 import '../../app/theme/app_theme.dart';
 import '../../core/documents/document_actions.dart';
+import '../../core/documents/password_form.dart';
 import '../../core/widgets/message_view.dart';
 import '../../data/documents/document_failure.dart';
 import '../../l10n/app_localizations.dart';
-import 'password_form.dart';
+
 import 'reader_controller.dart';
 import 'reader_view.dart';
 

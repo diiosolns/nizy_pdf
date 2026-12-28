@@ -1,3 +1,5 @@
+import '../data/tools/pdf_tool.dart';
+
 abstract final class Routes {
   static const home = '/';
   static const favourites = '/favourites';
@@ -5,6 +7,12 @@ abstract final class Routes {
   static const settings = '/settings';
   static const search = '/search';
   static const reader = '/reader';
+
+  /// Files made by the tools.
+  static const outputs = '/outputs';
+  static const toolPath = '/tool/:tool';
+
+  static String tool(PdfTool tool) => '/tool/${tool.name}';
 
   /// The reader on a document the app already lists.
   static String document(int id) =>

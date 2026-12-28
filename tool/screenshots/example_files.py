@@ -5,7 +5,7 @@ Needs reportlab and pillow.
 
 from pathlib import Path
 
-from PIL import Image, ImageOps
+from PIL import Image, ImageDraw, ImageOps
 from reportlab.lib.colors import HexColor
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.utils import simpleSplit
@@ -65,3 +65,20 @@ for title, count, color in FILES:
                 y -= 164
         pdf.showPage()
     pdf.save()
+
+# Drawn hills with camera grain, so that they compress like photos.
+PHOTOS = [("#F97316", "#FEF3C7"), ("#0EA5E9", "#E0F2FE"), ("#7C3AED", "#FBCFE8")]
+for number, (sky, haze) in enumerate(PHOTOS, 1):
+    photo = ImageOps.colorize(Image.linear_gradient("L").resize((2400, 1800)), sky, haze)
+    draw = ImageDraw.Draw(photo)
+    draw.ellipse((300 * number, 300, 300 * number + 320, 620), fill="#FFFBEB")
+    draw.polygon([(0, 1200), (700, 700), (1300, 1250), (1900, 800), (2400, 1300), (2400, 1800), (0, 1800)], fill="#14532D")
+    draw.polygon([(0, 1500), (900, 1200), (2400, 1600), (2400, 1800), (0, 1800)], fill="#166534")
+    grain = Image.effect_noise(photo.size, 24).convert("RGB")
+    Image.blend(photo, grain, 0.12).save(FOLDER / f"photo-{number}.jpg", quality=92)
+
+pdf = canvas.Canvas(str(FOLDER / "Safari photos.pdf"), pagesize=A4, invariant=1)
+for number in range(1, len(PHOTOS) + 1):
+    pdf.drawImage(str(FOLDER / f"photo-{number}.jpg"), 40, 240, WIDTH - 80, (WIDTH - 80) * 0.75)
+    pdf.showPage()
+pdf.save()

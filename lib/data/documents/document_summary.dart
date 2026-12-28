@@ -13,6 +13,7 @@ class DocumentSummary {
     this.isAvailable = true,
     this.isLocked = false,
     this.isPrivateCopy = false,
+    this.isGenerated = false,
     this.inHistory = true,
   });
 
@@ -42,6 +43,9 @@ class DocumentSummary {
 
   /// The app keeps its own copy, because it cannot return to the original.
   final bool isPrivateCopy;
+
+  /// Made by one of the tools.
+  final bool isGenerated;
   final bool inHistory;
 
   /// Started, but not read to the last page.

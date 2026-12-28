@@ -13,7 +13,7 @@ Versions, licences and dates come from pub.dev on 27 December 2026.
 | Merge, reorder, rotate, remove | Yes, in the same package | Yes, second package | No | No |
 | Tested here | Yes | No | No | No |
 
-**Choice: pdfrx.** One permissively licensed engine covers reading and every page tool except compression.
+**Choice: pdfrx.** One permissively licensed engine covers reading, repairing and unlocking. The page tools build on it with the app's own code, see [Compression](#compression).
 
 **Syncfusion** is the closest alternative. Its [community licence](https://www.syncfusion.com/products/communitylicense) requires under 1 million USD yearly revenue, at most 5 developers and 10 employees, and no more than 3 million USD of outside funding. It ends when any limit is passed. That is a restrictive dependency, so it is not used.
 
@@ -54,7 +54,16 @@ pdfrx cannot compress images. The candidate is **pdf_manipulator 6.0.9** (MIT, R
 
 The photos were soft generated images, so real photos will shrink less. The engine costs app size: its README lists about 8.7 MB for the core plus 2.5 MB for image work, and 25.7 MB for the full build. Leaving features out needs a Rust toolchain at build time. It is also far less used than pdfrx (about 10,600 downloads in 30 days, against 905,000).
 
-**Recommendation:** decide in Phase 6, after measuring a trimmed Android build. The rest of the app does not depend on it.
+**Decision in Phase 6:** pdf_manipulator is not used. The app's own code does the same work for the common picture types without adding an engine. It shrinks pictures with the phone's decoder and the `image` package, and packs the rest of the file more tightly.
+
+| File, measured on Linux | Before | Keep quality | Balanced | Smallest |
+|---|---|---|---|---|
+| Photo PDF | 26.6 MB | 21.3 MB | 2.18 MB | 0.76 MB |
+| 300-page text PDF | 146 KB | 66 KB | 66 KB | 66 KB |
+
+These are generated files too. Pictures in CMYK, with a colour table, in JPEG 2000 or in fax formats are left as they are.
+
+pdfrx can join pages itself, but it stored the fonts again for every page: 300 pages of the 146 KB text PDF became 3.9 MB. The app's own code keeps shared fonts and pictures once.
 
 ## Other packages
 
@@ -65,7 +74,7 @@ The photos were soft generated images, so real photos will shrink less. The engi
 | Database | drift 2.36.0, sqlite3 3.9.4 (dev: drift_dev, build_runner) | MIT |
 | Preferences | shared_preferences 2.5.6 | BSD-3 |
 | Interface | material_ui 1.14.0 (brings in cupertino_ui) | BSD-3 |
-| Images to PDF layout | pdf 3.14.0 | Apache 2.0 |
+| JPEG encoding for compression and pictures | image 4.15.1 | MIT |
 | Image picking | image_picker 1.2.4 | Apache 2.0, BSD-3 |
 | Ads and consent | google_mobile_ads 9.3.0 | Apache 2.0 |
 | iOS tracking prompt, only if needed | app_tracking_transparency 2.0.7 | MIT |
@@ -75,7 +84,7 @@ The photos were soft generated images, so real photos will shrink less. The engi
 | Store rating | in_app_review 2.0.12 | MIT |
 | Languages, hashing | intl 0.20.3, crypto 3.0.8 | BSD-3 |
 
-These resolve together on Flutter 3.50.4. Phase 2 installs only flutter_riverpod, go_router, material_ui, shared_preferences, package_info_plus and intl; the rest join in the phase that needs them. Phase 3 adds pdfrx, drift, sqlite3, path_provider, path, crypto and ffi, and Robolectric (MIT) for Android tests only. All of them build for Android and iOS. Phase 4 adds url_launcher.
+These resolve together on Flutter 3.50.4. Phase 2 installs only flutter_riverpod, go_router, material_ui, shared_preferences, package_info_plus and intl; the rest join in the phase that needs them. Phase 3 adds pdfrx, drift, sqlite3, path_provider, path, crypto and ffi, and Robolectric (MIT) for Android tests only. All of them build for Android and iOS. Phase 4 adds url_launcher. Phase 6 adds image and image_picker. The `pdf` package planned for pictures was not needed.
 
 **Not used**
 

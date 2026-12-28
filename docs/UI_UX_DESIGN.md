@@ -46,7 +46,21 @@ In landscape the slider and buttons share one row.
 |---|---|---|---|
 | ![](design/phase-5/favourites-light.png) | ![](design/phase-5/grid-light.png) | ![](design/phase-5/reader-light.png) | ![](design/phase-5/bookmarks-light.png) |
 
-The dark versions are in [design/phase-3](design/phase-3), [design/phase-4](design/phase-4) and [design/phase-5](design/phase-5). Sort, search, the menu and file information had no approved layout, so they follow the approved style.
+**Tools, Phase 6**
+
+| Choose files | Merge | Split | Rotate |
+|---|---|---|---|
+| ![](design/phase-6/choose-light.png) | ![](design/phase-6/merge-light.png) | ![](design/phase-6/split-light.png) | ![](design/phase-6/rotate-light.png) |
+
+| Remove pages | Images to PDF | Compress | Working |
+|---|---|---|---|
+| ![](design/phase-6/remove-light.png) | ![](design/phase-6/images-light.png) | ![](design/phase-6/compress-light.png) | ![](design/phase-6/working-light.png) |
+
+| Result | Compressed | Tools | Files you made |
+|---|---|---|---|
+| ![](design/phase-6/result-light.png) | ![](design/phase-6/compressed-light.png) | ![](design/phase-6/tools-dark.png) | ![](design/phase-6/files-dark.png) |
+
+The dark versions are in [design/phase-3](design/phase-3), [design/phase-4](design/phase-4), [design/phase-5](design/phase-5) and [design/phase-6](design/phase-6). Sort, search, the menu and file information had no approved layout, so they follow the approved style.
 
 ## Built in Phase 2
 
@@ -78,9 +92,11 @@ All of them are in [design/phase-2](design/phase-2). Differences from the approv
 | `SettingsGroup`, `SettingsRow` | `core/widgets/settings_group.dart` | Settings |
 | `showChoiceSheet` | `core/widgets/choice_sheet.dart` | Picking one option |
 | `ToolCard` | `features/tools/tool_card.dart` | Tools |
+| `ToolFrame` | `features/tools/tool_frame.dart` | Settings of a tool, with one button below |
+| `PagePicker` | `features/tools/page_picker.dart` | Choosing pages by picture |
 | `NizyLogo` | `core/widgets/nizy_logo.dart` | Logo inside the app |
 
-A component without its callback is disabled or hides that action. That is why the tools look grey until Phase 6.
+A component without its callback is disabled or hides that action.
 
 ## Navigation
 
@@ -95,7 +111,9 @@ Four tabs, always in this order: Home, Favourites, Tools, Settings. Tablets keep
 - **Reader:** one tap shows or hides the controls, and scrolling hides them. They stay while a screen reader is on. Double tap zooms in and back. Back closes the search before the document. Low light and page changes take one tap from the bottom bar.
 - **Missing file:** the row stays, says what happened, and offers Find file. A tap on the row opens the menu, so it can also be removed.
 - **Remove from history:** happens at once for an original. When the app holds the only copy it knows of, or bookmarks would go, it asks first. Removing the last star works the same way.
-- **Tools:** choose files, adjust, then one button to run. The result screen offers Open and Share.
+- **Tools:** choose files, adjust, then one button to run. While a tool works, Back and Stop ask first. The result screen offers Open, Share and Save to phone.
+- **Choosing pages:** tapping pictures and typing ranges change the same selection. A wrong range is explained and switches the button off.
+- **Files you made:** under Tools and in Settings. These files stay until the user deletes them, and deleting asks first.
 
 ## Colour
 

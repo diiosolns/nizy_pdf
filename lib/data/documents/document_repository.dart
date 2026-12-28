@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
 import '../database/library_database.dart';
+import '../tools/pdf_tool.dart';
 import 'document_access.dart';
 import 'document_failure.dart';
 import 'document_source.dart';
@@ -357,15 +358,128 @@ class DocumentRepository {
   }
 
   /// Deletes an entry that is neither recent nor a favourite, for example
-  /// after a file turned out not to be a PDF.
+  /// after a file turned out not to be a PDF. Files made by a tool stay.
   Future<void> discardIfUnlisted(int id) async {
     final document = await _byId(id).getSingleOrNull();
     if (document == null ||
         document.inHistory ||
-        document.favouritedAt != null) {
+        document.favouritedAt != null ||
+        document.access == DocumentAccessKind.generated) {
       return;
     }
     await _delete(document);
+  }
+
+  // Files made by the tools
+
+  /// The newest file first.
+  Stream<List<OutputSummary>> watchOutputs() {
+    final query = _db.select(_db.outputs).join([
+      innerJoin(
+        _db.documents,
+        _db.documents.id.equalsExp(_db.outputs.documentId),
+      ),
+      leftOuterJoin(
+        _db.readingStates,
+        _db.readingStates.documentId.equalsExp(_db.documents.id),
+      ),
+    ])..orderBy([OrderingTerm.desc(_db.outputs.documentId)]);
+    return query.watch().map(
+      (rows) => [
+        for (final row in rows)
+          (
+            document: _summary(
+              row.readTable(_db.documents),
+              row.readTableOrNull(_db.readingStates),
+            ),
+            tool: row.readTable(_db.outputs).tool,
+            created: row.readTable(_db.outputs).createdAt.toLocal(),
+          ),
+      ],
+    );
+  }
+
+  /// Moves finished files into the app and lists them. All or none of them.
+  Future<List<int>> addOutputs(PdfTool tool, List<NewOutput> files) async {
+    await copies.create(recursive: true);
+    final moved = <String>[];
+    try {
+      return await _db.transaction(() async {
+        final names = {
+          for (final row in await (_db.select(
+            _db.documents,
+          )..where(_isGenerated)).get())
+            row.displayName,
+        };
+        final ids = <int>[];
+        for (final file in files) {
+          final stored = _newName('pdf');
+          final size = await File(file.path).length();
+          await File(file.path).rename(p.join(copies.path, stored));
+          moved.add(stored);
+          final name = _unusedName(file.name, names);
+          names.add(name);
+          final id = await _db
+              .into(_db.documents)
+              .insert(
+                DocumentsCompanion.insert(
+                  privateFile: Value(stored),
+                  access: DocumentAccessKind.generated,
+                  displayName: name,
+                  sizeBytes: Value(size),
+                  modifiedAt: Value(_clock()),
+                  pageCount: Value(file.pageCount),
+                  addedAt: _clock(),
+                ),
+              );
+          await _db
+              .into(_db.outputs)
+              .insert(
+                OutputsCompanion.insert(
+                  documentId: Value(id),
+                  tool: tool,
+                  createdAt: _clock(),
+                ),
+              );
+          ids.add(id);
+        }
+        return ids;
+      });
+    } catch (_) {
+      for (final file in moved) {
+        await _deleteFile(copies, file);
+      }
+      rethrow;
+    }
+  }
+
+  /// `Name (2).pdf` when `Name.pdf` is taken.
+  static String _unusedName(String name, Set<String> taken) {
+    if (!taken.contains(name)) return name;
+    final base = p.basenameWithoutExtension(name);
+    final ending = p.extension(name);
+    var number = 2;
+    while (taken.contains('$base ($number)$ending')) {
+      number++;
+    }
+    return '$base ($number)$ending';
+  }
+
+  /// Deletes a file made by a tool, with everything kept about it.
+  Future<void> deleteOutput(int id) async {
+    final document = await record(id);
+    if (document.access == DocumentAccessKind.generated) {
+      await _delete(document);
+    }
+  }
+
+  /// Lets the user store a copy outside the app. False when they did not.
+  Future<bool> saveToPhone(int id) async {
+    final document = await record(id);
+    return _access.saveFile(
+      p.join(copies.path, document.privateFile!),
+      document.displayName,
+    );
   }
 
   /// Checks which files are still there.
@@ -389,6 +503,7 @@ class DocumentRepository {
         await (_db.select(_db.documents)..where(
               (row) =>
                   _listed(row).not() &
+                  _isGenerated(row).not() &
                   row.addedAt.isSmallerThanValue(
                     _started.toUtc().millisecondsSinceEpoch,
                   ),
@@ -409,6 +524,9 @@ class DocumentRepository {
 
   static Expression<bool> _listed($DocumentsTable row) =>
       row.inHistory | row.favouritedAt.isNotNull();
+
+  static Expression<bool> _isGenerated($DocumentsTable row) =>
+      row.access.equalsValue(DocumentAccessKind.generated);
 
   static DocumentLocation _location(DocumentRecord document) =>
       DocumentLocation(document.sourceUri!, document.bookmark);
@@ -448,6 +566,7 @@ class DocumentRepository {
         isAvailable: !document.missing,
         isLocked: document.locked,
         isPrivateCopy: document.access == DocumentAccessKind.privateCopy,
+        isGenerated: document.access == DocumentAccessKind.generated,
         inHistory: document.inHistory,
       );
 
@@ -558,9 +677,14 @@ class DocumentRepository {
     const none = (record: null, fingerprint: null, copy: null);
     final size = details.sizeBytes;
     if (size == null) return none;
-    final candidates = await (_db.select(
-      _db.documents,
-    )..where((row) => _listed(row) & row.sizeBytes.equals(size))).get();
+    final candidates =
+        await (_db.select(_db.documents)..where(
+              (row) =>
+                  _listed(row) &
+                  _isGenerated(row).not() &
+                  row.sizeBytes.equals(size),
+            ))
+            .get();
     candidates.removeWhere(
       (candidate) =>
           details.persistent &&
@@ -636,7 +760,9 @@ class DocumentRepository {
     };
     final documents =
         await (_db.select(_db.documents)
-              ..where((row) => row.privateFile.isNotNull())
+              ..where(
+                (row) => row.privateFile.isNotNull() & _isGenerated(row).not(),
+              )
               ..orderBy([(row) => OrderingTerm.desc(row.lastOpenedAt)]))
             .get();
     var total = 0;
@@ -692,6 +818,15 @@ class DocumentRepository {
   }
 }
 
+/// A finished file that is still in the working folder.
+typedef NewOutput = ({String path, String name, int pageCount});
+
+typedef OutputSummary = ({
+  DocumentSummary document,
+  PdfTool tool,
+  DateTime created,
+});
+
 /// Overridden in `main` once the folders are known.
 final documentRepositoryProvider = Provider<DocumentRepository>(
   (ref) => throw UnimplementedError('documentRepositoryProvider not set'),
@@ -703,4 +838,8 @@ final documentAccessProvider = Provider<DocumentAccess>(
 
 final documentsProvider = StreamProvider<List<DocumentSummary>>(
   (ref) => ref.watch(documentRepositoryProvider).watch(),
+);
+
+final outputsProvider = StreamProvider<List<OutputSummary>>(
+  (ref) => ref.watch(documentRepositoryProvider).watchOutputs(),
 );

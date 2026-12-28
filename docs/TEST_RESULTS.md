@@ -1,5 +1,37 @@
 # Test results
 
+## Phase 6, 28 December 2026
+
+Run on Linux with Flutter 3.50.4.
+
+**Passed**
+
+- `dart format`: nothing to change. `flutter analyze`: no issues.
+- `flutter test`: 242 tests, 79 more than in Phase 5. The tool tests make real files with the real PDF engine and open them again; only other apps, the pickers and saving to a folder are faked. They cover:
+  - page order, text, links, outline and rotation after merge, split, extract, rotate and remove
+  - originals unchanged, and pages that were left out really gone from the new file
+  - two copies of one form, which keep their own answers
+  - pictures in all eight camera directions, with their camera data removed, and each page size and orientation
+  - three compression levels with the look compared, and a file that cannot get smaller
+  - Stop at several moments, a full phone, a wrong result and an app closed in the middle: nothing is left behind
+  - wrong ranges, removing every page, a locked file, a restricted file and a damaged file
+  - files that were made: opened, shared, saved, renamed on a name clash, kept after a restart, and deleted
+  - version 1, 2 and 3 databases moved to version 4 with their data
+  - every tool screen on a small phone and in landscape at 200% text, on a tablet and in the dark theme, with touch size, labels and contrast
+- New files were also read with two other PDF programs (qpdf through pikepdf, and Poppler), which reported no errors.
+- The release APK builds, 55.3 MB with 64-bit and 32-bit ARM, 1.1 MB more than in Phase 5. It is aligned for 16 KB pages, asks for no user-facing permission, and is signed like the earlier test apps.
+- Android code tests: 19, 4 of them new. Here they ran without Robolectric's native library, which could not be downloaded (HTTP 429). GitHub runs them with it.
+- The iOS app compiles without signing on GitHub's macOS runner.
+- Speed on Linux, which is **not** phone performance: compressing a 26.6 MB photo PDF took between 0.6 and 1.8 seconds.
+
+**Failed**
+
+- The first run on GitHub: 5 of the 19 Android code tests. Their shared helper did not accept an empty answer. The app's own code was right. The failure and the fix were both repeated here.
+
+**Not run**
+
+- Anything on a phone, including the photo picker, saving to a folder, and speed and memory with large files.
+
 ## Phase 5, 28 December 2026
 
 Run on Linux with Flutter 3.50.4.

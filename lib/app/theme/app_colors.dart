@@ -18,6 +18,8 @@ abstract final class Palette {
   static const slateLight = Color(0xFFA3B1C6);
   static const slateLine = Color(0xFF334155);
   static const snow = Color(0xFFF1F5F9);
+  static const greenDeep = Color(0xFF166534);
+  static const greenLight = Color(0xFFDCFCE7);
   static const white = Color(0xFFFFFFFF);
 }
 

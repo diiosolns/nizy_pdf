@@ -1,15 +1,17 @@
 # Development progress
 
-**Current phase:** 5, `feature/favourites-bookmarks`
+**Current phase:** 6, `feature/pdf-tools`
 **State:** built for Android and tested on Linux, waiting for the owner's review.
 
 ## Last completed work
 
-Favourites with their own tab, bookmarks with names, progress in the grid, and a question before bookmarks are deleted. Reopening at the last page was built in Phase 4 and is tested again here.
+Seven offline tools: merge, split, extract, rotate, remove pages, images to PDF and compress. New files are kept under Files you made. Compression uses the app's own code, so no extra engine was added.
 
 ## Outstanding
 
-- Nothing has been tried on a phone yet, including Phases 3 and 4. The checklists are in [TEST_PLAN.md](TEST_PLAN.md#phone-checklist-for-phase-3).
+- Nothing has been tried on a phone yet, including Phases 3 to 5. The checklists are in [TEST_PLAN.md](TEST_PLAN.md#phone-checklist-for-phase-3).
+- Tools: pictures in CMYK, with a colour table, in JPEG 2000 or in fax formats are not compressed. The page tools drop accessibility tags and page labels.
+- A tool stops when the app is closed, or when another app opens a file in Nizy PDF. If Android closes the app while photos are being picked, they have to be picked again.
 - Speed and memory on a phone are not measured, so the limits for page images are pdfrx's own.
 - Reopening returns to the page, not to the exact place on it.
 - Low light reverses light and dark, so a dark coloured heading becomes a light one.
@@ -23,8 +25,8 @@ Favourites with their own tab, bookmarks with names, progress in the grid, and a
 
 ## Next step
 
-Phase 6 on `feature/pdf-tools`, branched from `develop` after this phase is merged:
+Phase 7 on `feature/settings-localization`, branched from `develop` after this phase is merged:
 
 1. Fix what the phone checklists find.
-2. The `outputs` table (database version 4) and the job runner: temporary file, check, move, clean-up.
-3. The tools, then the decision on compression.
+2. The remaining settings, and what they change in the reader.
+3. Kiswahili for every text, then a review by a fluent speaker.

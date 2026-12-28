@@ -51,7 +51,16 @@ Future<int?> findDocument(BuildContext context, WidgetRef ref, int id) async {
   return found;
 }
 
-enum _Action { find, favourite, share, rename, information, remove }
+enum _Action {
+  find,
+  favourite,
+  share,
+  save,
+  rename,
+  information,
+  remove,
+  delete,
+}
 
 /// Everything a document offers besides opening it.
 Future<void> showDocumentMenu(
@@ -96,6 +105,8 @@ Future<void> showDocumentMenu(
                 : l10n.addToFavourites,
           ),
           if (available) item(_Action.share, Icons.share_outlined, l10n.share),
+          if (document.isGenerated)
+            item(_Action.save, Icons.save_alt_rounded, l10n.saveToPhone),
           if (canRename)
             item(
               _Action.rename,
@@ -109,6 +120,8 @@ Future<void> showDocumentMenu(
           ),
           if (document.inHistory)
             item(_Action.remove, Icons.history_rounded, l10n.removeFromHistory),
+          if (document.isGenerated)
+            item(_Action.delete, Icons.delete_outline_rounded, l10n.deleteFile),
         ],
       );
     },
@@ -121,6 +134,8 @@ Future<void> showDocumentMenu(
       await toggleFavourite(context, ref, document);
     case _Action.share:
       await guardDocument(context, () => documents.share(document.id));
+    case _Action.save:
+      await saveToPhone(context, ref, document.id);
     case _Action.rename:
       final name = await showRenameDialog(context, document.name);
       if (name == null || !context.mounted) return;
@@ -129,7 +144,54 @@ Future<void> showDocumentMenu(
       await showInformation(context, document);
     case _Action.remove:
       await _remove(context, ref, document);
+    case _Action.delete:
+      await _deleteOutput(context, ref, document);
   }
+}
+
+/// Copies a file made by a tool to a place the user chooses.
+Future<void> saveToPhone(BuildContext context, WidgetRef ref, int id) async {
+  final l10n = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  final documents = ref.read(documentRepositoryProvider);
+  await guardDocument(context, () async {
+    if (await documents.saveToPhone(id)) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.savedToPhone)));
+    }
+  });
+}
+
+Future<void> _deleteOutput(
+  BuildContext context,
+  WidgetRef ref,
+  DocumentSummary document,
+) async {
+  final l10n = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  final documents = ref.read(documentRepositoryProvider);
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      scrollable: true,
+      title: Text(l10n.deleteFileTitle),
+      content: Text(l10n.deleteFileBody(document.name)),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l10n.cancel),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: Text(l10n.delete),
+        ),
+      ],
+    ),
+  );
+  if (confirmed != true) return;
+  await documents.deleteOutput(document.id);
+  messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(l10n.deleted)));
 }
 
 /// Adds or removes the star of [document].
@@ -189,6 +251,8 @@ Future<bool> _confirmForgetting(
   WidgetRef ref,
   DocumentSummary document,
 ) async {
+  // A file made by a tool stays under Tools with everything about it.
+  if (document.isGenerated) return true;
   final l10n = AppLocalizations.of(context);
   final bookmarks = await ref
       .read(bookmarkRepositoryProvider)
@@ -236,7 +300,9 @@ Future<void> showInformation(BuildContext context, DocumentSummary document) {
     if (document.modified case final modified?)
       l10n.infoModified: date.format(modified),
     l10n.infoLastOpened: date.format(document.lastOpened),
-    l10n.infoStored: document.isPrivateCopy
+    l10n.infoStored: document.isGenerated
+        ? l10n.infoStoredGenerated
+        : document.isPrivateCopy
         ? l10n.infoStoredCopy
         : l10n.infoStoredOriginal,
   };

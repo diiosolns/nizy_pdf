@@ -19,7 +19,9 @@ lib/
     database/   Drift tables, DAOs, migrations
     documents/  document repository, access channel, sorting and search
     pdf/        PDF engine
+    pdf/tools/  reading and writing PDF objects, page assembly, compression
     settings/   SharedPreferences repository
+    tools/      runs tool jobs
   features/
     home/  reader/  favourites/  tools/  settings/  ads/
   l10n/         app_en.arb, app_sw.arb
@@ -37,7 +39,7 @@ Flutter 3.50 deprecates `package:flutter/material.dart` in favour of the separat
 
 ### One place for the PDF engine
 
-`PdfEngine` in `lib/data/pdf` opens documents and draws thumbnails; Phase 6 adds assembling and saving. The reader widget uses pdfrx directly, because wrapping a viewer widget adds cost with no benefit. Tools use only `PdfEngine`, so the compression engine can be added or replaced without changing screens.
+`PdfEngine` in `lib/data/pdf` opens documents, draws thumbnails and writes unlocked, repaired copies. The code in `lib/data/pdf/tools` builds new files from those. The reader widget uses pdfrx directly, because wrapping a viewer widget adds cost with no benefit. The tool screens know only `ToolRunner`, so the code behind a tool can be replaced without changing them.
 
 PDFium handles one call at a time within the process, and pdfrx runs it off the UI thread. Heavy tool work therefore queues behind page rendering. The app runs one tool job at a time.
 
@@ -47,7 +49,9 @@ General picker packages do not give us both persistent access and "open with" ha
 
 | Need | Android | iOS |
 |---|---|---|
-| Pick | `ACTION_OPEN_DOCUMENT` | `UIDocumentPickerViewController`, opened in place |
+| Pick one or many | `ACTION_OPEN_DOCUMENT` | `UIDocumentPickerViewController`, opened in place |
+| Save to the phone | `ACTION_CREATE_DOCUMENT` | `UIDocumentPickerViewController` for exporting |
+| Free space | `File.usableSpace` | volume capacity for important usage |
 | Keep access | `takePersistableUriPermission` | security-scoped bookmark stored in the database |
 | Open from other apps | `ACTION_VIEW` and `ACTION_SEND` for `application/pdf` | document types with open in place, scene URL callbacks |
 | Read | file descriptor from `ContentResolver` | coordinated read inside start/stop security scope |
@@ -83,9 +87,11 @@ Back from a file that another app opened goes to Home, where the document is now
 
 ### Tools
 
-Each job writes to a temporary file in private storage, reopens it to check that it is valid and has the expected page count, then moves it to its final name. Failure or cancelling deletes the temporary file, and startup removes leftovers. Before starting, the app compares free space with the estimated output size.
+`ToolScreen` leads from choosing files to the result, and one setup widget per tool turns the choices into a `ToolJob`. `ToolRunner` carries it out: it checks the free space, writes to `library/working`, reopens the result, counts the pages, draws the first one, and only then moves the file into `library/copies`. A job with several files keeps all of them or none. Failure or Stop deletes the working files, and so does the next start.
 
-Tools that rearrange pages are refused when the document's permissions forbid assembly. Building a new file from a locked PDF would otherwise silently drop its protection.
+Reading and writing happen in a separate isolate, so the screen stays smooth. Only the phone's picture decoder is called from the main one. The [processing guide](PDF_PROCESSING_GUIDE.md) explains the files themselves.
+
+Tools are refused when the author forbids copying, printing or rearranging. The new file has no protection, so it would lift those limits. A file that only has a password can be used after entering it, and the screen says that the new file has none.
 
 ### Navigation
 

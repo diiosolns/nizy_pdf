@@ -1781,12 +1781,275 @@ class BookmarksCompanion extends UpdateCompanion<Bookmark> {
   }
 }
 
+class $OutputsTable extends Outputs
+    with TableInfo<$OutputsTable, OutputRecord> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $OutputsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _documentIdMeta = const VerificationMeta(
+    'documentId',
+  );
+  @override
+  late final GeneratedColumn<int> documentId = GeneratedColumn<int>(
+    'document_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES documents (id) ON DELETE CASCADE',
+    ),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<PdfTool, String> tool =
+      GeneratedColumn<String>(
+        'tool',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<PdfTool>($OutputsTable.$convertertool);
+  @override
+  late final GeneratedColumnWithTypeConverter<DateTime, int> createdAt =
+      GeneratedColumn<int>(
+        'created_at',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>($OutputsTable.$convertercreatedAt);
+  @override
+  List<GeneratedColumn> get $columns => [documentId, tool, createdAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'outputs';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<OutputRecord> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('document_id')) {
+      context.handle(
+        _documentIdMeta,
+        documentId.isAcceptableOrUnknown(data['document_id']!, _documentIdMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {documentId};
+  @override
+  OutputRecord map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return OutputRecord(
+      documentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}document_id'],
+      )!,
+      tool: $OutputsTable.$convertertool.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}tool'],
+        )!,
+      ),
+      createdAt: $OutputsTable.$convertercreatedAt.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}created_at'],
+        )!,
+      ),
+    );
+  }
+
+  @override
+  $OutputsTable createAlias(String alias) {
+    return $OutputsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<PdfTool, String, String> $convertertool =
+      const EnumNameConverter<PdfTool>(PdfTool.values);
+  static TypeConverter<DateTime, int> $convertercreatedAt = const _UtcMillis();
+}
+
+class OutputRecord extends DataClass implements Insertable<OutputRecord> {
+  final int documentId;
+  final PdfTool tool;
+  final DateTime createdAt;
+  const OutputRecord({
+    required this.documentId,
+    required this.tool,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['document_id'] = Variable<int>(documentId);
+    {
+      map['tool'] = Variable<String>($OutputsTable.$convertertool.toSql(tool));
+    }
+    {
+      map['created_at'] = Variable<int>(
+        $OutputsTable.$convertercreatedAt.toSql(createdAt),
+      );
+    }
+    return map;
+  }
+
+  OutputsCompanion toCompanion(bool nullToAbsent) {
+    return OutputsCompanion(
+      documentId: Value(documentId),
+      tool: Value(tool),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory OutputRecord.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return OutputRecord(
+      documentId: serializer.fromJson<int>(json['documentId']),
+      tool: $OutputsTable.$convertertool.fromJson(
+        serializer.fromJson<String>(json['tool']),
+      ),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'documentId': serializer.toJson<int>(documentId),
+      'tool': serializer.toJson<String>(
+        $OutputsTable.$convertertool.toJson(tool),
+      ),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  OutputRecord copyWith({
+    int? documentId,
+    PdfTool? tool,
+    DateTime? createdAt,
+  }) => OutputRecord(
+    documentId: documentId ?? this.documentId,
+    tool: tool ?? this.tool,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  OutputRecord copyWithCompanion(OutputsCompanion data) {
+    return OutputRecord(
+      documentId: data.documentId.present
+          ? data.documentId.value
+          : this.documentId,
+      tool: data.tool.present ? data.tool.value : this.tool,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OutputRecord(')
+          ..write('documentId: $documentId, ')
+          ..write('tool: $tool, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(documentId, tool, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is OutputRecord &&
+          other.documentId == this.documentId &&
+          other.tool == this.tool &&
+          other.createdAt == this.createdAt);
+}
+
+class OutputsCompanion extends UpdateCompanion<OutputRecord> {
+  final Value<int> documentId;
+  final Value<PdfTool> tool;
+  final Value<DateTime> createdAt;
+  const OutputsCompanion({
+    this.documentId = const Value.absent(),
+    this.tool = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  OutputsCompanion.insert({
+    this.documentId = const Value.absent(),
+    required PdfTool tool,
+    required DateTime createdAt,
+  }) : tool = Value(tool),
+       createdAt = Value(createdAt);
+  static Insertable<OutputRecord> custom({
+    Expression<int>? documentId,
+    Expression<String>? tool,
+    Expression<int>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (documentId != null) 'document_id': documentId,
+      if (tool != null) 'tool': tool,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  OutputsCompanion copyWith({
+    Value<int>? documentId,
+    Value<PdfTool>? tool,
+    Value<DateTime>? createdAt,
+  }) {
+    return OutputsCompanion(
+      documentId: documentId ?? this.documentId,
+      tool: tool ?? this.tool,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (documentId.present) {
+      map['document_id'] = Variable<int>(documentId.value);
+    }
+    if (tool.present) {
+      map['tool'] = Variable<String>(
+        $OutputsTable.$convertertool.toSql(tool.value),
+      );
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(
+        $OutputsTable.$convertercreatedAt.toSql(createdAt.value),
+      );
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OutputsCompanion(')
+          ..write('documentId: $documentId, ')
+          ..write('tool: $tool, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$LibraryDatabase extends GeneratedDatabase {
   _$LibraryDatabase(QueryExecutor e) : super(e);
   $LibraryDatabaseManager get managers => $LibraryDatabaseManager(this);
   late final $DocumentsTable documents = $DocumentsTable(this);
   late final $ReadingStatesTable readingStates = $ReadingStatesTable(this);
   late final $BookmarksTable bookmarks = $BookmarksTable(this);
+  late final $OutputsTable outputs = $OutputsTable(this);
   late final Index documentsSize = Index(
     'documents_size',
     'CREATE INDEX documents_size ON documents (size_bytes)',
@@ -1799,6 +2062,7 @@ abstract class _$LibraryDatabase extends GeneratedDatabase {
     documents,
     readingStates,
     bookmarks,
+    outputs,
     documentsSize,
   ];
   @override
@@ -1816,6 +2080,13 @@ abstract class _$LibraryDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('bookmarks', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'documents',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('outputs', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -1895,6 +2166,24 @@ final class $$DocumentsTableReferences
     ).filter((f) => f.documentId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_bookmarksRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$OutputsTable, List<OutputRecord>>
+  _outputsRefsTable(_$LibraryDatabase db) => MultiTypedResultKey.fromTable(
+    db.outputs,
+    aliasName: 'documents__id__outputs__document_id',
+  );
+
+  $$OutputsTableProcessedTableManager get outputsRefs {
+    final manager = $$OutputsTableTableManager(
+      $_db,
+      $_db.outputs,
+    ).filter((f) => f.documentId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_outputsRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -2041,6 +2330,31 @@ class $$DocumentsTableFilterComposer
           }) => $$BookmarksTableFilterComposer(
             $db: $db,
             $table: $db.bookmarks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> outputsRefs(
+    Expression<bool> Function($$OutputsTableFilterComposer f) f,
+  ) {
+    final $$OutputsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.outputs,
+      getReferencedColumn: (t) => t.documentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$OutputsTableFilterComposer(
+            $db: $db,
+            $table: $db.outputs,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -2272,6 +2586,31 @@ class $$DocumentsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> outputsRefs<T extends Object>(
+    Expression<T> Function($$OutputsTableAnnotationComposer a) f,
+  ) {
+    final $$OutputsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.outputs,
+      getReferencedColumn: (t) => t.documentId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$OutputsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.outputs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$DocumentsTableTableManager
@@ -2287,7 +2626,11 @@ class $$DocumentsTableTableManager
           $$DocumentsTableUpdateCompanionBuilder,
           (DocumentRecord, $$DocumentsTableReferences),
           DocumentRecord,
-          PrefetchHooks Function({bool readingStatesRefs, bool bookmarksRefs})
+          PrefetchHooks Function({
+            bool readingStatesRefs,
+            bool bookmarksRefs,
+            bool outputsRefs,
+          })
         > {
   $$DocumentsTableTableManager(_$LibraryDatabase db, $DocumentsTable table)
     : super(
@@ -2385,12 +2728,17 @@ class $$DocumentsTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({readingStatesRefs = false, bookmarksRefs = false}) {
+              ({
+                readingStatesRefs = false,
+                bookmarksRefs = false,
+                outputsRefs = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (readingStatesRefs) db.readingStates,
                     if (bookmarksRefs) db.bookmarks,
+                    if (outputsRefs) db.outputs,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -2435,6 +2783,26 @@ class $$DocumentsTableTableManager
                           referencedColumn: 'document_id',
                           typedResults: items,
                         ),
+                      if (outputsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          DocumentRecord,
+                          $DocumentsTable,
+                          OutputRecord,
+                          $OutputsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$DocumentsTableReferences
+                              ._outputsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$DocumentsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).outputsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'document_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -2455,7 +2823,11 @@ typedef $$DocumentsTableProcessedTableManager =
       $$DocumentsTableUpdateCompanionBuilder,
       (DocumentRecord, $$DocumentsTableReferences),
       DocumentRecord,
-      PrefetchHooks Function({bool readingStatesRefs, bool bookmarksRefs})
+      PrefetchHooks Function({
+        bool readingStatesRefs,
+        bool bookmarksRefs,
+        bool outputsRefs,
+      })
     >;
 typedef $$ReadingStatesTableCreateCompanionBuilder =
     ReadingStatesCompanion Function({
@@ -3103,6 +3475,277 @@ typedef $$BookmarksTableProcessedTableManager =
       Bookmark,
       PrefetchHooks Function({bool documentId})
     >;
+typedef $$OutputsTableCreateCompanionBuilder = OutputsCompanion Function({
+  Value<int> documentId,
+  required PdfTool tool,
+  required DateTime createdAt,
+});
+typedef $$OutputsTableUpdateCompanionBuilder = OutputsCompanion Function({
+  Value<int> documentId,
+  Value<PdfTool> tool,
+  Value<DateTime> createdAt,
+});
+
+final class $$OutputsTableReferences
+    extends BaseReferences<_$LibraryDatabase, $OutputsTable, OutputRecord> {
+  $$OutputsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $DocumentsTable _documentIdTable(_$LibraryDatabase db) =>
+      db.documents.createAlias('outputs__document_id__documents__id');
+
+  $$DocumentsTableProcessedTableManager get documentId {
+    final $_column = $_itemColumn<int>('document_id')!;
+
+    final manager = $$DocumentsTableTableManager(
+      $_db,
+      $_db.documents,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_documentIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$OutputsTableFilterComposer
+    extends Composer<_$LibraryDatabase, $OutputsTable> {
+  $$OutputsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnWithTypeConverterFilters<PdfTool, PdfTool, String> get tool =>
+      $composableBuilder(
+        column: $table.tool,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnWithTypeConverterFilters<DateTime, DateTime, int> get createdAt =>
+      $composableBuilder(
+        column: $table.createdAt,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  $$DocumentsTableFilterComposer get documentId {
+    final $$DocumentsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableFilterComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$OutputsTableOrderingComposer
+    extends Composer<_$LibraryDatabase, $OutputsTable> {
+  $$OutputsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get tool => $composableBuilder(
+    column: $table.tool,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$DocumentsTableOrderingComposer get documentId {
+    final $$DocumentsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableOrderingComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$OutputsTableAnnotationComposer
+    extends Composer<_$LibraryDatabase, $OutputsTable> {
+  $$OutputsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumnWithTypeConverter<PdfTool, String> get tool =>
+      $composableBuilder(column: $table.tool, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<DateTime, int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$DocumentsTableAnnotationComposer get documentId {
+    final $$DocumentsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.documentId,
+      referencedTable: $db.documents,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DocumentsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.documents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$OutputsTableTableManager
+    extends
+        RootTableManager<
+          _$LibraryDatabase,
+          $OutputsTable,
+          OutputRecord,
+          $$OutputsTableFilterComposer,
+          $$OutputsTableOrderingComposer,
+          $$OutputsTableAnnotationComposer,
+          $$OutputsTableCreateCompanionBuilder,
+          $$OutputsTableUpdateCompanionBuilder,
+          (OutputRecord, $$OutputsTableReferences),
+          OutputRecord,
+          PrefetchHooks Function({bool documentId})
+        > {
+  $$OutputsTableTableManager(_$LibraryDatabase db, $OutputsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$OutputsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$OutputsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$OutputsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> documentId = const Value.absent(),
+                Value<PdfTool> tool = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => OutputsCompanion(
+                documentId: documentId,
+                tool: tool,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> documentId = const Value.absent(),
+                required PdfTool tool,
+                required DateTime createdAt,
+              }) => OutputsCompanion.insert(
+                documentId: documentId,
+                tool: tool,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$OutputsTable, OutputRecord>(table),
+                  $$OutputsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({documentId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (documentId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.documentId,
+                        referencedTable: $$OutputsTableReferences
+                            ._documentIdTable(db),
+                        referencedColumn: $$OutputsTableReferences
+                            ._documentIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$OutputsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LibraryDatabase,
+      $OutputsTable,
+      OutputRecord,
+      $$OutputsTableFilterComposer,
+      $$OutputsTableOrderingComposer,
+      $$OutputsTableAnnotationComposer,
+      $$OutputsTableCreateCompanionBuilder,
+      $$OutputsTableUpdateCompanionBuilder,
+      (OutputRecord, $$OutputsTableReferences),
+      OutputRecord,
+      PrefetchHooks Function({bool documentId})
+    >;
 
 class $LibraryDatabaseManager {
   final _$LibraryDatabase _db;
@@ -3113,4 +3756,6 @@ class $LibraryDatabaseManager {
       $$ReadingStatesTableTableManager(_db, _db.readingStates);
   $$BookmarksTableTableManager get bookmarks =>
       $$BookmarksTableTableManager(_db, _db.bookmarks);
+  $$OutputsTableTableManager get outputs =>
+      $$OutputsTableTableManager(_db, _db.outputs);
 }

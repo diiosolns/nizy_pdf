@@ -14,6 +14,11 @@ final class DocumentAccess: NSObject, UIDocumentPickerDelegate {
 
   private var channel: FlutterMethodChannel?
   private var pickResult: FlutterResult?
+  private var pickMany = false
+  private var saveResult: FlutterResult?
+
+  /// Holds the file with its proper name while the save screen is open.
+  private var saveFolder: URL?
   private var incoming: URL?
 
   /// Permission belongs to the URL object the system handed over, so those
@@ -48,7 +53,19 @@ final class DocumentAccess: NSObject, UIDocumentPickerDelegate {
     let arguments = call.arguments as? [String: Any] ?? [:]
     switch call.method {
     case "pick":
-      pick(result)
+      pick(many: false, result)
+    case "pickMany":
+      pick(many: true, result)
+    case "save":
+      save(
+        path: arguments["path"] as? String ?? "",
+        name: arguments["name"] as? String ?? "document.pdf", result)
+    case "freeSpace":
+      let folder = URL(fileURLWithPath: arguments["path"] as? String ?? "")
+      work(result) {
+        try folder.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
+          .volumeAvailableCapacityForImportantUsage
+      }
     case "takeIncoming":
       result(incoming?.absoluteString)
       incoming = nil
@@ -188,13 +205,15 @@ final class DocumentAccess: NSObject, UIDocumentPickerDelegate {
 
   // MARK: Picking and sharing
 
-  private func pick(_ result: @escaping FlutterResult) {
+  private func pick(many: Bool, _ result: @escaping FlutterResult) {
     guard pickResult == nil, let screen = topScreen() else {
       result(nil)
       return
     }
     pickResult = result
+    pickMany = many
     let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.pdf])
+    picker.allowsMultipleSelection = many
     picker.delegate = self
     screen.present(picker, animated: true)
   }
@@ -202,14 +221,58 @@ final class DocumentAccess: NSObject, UIDocumentPickerDelegate {
   func documentPicker(
     _ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]
   ) {
-    if let url = urls.first { handedOver[url.absoluteString] = url }
-    pickResult?(urls.first?.absoluteString)
+    if finishSaving(true) { return }
+    for url in urls { handedOver[url.absoluteString] = url }
+    if pickMany {
+      pickResult?(urls.map(\.absoluteString))
+    } else {
+      pickResult?(urls.first?.absoluteString)
+    }
     pickResult = nil
   }
 
   func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
+    if finishSaving(false) { return }
     pickResult?(nil)
     pickResult = nil
+  }
+
+  /// Asks for a place outside the app and lets iOS copy the file there.
+  private func save(path: String, name: String, _ result: @escaping FlutterResult) {
+    guard pickResult == nil, saveResult == nil, let screen = topScreen() else {
+      result(false)
+      return
+    }
+    do {
+      let (url, folder) = try Self.named(name, path: path)
+      saveResult = result
+      saveFolder = folder
+      let picker = UIDocumentPickerViewController(forExporting: [url], asCopy: true)
+      picker.delegate = self
+      screen.present(picker, animated: true)
+    } catch {
+      Self.fail(result, error)
+    }
+  }
+
+  /// Returns false when the picker was open for something else.
+  private func finishSaving(_ saved: Bool) -> Bool {
+    guard let result = saveResult else { return false }
+    saveResult = nil
+    if let folder = saveFolder { try? FileManager.default.removeItem(at: folder) }
+    saveFolder = nil
+    result(saved)
+    return true
+  }
+
+  /// A link to a file of the app with the right name, so that others do not
+  /// see our file name. The caller deletes the folder.
+  private static func named(_ name: String, path: String) throws -> (url: URL, folder: URL) {
+    let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    let url = folder.appendingPathComponent(name.replacingOccurrences(of: "/", with: "-"))
+    try FileManager.default.linkItem(at: URL(fileURLWithPath: path), to: url)
+    return (url, folder)
   }
 
   private func share(
@@ -220,14 +283,9 @@ final class DocumentAccess: NSObject, UIDocumentPickerDelegate {
       let url: URL
       var folder: URL?
       if let path {
-        // A link with the right name, so the receiver does not see our file name.
-        let temporary = FileManager.default.temporaryDirectory
-          .appendingPathComponent(UUID().uuidString)
-        try FileManager.default.createDirectory(
-          at: temporary, withIntermediateDirectories: true)
-        url = temporary.appendingPathComponent(name.replacingOccurrences(of: "/", with: "-"))
-        try FileManager.default.linkItem(at: URL(fileURLWithPath: path), to: url)
-        folder = temporary
+        let link = try Self.named(name, path: path)
+        url = link.url
+        folder = link.folder
       } else {
         url = try source()
       }

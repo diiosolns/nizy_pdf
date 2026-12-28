@@ -1,16 +1,27 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme/app_theme.dart';
+import '../../core/widgets/app_card.dart';
 import '../../core/widgets/page_frame.dart';
+import '../../core/widgets/settings_group.dart';
+import '../../data/tools/pdf_tool.dart';
 import '../../l10n/app_localizations.dart';
 import 'tool_card.dart';
-
-enum PdfTool { merge, split, extract, images, rotate, remove, compress }
+import 'tool_texts.dart';
 
 class ToolsView extends StatelessWidget {
-  const ToolsView({this.onSelect, super.key});
+  const ToolsView({
+    this.onSelect,
+    this.outputCount = 0,
+    this.onOutputs,
+    super.key,
+  });
 
   final void Function(PdfTool tool)? onSelect;
+
+  /// Files the tools have made.
+  final int outputCount;
+  final VoidCallback? onOutputs;
 
   @override
   Widget build(BuildContext context) {
@@ -47,48 +58,26 @@ class ToolsView extends StatelessWidget {
             );
           },
         ),
+        if (outputCount > 0)
+          SliverPadding(
+            padding: const EdgeInsets.only(top: Space.xl),
+            sliver: SliverToBoxAdapter(
+              child: AppCard(
+                padding: const EdgeInsets.symmetric(vertical: Space.xs),
+                child: SettingsRow(
+                  title: l10n.outputs,
+                  value: l10n.outputsCount(outputCount),
+                  onTap: onOutputs,
+                ),
+              ),
+            ),
+          ),
       ],
     );
   }
 
   Widget _card(PdfTool tool, AppLocalizations l10n) {
-    final (icon, title, hint) = switch (tool) {
-      PdfTool.merge => (
-        Icons.call_merge_rounded,
-        l10n.toolMerge,
-        l10n.toolMergeHint,
-      ),
-      PdfTool.split => (
-        Icons.horizontal_split_outlined,
-        l10n.toolSplit,
-        l10n.toolSplitHint,
-      ),
-      PdfTool.extract => (
-        Icons.file_download_outlined,
-        l10n.toolExtract,
-        l10n.toolExtractHint,
-      ),
-      PdfTool.images => (
-        Icons.image_outlined,
-        l10n.toolImages,
-        l10n.toolImagesHint,
-      ),
-      PdfTool.rotate => (
-        Icons.rotate_right_rounded,
-        l10n.toolRotate,
-        l10n.toolRotateHint,
-      ),
-      PdfTool.remove => (
-        Icons.delete_outline_rounded,
-        l10n.toolRemove,
-        l10n.toolRemoveHint,
-      ),
-      PdfTool.compress => (
-        Icons.compress_rounded,
-        l10n.toolCompress,
-        l10n.toolCompressHint,
-      ),
-    };
+    final (:icon, :title, :hint, start: _) = describeTool(tool, l10n);
     return ToolCard(
       icon: icon,
       title: title,

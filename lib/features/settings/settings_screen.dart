@@ -1,12 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+import '../../app/routes.dart';
 import '../../app/theme/app_theme.dart';
 import '../../core/widgets/choice_sheet.dart';
 import '../../core/widgets/nizy_logo.dart';
 import '../../core/widgets/page_frame.dart';
 import '../../core/widgets/settings_group.dart';
+import '../../data/documents/document_repository.dart';
 import '../../data/settings/settings_repository.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -22,6 +25,7 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final theme = ref.watch(themePreferenceProvider);
+    final outputs = ref.watch(outputsProvider).value?.length ?? 0;
     final version = ref.watch(appVersionProvider).value;
     final themeNames = {
       ThemePreference.system: l10n.themeSystem,
@@ -52,6 +56,16 @@ class SettingsScreen extends ConsumerWidget {
                         .read(themePreferenceProvider.notifier)
                         .select(choice);
                   },
+                ),
+              ],
+            ),
+            SettingsGroup(
+              title: l10n.settingsStorage,
+              rows: [
+                SettingsRow(
+                  title: l10n.outputs,
+                  value: l10n.outputsCount(outputs),
+                  onTap: () => context.push(Routes.outputs),
                 ),
               ],
             ),

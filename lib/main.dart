@@ -16,6 +16,7 @@ import 'data/documents/document_access.dart';
 import 'data/documents/document_repository.dart';
 import 'data/pdf/pdf_engine.dart';
 import 'data/settings/settings_repository.dart';
+import 'data/tools/tool_runner.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -46,6 +47,16 @@ Future<void> main() async {
     thumbnails: Directory(p.join(cache.path, 'thumbnails')),
     printing: Directory(p.join(cache.path, 'printing')),
   );
+  final engine = PdfEngine();
+  final tools = ToolRunner(
+    documents: documents,
+    access: access,
+    engine: engine,
+    // Beside the finished files, so that moving one there is instant.
+    working: Directory(p.join(library.path, 'working')),
+  );
+  // Before the first job can start.
+  await tools.cleanUp();
 
   runApp(
     ProviderScope(
@@ -55,6 +66,8 @@ Future<void> main() async {
         ),
         documentAccessProvider.overrideWithValue(access),
         documentRepositoryProvider.overrideWithValue(documents),
+        pdfEngineProvider.overrideWithValue(engine),
+        toolRunnerProvider.overrideWithValue(tools),
         bookmarkRepositoryProvider.overrideWithValue(
           BookmarkRepository(database),
         ),
