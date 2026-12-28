@@ -89,7 +89,26 @@ class ReadingStates extends Table {
   Set<Column> get primaryKey => {documentId};
 }
 
-@DriftDatabase(tables: [Documents, ReadingStates])
+/// Pages the user marked.
+class Bookmarks extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get documentId =>
+      integer().references(Documents, #id, onDelete: KeyAction.cascade)();
+
+  /// Counted from 1.
+  IntColumn get page => integer()();
+
+  /// Empty until the user gives it a name.
+  TextColumn get label => text().nullable()();
+  IntColumn get createdAt => integer().map(const _UtcMillis())();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {documentId, page},
+  ];
+}
+
+@DriftDatabase(tables: [Documents, ReadingStates, Bookmarks])
 class LibraryDatabase extends _$LibraryDatabase {
   LibraryDatabase(super.executor);
 
@@ -98,7 +117,7 @@ class LibraryDatabase extends _$LibraryDatabase {
     : super(NativeDatabase.createInBackground(file));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   // See "Migrations" in docs/DATABASE_DESIGN.md.
   @override
@@ -110,6 +129,7 @@ class LibraryDatabase extends _$LibraryDatabase {
         await m.addColumn(states, states.fit);
         await m.addColumn(states, states.turns);
       },
+      from2To3: (m, schema) => m.createTable(schema.bookmarks),
     ),
     beforeOpen: (details) => customStatement('PRAGMA foreign_keys = ON'),
   );

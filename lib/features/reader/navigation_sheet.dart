@@ -7,10 +7,12 @@ import 'package:pdfrx/pdfrx.dart';
 import '../../app/theme/app_theme.dart';
 import '../../data/pdf/pdf_engine.dart';
 import '../../l10n/app_localizations.dart';
+import 'bookmarks_tab.dart';
 
-/// Pages and outline. Phase 5 adds bookmarks as a third tab.
+/// Pages, outline and bookmarks.
 Future<void> showNavigationSheet(
   BuildContext context, {
+  required int documentId,
   required OpenPdf document,
   required int page,
   required ValueChanged<int> onPage,
@@ -22,35 +24,44 @@ Future<void> showNavigationSheet(
   useSafeArea: true,
   builder: (context) {
     final l10n = AppLocalizations.of(context);
+    void goToPage(int page) {
+      Navigator.pop(context);
+      onPage(page);
+    }
+
     return FractionallySizedBox(
       heightFactor: 0.85,
       child: DefaultTabController(
-        length: 2,
+        length: 3,
         child: Column(
           children: [
-            TabBar(
-              tabs: [
-                Tab(text: l10n.readerPages),
-                Tab(text: l10n.outline),
-              ],
+            MediaQuery.withClampedTextScaling(
+              // Three tabs share the width of a small phone.
+              maxScaleFactor: 1.3,
+              child: TabBar(
+                labelPadding: const EdgeInsets.symmetric(horizontal: Space.xs),
+                tabs: [
+                  Tab(text: l10n.readerPages),
+                  Tab(text: l10n.outline),
+                  Tab(text: l10n.bookmarks),
+                ],
+              ),
             ),
             Expanded(
               child: TabBarView(
                 children: [
-                  _PagesTab(
-                    document: document,
-                    page: page,
-                    onPage: (page) {
-                      Navigator.pop(context);
-                      onPage(page);
-                    },
-                  ),
+                  _PagesTab(document: document, page: page, onPage: goToPage),
                   _OutlineTab(
                     document: document,
                     onDestination: (dest) {
                       Navigator.pop(context);
                       onDestination(dest);
                     },
+                  ),
+                  BookmarksTab(
+                    documentId: documentId,
+                    pageCount: document.pageCount,
+                    onPage: goToPage,
                   ),
                 ],
               ),

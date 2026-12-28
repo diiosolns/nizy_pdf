@@ -40,13 +40,14 @@ class SlidingBar extends StatelessWidget {
   );
 }
 
-enum ReaderMenuItem { print, information }
+enum ReaderMenuItem { favourite, print, information }
 
 class ReaderTopBar extends StatelessWidget {
   const ReaderTopBar({
     required this.name,
     required this.page,
     required this.pageCount,
+    required this.isFavourite,
     required this.onLeave,
     required this.onShare,
     required this.onMenu,
@@ -58,6 +59,7 @@ class ReaderTopBar extends StatelessWidget {
   final String name;
   final int page;
   final int pageCount;
+  final bool isFavourite;
   final VoidCallback onLeave;
   final VoidCallback onShare;
   final ValueChanged<ReaderMenuItem> onMenu;
@@ -104,6 +106,14 @@ class ReaderTopBar extends StatelessWidget {
             onSelected: onMenu,
             itemBuilder: (context) => [
               PopupMenuItem(
+                value: ReaderMenuItem.favourite,
+                child: Text(
+                  isFavourite
+                      ? l10n.removeFromFavourites
+                      : l10n.addToFavourites,
+                ),
+              ),
+              PopupMenuItem(
                 value: ReaderMenuItem.print,
                 child: Text(l10n.print),
               ),
@@ -123,10 +133,12 @@ class ReaderBottomBar extends StatefulWidget {
   const ReaderBottomBar({
     required this.page,
     required this.pageCount,
+    required this.bookmarked,
     required this.lowLight,
     required this.onPage,
     required this.onPages,
     required this.onFind,
+    required this.onBookmark,
     required this.onLowLight,
     required this.onView,
     super.key,
@@ -145,10 +157,14 @@ class ReaderBottomBar extends StatefulWidget {
 
   final int page;
   final int pageCount;
+
+  /// The current page is marked.
+  final bool bookmarked;
   final bool lowLight;
   final ValueChanged<int> onPage;
   final VoidCallback onPages;
   final VoidCallback onFind;
+  final VoidCallback onBookmark;
   final VoidCallback onLowLight;
   final VoidCallback onView;
 
@@ -176,6 +192,14 @@ class _ReaderBottomBarState extends State<ReaderBottomBar> {
         icon: Icons.search_rounded,
         label: l10n.search,
         onPressed: widget.onFind,
+      ),
+      _BarButton(
+        icon: widget.bookmarked
+            ? Icons.bookmark_rounded
+            : Icons.bookmark_outline_rounded,
+        label: l10n.bookmark,
+        selected: widget.bookmarked,
+        onPressed: widget.onBookmark,
       ),
       _BarButton(
         icon: widget.lowLight
@@ -208,7 +232,7 @@ class _ReaderBottomBarState extends State<ReaderBottomBar> {
                     children: [
                       Expanded(child: _slider(l10n)),
                       for (final button in buttons)
-                        SizedBox(width: 88, child: button),
+                        SizedBox(width: 76, child: button),
                     ],
                   )
                 : Column(

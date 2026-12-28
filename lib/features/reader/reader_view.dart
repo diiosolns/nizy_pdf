@@ -8,7 +8,9 @@ import 'package:pdfrx/pdfrx.dart';
 
 import '../../app/theme/app_theme.dart';
 import '../../core/documents/document_actions.dart';
+import '../../data/documents/bookmark_repository.dart';
 import '../../data/documents/document_repository.dart';
+import '../../data/documents/document_summary.dart';
 import '../../data/documents/reading_view.dart';
 import '../../data/settings/settings_repository.dart';
 import '../../l10n/app_localizations.dart';
@@ -257,8 +259,40 @@ class _ReaderViewState extends ConsumerState<ReaderView> {
     await _search.goToMatchOfIndex(next);
   }
 
+  Future<void> _toggleBookmark() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context);
+    final room = ReaderBottomBar.heightFor(context);
+    final bookmarks = ref.read(bookmarkRepositoryProvider);
+    final removed = await bookmarks.toggle(widget.ready.id, _page);
+    // A second tap brings back a mark, but not the name it had.
+    if (removed?.label == null) return;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(l10n.bookmarkRemoved),
+          behavior: SnackBarBehavior.floating,
+          margin: EdgeInsets.fromLTRB(Space.l, 0, Space.l, room + Space.s),
+          action: SnackBarAction(
+            label: l10n.undo,
+            onPressed: () => bookmarks.restore(removed!),
+          ),
+          persist: false,
+        ),
+      );
+  }
+
+  Future<DocumentSummary?> _summary() async {
+    final documents = await ref.read(documentsProvider.future);
+    return documents
+        .where((document) => document.id == widget.ready.id)
+        .firstOrNull;
+  }
+
   Future<void> _openNavigation() => showNavigationSheet(
     context,
+    documentId: widget.ready.id,
     document: widget.ready.document,
     page: _page,
     onPage: _goToPage,
@@ -267,6 +301,11 @@ class _ReaderViewState extends ConsumerState<ReaderView> {
 
   Future<void> _onMenu(ReaderMenuItem item) async {
     switch (item) {
+      case ReaderMenuItem.favourite:
+        final document = await _summary();
+        if (document != null && mounted) {
+          await toggleFavourite(context, ref, document);
+        }
       case ReaderMenuItem.print:
         if (!widget.ready.document.allowsPrinting) {
           return _say(AppLocalizations.of(context).printForbidden);
@@ -279,10 +318,7 @@ class _ReaderViewState extends ConsumerState<ReaderView> {
           _printing = false;
         }
       case ReaderMenuItem.information:
-        final documents = await ref.read(documentsProvider.future);
-        final document = documents
-            .where((document) => document.id == widget.ready.id)
-            .firstOrNull;
+        final document = await _summary();
         if (document != null && mounted) {
           await showInformation(context, document);
         }
@@ -297,6 +333,21 @@ class _ReaderViewState extends ConsumerState<ReaderView> {
   @override
   Widget build(BuildContext context) {
     final lowLight = ref.watch(lowLightProvider);
+    final id = widget.ready.id;
+    final bookmarked = ref.watch(
+      bookmarksProvider(id).select(
+        (list) => list.value?.any((mark) => mark.page == _page) ?? false,
+      ),
+    );
+    final isFavourite = ref.watch(
+      documentsProvider.select(
+        (list) =>
+            list.value?.any(
+              (document) => document.id == id && document.isFavourite,
+            ) ??
+            false,
+      ),
+    );
     final shown = _controls || _finding;
     final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
     return PopScope(
@@ -331,6 +382,7 @@ class _ReaderViewState extends ConsumerState<ReaderView> {
                         name: widget.ready.name,
                         page: _page,
                         pageCount: _pageCount,
+                        isFavourite: isFavourite,
                         onLeave: widget.onLeave,
                         onShare: _share,
                         onMenu: _onMenu,
@@ -346,10 +398,12 @@ class _ReaderViewState extends ConsumerState<ReaderView> {
                 child: ReaderBottomBar(
                   page: _page,
                   pageCount: _pageCount,
+                  bookmarked: bookmarked,
                   lowLight: lowLight,
                   onPage: _goToPage,
                   onPages: _openNavigation,
                   onFind: _startFinding,
+                  onBookmark: _toggleBookmark,
                   onLowLight: () =>
                       ref.read(lowLightProvider.notifier).set(!lowLight),
                   onView: () => showViewSheet(context, widget.target),

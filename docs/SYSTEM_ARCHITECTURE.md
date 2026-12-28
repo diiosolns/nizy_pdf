@@ -76,6 +76,7 @@ The descriptor route is tested on Linux with the real engine, and still has to b
 - **View:** scrolling, fit and rotation are kept for each document, low light for the whole app. Rotation changes only the pages in memory, never the file, and is left out of a printed copy.
 - **Low light** turns light colours dark and leaves pictures alone. When the nearby pages have no text the document is treated as a scan, and pictures are darkened too.
 - **Search** starts at the current page, ignores case, matches across line ends, and stops at 1,000 matches.
+- **Bookmarks** come from `BookmarkRepository`. The button and the list watch the same query, so they always agree.
 - **Links and outline** keep the current zoom instead of the one in the file.
 
 Back from a file that another app opened goes to Home, where the document is now on top.

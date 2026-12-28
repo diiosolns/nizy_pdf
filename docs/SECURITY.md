@@ -13,8 +13,8 @@ A PDF is treated as untrusted input, and what the user reads is treated as priva
 
 | Data | Where | Kept until |
 |---|---|---|
-| Names, sizes, dates, last page and view | `library/library.sqlite` in private storage | The document is removed |
-| Copies of files from apps that lend them only for a moment | `library/copies` in private storage, under random names | The document is removed, or the copies pass 500 MB and it is the oldest non-favourite |
+| Names, sizes, dates, favourites, last page and view, bookmarks and their names | `library/library.sqlite` in private storage | The document is removed |
+| Copies of files from apps that lend them only for a moment | `library/copies` in private storage, under random names | The document is removed, or the copies pass 500 MB and it is the oldest without a star or bookmarks |
 | Pictures of first pages | Cache folder, at most 300 | The document is removed, or the system clears the cache |
 | An unlocked copy of a locked document, only while it prints | Cache folder, under a random name | The print screen closes, or the next start if the app was stopped |
 

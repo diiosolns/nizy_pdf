@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/routes.dart';
 import '../../app/theme/app_theme.dart';
+import '../../data/documents/bookmark_repository.dart';
 import '../../data/documents/document_failure.dart';
 import '../../data/documents/document_repository.dart';
 import '../../data/documents/document_summary.dart';
@@ -37,21 +38,20 @@ Future<void> pickAndOpen(BuildContext context, WidgetRef ref) =>
       }
     });
 
-/// Lets the user choose the new place of a missing file. Returns true when the
-/// document can be opened again.
-Future<bool> findDocument(BuildContext context, WidgetRef ref, int id) async {
-  var found = false;
+/// Lets the user choose the new place of a missing file. Returns the entry to
+/// open, which is another one when the file was already listed.
+Future<int?> findDocument(BuildContext context, WidgetRef ref, int id) async {
+  int? found;
   final documents = ref.read(documentRepositoryProvider);
   await guardDocument(context, () async {
     final uri = await ref.read(documentAccessProvider).pick();
     if (uri == null) return;
-    await documents.relink(id, uri);
-    found = true;
+    found = await documents.relink(id, uri);
   });
   return found;
 }
 
-enum _Action { find, share, rename, information, remove }
+enum _Action { find, favourite, share, rename, information, remove }
 
 /// Everything a document offers besides opening it.
 Future<void> showDocumentMenu(
@@ -86,6 +86,15 @@ Future<void> showDocumentMenu(
         children: [
           if (!available)
             item(_Action.find, Icons.search_rounded, l10n.findFile),
+          item(
+            _Action.favourite,
+            document.isFavourite
+                ? Icons.star_rounded
+                : Icons.star_outline_rounded,
+            document.isFavourite
+                ? l10n.removeFromFavourites
+                : l10n.addToFavourites,
+          ),
           if (available) item(_Action.share, Icons.share_outlined, l10n.share),
           if (canRename)
             item(
@@ -108,6 +117,8 @@ Future<void> showDocumentMenu(
   switch (action) {
     case _Action.find:
       await findDocument(context, ref, document.id);
+    case _Action.favourite:
+      await toggleFavourite(context, ref, document);
     case _Action.share:
       await guardDocument(context, () => documents.share(document.id));
     case _Action.rename:
@@ -117,46 +128,97 @@ Future<void> showDocumentMenu(
     case _Action.information:
       await showInformation(context, document);
     case _Action.remove:
-      await _remove(context, documents, document);
+      await _remove(context, ref, document);
   }
 }
 
-Future<void> _remove(
+/// Adds or removes the star of [document].
+Future<void> toggleFavourite(
   BuildContext context,
-  DocumentRepository documents,
+  WidgetRef ref,
   DocumentSummary document,
 ) async {
   final l10n = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
-  // The app's copy may be the only one left, so this needs a second thought.
-  if (document.isPrivateCopy && !document.isFavourite) {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.removeCopyTitle),
-        content: Text(l10n.removeCopyBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(l10n.cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.remove),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
+  final documents = ref.read(documentRepositoryProvider);
+  final add = !document.isFavourite;
+  if (!add &&
+      !document.inHistory &&
+      !await _confirmForgetting(context, ref, document)) {
+    return;
+  }
+  await documents.setFavourite(document.id, add);
+  final message = add
+      ? l10n.addedToFavourites
+      : document.isPrivateCopy
+      ? l10n.removedFromFavourites
+      : l10n.removedFromFavouritesFileKept;
+  messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(message)));
+}
+
+Future<void> _remove(
+  BuildContext context,
+  WidgetRef ref,
+  DocumentSummary document,
+) async {
+  final l10n = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  final documents = ref.read(documentRepositoryProvider);
+  if (!document.isFavourite &&
+      !await _confirmForgetting(context, ref, document)) {
+    return;
   }
   await documents.removeFromHistory(document.id);
-  messenger.showSnackBar(
-    SnackBar(
-      content: Text(
-        document.isPrivateCopy ? l10n.removed : l10n.removedFileKept,
+  messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Text(
+          document.isPrivateCopy ? l10n.removed : l10n.removedFileKept,
+        ),
       ),
+    );
+}
+
+/// Taking a document off its last list deletes its entry. That needs a second
+/// thought when the app's copy may be the only one left, or bookmarks would go.
+Future<bool> _confirmForgetting(
+  BuildContext context,
+  WidgetRef ref,
+  DocumentSummary document,
+) async {
+  final l10n = AppLocalizations.of(context);
+  final bookmarks = await ref
+      .read(bookmarkRepositoryProvider)
+      .count(document.id);
+  if (!document.isPrivateCopy && bookmarks == 0) return true;
+  if (!context.mounted) return false;
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      scrollable: true,
+      title: Text(l10n.removeCopyTitle),
+      content: Text(
+        [
+          if (document.isPrivateCopy) l10n.removeCopyBody,
+          if (bookmarks > 0) l10n.removeBookmarksBody(bookmarks),
+        ].join('\n\n'),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l10n.cancel),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: Text(l10n.remove),
+        ),
+      ],
     ),
   );
+  return confirmed ?? false;
 }
 
 Future<void> showInformation(BuildContext context, DocumentSummary document) {

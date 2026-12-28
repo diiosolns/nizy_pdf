@@ -44,6 +44,17 @@ Results are recorded in [TEST_RESULTS.md](TEST_RESULTS.md). A check that was not
 9. Print to "Save as PDF" and open the result. Do the same with a PDF that has a password.
 10. Share from the reader. Turn the phone sideways while reading.
 
+## Phone checklist for Phase 5
+
+1. Install over the Phase 4 test app. Recent files and their pages are still there.
+2. In the menu of a file on Home, choose Add to favourites. It appears on the Favourites tab.
+3. Remove that file from history. It leaves Home and stays in Favourites.
+4. While reading, tap Bookmark on two pages. Open Pages, then Bookmarks, and give one a name.
+5. Close the app fully and reopen the file: it opens on the last page, and both bookmarks lead to their pages.
+6. Tap Bookmark on the named page to remove it, then Undo.
+7. Stop in the middle of a file and go Home. Continue reading shows it, and the grid shows a bar.
+8. Read a file to its last page. It leaves Continue reading.
+
 ## Test files
 
 Small, large, image-heavy, scanned, encrypted and corrupt PDFs, from Phase 3. Generated files are preferred, so that no private document enters the repository. `python3 tool/generate_test_files.py` writes those in `test/fixtures`.

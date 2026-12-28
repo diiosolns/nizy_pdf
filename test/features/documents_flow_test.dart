@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nizy_pdf/core/widgets/document_tiles.dart';
+import 'package:nizy_pdf/data/documents/bookmark_repository.dart';
 import 'package:pdfrx/pdfrx.dart';
 
 import '../support/library.dart';
@@ -309,6 +310,146 @@ void main() {
     await settle(tester);
     expect(find.text('Open your first PDF'), findsOneWidget);
     expect(library.namesIn(library.copies), isEmpty);
+  });
+
+  group('favourites', () {
+    Future<void> openTab(WidgetTester tester) async {
+      await tester.tap(find.text('Favourites'));
+      await settle(tester);
+    }
+
+    Future<void> choose(WidgetTester tester, String name, String item) async {
+      await openMenu(tester, name);
+      await tester.tap(find.text(item));
+      await settle(tester);
+    }
+
+    Future<int> withTwo(TestLibrary library) async {
+      await three(library);
+      final documents = await library.list();
+      for (final document in documents) {
+        if (document.name != 'Beta.pdf') {
+          await library.documents.setFavourite(document.id, true);
+        }
+      }
+      return documents.first.id;
+    }
+
+    testWidgets('a star puts a document on the tab, also after a restart', (
+      tester,
+    ) async {
+      final library = await start(tester, prepare: three);
+      await openTab(tester);
+      expect(find.text('No favourites yet'), findsOneWidget);
+      expect(find.byTooltip('Sort').hitTestable(), findsNothing);
+      await tester.tap(find.text('Home'));
+      await settle(tester);
+      await choose(tester, 'alpha.pdf', 'Add to favourites');
+      expect(find.text('Added to favourites'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('Favourite')), findsWidgets);
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.runAsync(library.restart);
+      await tester.pumpWidget(await buildApp(library: library));
+      await settle(tester);
+      await openTab(tester);
+      expect(rowNames(tester), ['alpha.pdf']);
+      await choose(tester, 'alpha.pdf', 'Remove from favourites');
+      expect(find.text('No favourites yet'), findsOneWidget);
+      expect(find.textContaining('was not deleted'), findsOneWidget);
+      await tester.tap(find.text('Home'));
+      await settle(tester);
+      expect(rowNames(tester), hasLength(3));
+    });
+
+    testWidgets('can be sorted, and stay when history is cleared', (
+      tester,
+    ) async {
+      await start(tester, prepare: withTwo);
+      await openTab(tester);
+      expect(rowNames(tester), ['Gamma report.pdf', 'alpha.pdf']);
+      await tester.tap(find.byTooltip('Sort'));
+      await settle(tester);
+      await tester.tap(find.text('Name'));
+      await settle(tester);
+      await tester.tapAt(const Offset(200, 40));
+      await settle(tester);
+      expect(rowNames(tester), ['alpha.pdf', 'Gamma report.pdf']);
+      await choose(tester, 'alpha.pdf', 'Remove from history');
+      expect(rowNames(tester), ['alpha.pdf', 'Gamma report.pdf']);
+      await tester.tap(find.text('Home'));
+      await settle(tester);
+      expect(rowNames(tester), ['Beta.pdf', 'Gamma report.pdf']);
+    });
+
+    testWidgets('the last star and bookmarks are not lost without asking', (
+      tester,
+    ) async {
+      final library = await start(
+        tester,
+        prepare: (library) async {
+          library.addFile(uri);
+          final id = await library.openLikeReader(uri);
+          await library.documents.setFavourite(id, true);
+          await library.documents.removeFromHistory(id);
+          final bookmarks = BookmarkRepository(library.database);
+          await bookmarks.toggle(id, 1);
+          await bookmarks.toggle(id, 2);
+        },
+      );
+      await openTab(tester);
+      await choose(tester, 'Report.pdf', 'Remove from favourites');
+      expect(find.textContaining('Its 2 bookmarks'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
+      await settle(tester);
+      expect(rowNames(tester), ['Report.pdf']);
+      await choose(tester, 'Report.pdf', 'Remove from favourites');
+      await tester.tap(find.text('Remove'));
+      await settle(tester);
+      expect(await tester.runAsync(library.list), isEmpty);
+    });
+
+    for (final (size, scale) in const [
+      (Size(320, 568), 2.0),
+      (Size(844, 390), 2.0),
+      (Size(1180, 820), 1.0),
+    ]) {
+      testWidgets('fit and are accessible, $size', (tester) async {
+        final semantics = tester.ensureSemantics();
+        await start(tester, size: size, textScale: scale, prepare: withTwo);
+        await openTab(tester);
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+        semantics.dispose();
+      });
+    }
+  });
+
+  testWidgets('a missing file found in the list opens that entry', (
+    tester,
+  ) async {
+    const other = 'content://files/Other.pdf';
+    final library = await start(
+      tester,
+      prepare: (library) async {
+        library
+          ..addFile(uri, content: 'gone')
+          ..addFile(other);
+        await library.openLikeReader(other);
+        await library.openLikeReader(uri);
+      },
+    );
+    library.access.files.remove(uri);
+    library.access.nextPick = other;
+    await tester.tap(find.text('Report.pdf'));
+    await settle(tester, rounds: 20);
+    await tester.tap(find.text('Find file'));
+    await settle(tester, rounds: 40);
+    expect(find.byType(PdfViewer), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await settle(tester);
+    expect(rowNames(tester), ['Other.pdf']);
   });
 
   testWidgets('a missing file can be found again', (tester) async {

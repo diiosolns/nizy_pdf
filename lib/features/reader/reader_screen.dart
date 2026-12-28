@@ -43,8 +43,12 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
   void _leave() => context.canPop() ? context.pop() : context.go(Routes.home);
 
   Future<void> _findFile(int id) async {
-    if (await findDocument(context, ref, id)) {
+    final found = await findDocument(context, ref, id);
+    if (found == null || !mounted) return;
+    if (found == id) {
       ref.invalidate(readerProvider(widget.target));
+    } else {
+      context.pushReplacement(Routes.document(found));
     }
   }
 

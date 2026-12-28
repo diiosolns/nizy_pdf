@@ -2,9 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nizy_pdf/data/database/library_database.dart';
+import 'package:nizy_pdf/data/documents/bookmark_repository.dart';
 import 'package:nizy_pdf/data/documents/document_failure.dart';
 
 import '../support/library.dart';
@@ -19,10 +18,7 @@ void main() {
   late TestLibrary library;
   setUp(() => library = TestLibrary());
 
-  Future<void> favourite(int id) =>
-      (library.database.update(library.database.documents)
-            ..where((row) => row.id.equals(id)))
-          .write(DocumentsCompanion(favouritedAt: Value(library.now)));
+  Future<void> favourite(int id) => library.documents.setFavourite(id, true);
 
   group('opening', () {
     test('a file is listed only after it opened', () async {
@@ -200,8 +196,60 @@ void main() {
       final id = await library.openLikeReader(_uri);
       final other = await library.openLikeReader('content://files/b.pdf');
       library.access.files.remove(_uri);
-      await library.documents.relink(id, 'content://files/b.pdf');
+      final left = await library.documents.relink(id, 'content://files/b.pdf');
+      expect(left, other);
       expect((await library.only()).id, other);
+    });
+
+    test('hand over their star, page and bookmarks', () async {
+      library
+        ..addFile(_uri, content: 'one')
+        ..addFile('content://files/b.pdf', content: 'other');
+      final id = await library.openLikeReader(_uri);
+      final other = await library.openLikeReader('content://files/b.pdf');
+      final bookmarks = BookmarkRepository(library.database);
+      await favourite(id);
+      await library.documents.savePage(id, 3);
+      await bookmarks.toggle(id, 1);
+      await bookmarks.toggle(id, 2);
+      await bookmarks.toggle(other, 2);
+      final own = (await bookmarks.watch(other).first).single;
+      await bookmarks.rename(own.id, 'Mine');
+      library.access.files.remove(_uri);
+      await library.documents.relink(id, 'content://files/b.pdf');
+      final document = await library.only();
+      expect(document.isFavourite, isTrue);
+      expect(document.currentPage, 3);
+      final kept = await bookmarks.watch(other).first;
+      expect(
+        [for (final mark in kept) (mark.page, mark.label)],
+        [(1, null), (2, 'Mine')],
+      );
+    });
+  });
+
+  group('a star', () {
+    test('stays after a restart, and can be taken away', () async {
+      library.addFile(_uri);
+      final id = await library.openLikeReader(_uri);
+      await favourite(id);
+      await library.restart();
+      expect((await library.only()).isFavourite, isTrue);
+      await library.documents.setFavourite(id, false);
+      final document = await library.only();
+      expect(document.isFavourite, isFalse);
+      expect(document.inHistory, isTrue);
+    });
+
+    test('taken from a document outside history forgets it', () async {
+      final file = library.addFile(_uri, persistent: false);
+      final id = await library.openLikeReader(_uri);
+      await favourite(id);
+      await library.documents.removeFromHistory(id);
+      await library.documents.setFavourite(id, false);
+      expect(await library.list(), isEmpty);
+      expect(library.namesIn(library.copies), isEmpty);
+      expect(file.file.existsSync(), isTrue);
     });
   });
 
@@ -270,18 +318,21 @@ void main() {
   });
 
   group('limits', () {
-    test('old copies make room, favourites and new ones stay', () async {
+    test('old copies make room, marked and new ones stay', () async {
       library = TestLibrary(copyBudget: 25);
       final ids = <int>[];
-      for (var i = 0; i < 4; i++) {
+      for (var i = 0; i < 5; i++) {
         final uri = 'content://chat/$i';
         library.addFile(uri, content: 'ten bytes$i', persistent: false);
         ids.add(await library.openLikeReader(uri));
         if (i == 0) await favourite(ids.first);
+        if (i == 1) {
+          await BookmarkRepository(library.database).toggle(ids[1], 1);
+        }
       }
       final left = (await library.list()).map((document) => document.id);
-      expect(left, unorderedEquals([ids[0], ids[2], ids[3]]));
-      expect(library.namesIn(library.copies), hasLength(3));
+      expect(left, unorderedEquals([ids[0], ids[1], ids[3], ids[4]]));
+      expect(library.namesIn(library.copies), hasLength(4));
     });
 
     test('thumbnails of the oldest documents go first', () async {

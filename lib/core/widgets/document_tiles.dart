@@ -173,7 +173,16 @@ class DocumentGridTile extends StatelessWidget {
                   : _Thumbnail(document, width: 64),
             ),
           ),
-          const SizedBox(height: Space.s),
+          if (document.isUnfinished)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(0, Space.s, Space.m, Space.xs),
+              child: Semantics(
+                label: l10n.pageOf(document.currentPage!, document.pageCount!),
+                child: _ProgressBar(document),
+              ),
+            )
+          else
+            const SizedBox(height: Space.s),
           Row(
             children: [
               Expanded(
@@ -260,15 +269,7 @@ class ContinueReadingCard extends StatelessWidget {
                   if (total != null && total > 0) ...[
                     const SizedBox(height: Space.m),
                     // The text below says the same, so it is not read twice.
-                    ExcludeSemantics(
-                      child: LinearProgressIndicator(
-                        value: (page / total).clamp(0, 1),
-                        minHeight: 4,
-                        borderRadius: BorderRadius.circular(2),
-                        color: theme.colorScheme.onPrimaryContainer,
-                        backgroundColor: theme.colorScheme.outlineVariant,
-                      ),
-                    ),
+                    _ProgressBar(document),
                     const SizedBox(height: Space.s),
                     Text(
                       l10n.pageOf(page, total),
@@ -280,6 +281,28 @@ class ContinueReadingCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// How far a document was read. Silent for a screen reader, so the caller says
+/// it in words.
+class _ProgressBar extends StatelessWidget {
+  const _ProgressBar(this.document);
+
+  final DocumentSummary document;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return ExcludeSemantics(
+      child: LinearProgressIndicator(
+        value: ((document.currentPage ?? 1) / document.pageCount!).clamp(0, 1),
+        minHeight: 4,
+        borderRadius: BorderRadius.circular(2),
+        color: scheme.onPrimaryContainer,
+        backgroundColor: scheme.outlineVariant,
       ),
     );
   }
