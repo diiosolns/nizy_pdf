@@ -1,0 +1,5 @@
+First release of Nizy PDF.
+• Read PDFs with search, bookmarks, page pictures and low light
+• Merge, split, extract, rotate, remove pages and compress
+• Turn photos into a PDF
+• English and Kiswahili

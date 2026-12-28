@@ -55,7 +55,7 @@ From Google's own statements for [Android](https://developers.google.com/admob/a
 | Start time, freezes, energy use, crash logs | Improving the SDK, analytics, ads |
 | Android advertising ID, app set ID; on iOS other device identifiers | Ads, analytics, preventing fraud |
 
-It is encrypted on the way. These answers belong in Google Play's Data safety form and Apple's privacy labels in Phase 10, after another look at the pages.
+It is encrypted on the way. The answers for the stores are in [GOOGLE_PLAY_SUBMISSION.md](GOOGLE_PLAY_SUBMISSION.md#data-safety) and [APP_STORE_SUBMISSION.md](APP_STORE_SUBMISSION.md#app-privacy).
 
 The app adds nothing to a request: no keywords, no address, nothing about documents. Ads are limited to those rated G, for all ages.
 
@@ -69,9 +69,9 @@ The app uses the standard anchored adaptive banner, at most 15% of the screen he
 
 ## Switching to real ads
 
-The owner has given the Android IDs, which are kept outside this public repository. Still open: the iOS IDs, the European consent message, which the owner will write in AdMob at the end, and the approval. Then:
+The owner has given the IDs for Android and iOS, which are kept outside this public repository. Still open: the European consent message, which the owner will write in AdMob at the end, and the approval. On iOS the [question about tracking](APP_STORE_SUBMISSION.md#decide-first) has to be settled too. Then:
 
-1. In AdMob, add an Android and an iOS app and one banner unit for each. Write the European consent message.
+1. In AdMob, write and publish the European consent message for both apps.
 2. Set `nizy.admobAppId` in `android/gradle.properties` and `NIZY_ADMOB_APP_ID` in `ios/Flutter/App.xcconfig`.
 3. Set the two units in `AdConfig`.
 4. Change the test "every ad ID is one of Google's test IDs", which fails on purpose at this point.

@@ -4,8 +4,12 @@ This file follows [Keep a Changelog](https://keepachangelog.com/) and the projec
 
 ## [Unreleased]
 
+Will be 1.0.0, the first release.
+
 ### Added
 
+- Signing for Google Play, the iOS archive and its privacy file (Phase 10).
+- Store texts, pictures and submission guides.
 - A test that drives the real app on a phone, and a check on GitHub that the finished Android app starts (Phase 9).
 - Test ads (Phase 8): one banner on Tools and on Favourites, with Google's test IDs. None on Home, in Settings, while reading or in a tool.
 - Consent before the first ad where the law requires it, and Ad privacy choices in Settings.
@@ -46,6 +50,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/) and the projec
 
 ### Changed
 
+- The version is 1.0.0. The privacy policy says that data for ads is encrypted on its way to Google.
 - Long documents from other apps are ready faster, because files up to 16 MB are read into memory once.
 - Home draws its list again only once when several files are missing.
 - The app can now use the internet, for ads only. Documents still never leave the phone by themselves.

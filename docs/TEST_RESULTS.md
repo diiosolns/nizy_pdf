@@ -1,5 +1,30 @@
 # Test results
 
+## Phase 10, 28 December 2026
+
+Run on Linux with Flutter 3.50.4, and on an Android 9 emulator without hardware acceleration or Google Play services.
+
+**Passed**
+
+- `dart format`: nothing to change. `flutter analyze`: no issues.
+- `flutter test`: 317 tests, 13 more than in Phase 9. The new ones keep the store texts within the limits of the stores.
+- Android code tests: 21.
+- The App Bundle for Google Play builds and `bundletool validate` accepts it. It reports ID `com.diiosolns.nizypdf`, version 1.0.0 (1), minimum API 24 and target API 36, holds Google's test ad ID, and is signed with the upload key. A phone downloads about 16 MB of it (`bundletool get-size`).
+- An APK made from that App Bundle, on the emulator: `tool/check_release_start.sh` accepts it, and Settings and Tools open.
+- The release APK builds, 58.6 MB, signed with the upload key and aligned for 16 KB pages.
+- The changed Xcode project can be read, and the new privacy file belongs to the app.
+
+**Failed, then fixed**
+
+- One App Bundle build, because Flutter tests ran in the same folder at the same time. See [BUILD_AND_DEPLOYMENT.md](BUILD_AND_DEPLOYMENT.md#store-pictures).
+
+**Not run**
+
+- The iOS archive. It needs macOS; GitHub builds it, without a signature, for the first time on the pull request.
+- Anything that needs a store account: upload, Google's checks before release, TestFlight.
+- A real phone, a real test ad, the consent form, and the app on an iPhone.
+- The Kiswahili, including the store texts, has not been read by a fluent speaker.
+
 ## Phase 9, 28 December 2026
 
 Run on Linux with Flutter 3.50.4, and for the first time on Android: an Android 9 emulator with a 720 x 1280 screen and 2 GB of memory. It has no hardware acceleration and no Google Play services. It shows whether things work. Its times are many times longer than a phone's and only serve to compare two versions.

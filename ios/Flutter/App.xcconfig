@@ -1,6 +1,10 @@
 // Bundle ID. Proposed value; keep it here until it is registered with Apple.
 NIZY_BUNDLE_ID=com.diiosolns.nizypdf
 
+// The ten-character team ID from the Apple developer account. It is not a secret.
+// Without it Xcode cannot sign the app.
+DEVELOPMENT_TEAM=
+
 // AdMob app ID. This is Google's public test ID; see docs/ADMOB_INTEGRATION.md.
 NIZY_ADMOB_APP_ID=ca-app-pub-3940256099942544~1458002511
 

@@ -18,6 +18,7 @@ Results are recorded in [TEST_RESULTS.md](TEST_RESULTS.md). A check that was not
 | 7 | Both languages complete | Kiswahili review by a fluent speaker |
 | 8 | No ads in the reader or Settings | Test ads, consent, offline |
 | 9 | The real app on an emulator, the start of the release build | Full matrix, speed, memory, app size |
+| 10 | Length of the store texts, the App Bundle, the iOS archive | The version from Google Play's internal testing |
 
 ## Phone checklist for Phase 3
 
@@ -104,6 +105,13 @@ The Phase 9 test app replaces the one of Phase 8, which stopped at its start. Ev
 5. Print a page, and make a PDF from two photos.
 
 On an iPhone the same points apply, once there is a way to install the app there.
+
+## Phone checklist for Phase 10
+
+1. Uninstall the earlier test app first. It has another key, so the store version does not install over it. Files made in it are deleted; save them before.
+2. Install the app from the internal testing link of Google Play. Settings shows version 1.0.0.
+3. Go through the Phase 9 list once more.
+4. Compare the app with the store page: every function named there works.
 
 ## Automated test on a phone
 

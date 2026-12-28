@@ -46,7 +46,7 @@ Each phase ends with updated documents, a report and the owner's approval before
 - App Store: uploads must be [built with Xcode 26 or later and the iOS 26 SDK](https://developer.apple.com/support/upcoming-requirements/) (since 28 April 2026), and include approved reasons for listed APIs.
 - AdMob: a [Google-certified consent platform](https://developers.google.com/admob/flutter/privacy/gdpr) is required for users in the EEA and UK. Google's own consent SDK meets this.
 
-These are checked again in Phases 8 and 10.
+Checked again in Phase 10, on 28 December 2026: no change.
 
 ## Needed from the owner
 

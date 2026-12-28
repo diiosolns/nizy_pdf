@@ -1,0 +1,1 @@
+document,viewer,split,extract,rotate,pages,image,photo,bookmark,search,print,swahili,kiswahili
