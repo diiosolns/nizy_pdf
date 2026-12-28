@@ -30,6 +30,16 @@ void main() {
     expect(source.read(buffer, 0, 100), -1);
   });
 
+  test('a large part is read in pieces, and ends when closed', () async {
+    final source = openDescriptor(file);
+    final buffer = Uint8List(bytes.length + 50);
+    expect(await source.read(buffer, 0, buffer.length), bytes.length);
+    expect(buffer.sublist(0, bytes.length), bytes);
+    final reading = source.read(buffer, 0, buffer.length);
+    source.close();
+    expect(await reading, -1);
+  });
+
   test('both kinds of source give the same fingerprint', () async {
     final expected = sha256.convert(bytes).toString();
     final descriptor = openDescriptor(file);

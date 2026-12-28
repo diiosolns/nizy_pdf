@@ -165,6 +165,25 @@ void main() {
       expect((await library.only()).isAvailable, isTrue);
     });
 
+    test('are marked together, so that lists change once', () async {
+      for (final name in ['a', 'b', 'c']) {
+        library.addFile('content://files/$name.pdf', content: name);
+        await library.openLikeReader('content://files/$name.pdf');
+      }
+      final missing = <int>[];
+      final watching = library.documents.watch().listen(
+        (list) => missing.add(list.where((row) => !row.isAvailable).length),
+      );
+      addTearDown(watching.cancel);
+      await pumpEventQueue();
+      library.access.files
+        ..remove('content://files/a.pdf')
+        ..remove('content://files/b.pdf');
+      await library.documents.refreshAvailability();
+      await pumpEventQueue();
+      expect(missing, [0, 2]);
+    });
+
     test('are marked when opening finds out first', () async {
       library.addFile(_uri);
       final id = await library.openLikeReader(_uri);

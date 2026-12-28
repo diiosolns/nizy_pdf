@@ -10,6 +10,7 @@ A PDF is treated as untrusted input, and what the user reads is treated as priva
 - Access to a file is given back when its entry is removed.
 
 - Since Phase 8 the Android app has the internet permission, only because of ads. No code of the app itself opens a connection.
+- The advertising SDK also brings permissions for the advertising ID, for looking up the network state, for keeping the phone awake and for foreground services. Android grants all of them without a question. Of the app's own parts, only the main screen can be started by other apps; three more from Google's libraries are open to the system alone.
 - Google's advertising SDK runs inside the app. The app gives it no file, name or text, and it starts only when Tools or Favourites is opened. See [ADMOB_INTEGRATION.md](ADMOB_INTEGRATION.md).
 
 ## What is stored on the phone

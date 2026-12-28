@@ -342,7 +342,10 @@ class DocumentAccess(private val activity: Activity, messenger: BinaryMessenger)
             .putExtra(Intent.EXTRA_STREAM, uri)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         send.clipData = ClipData.newRawUri(null, uri)
-        activity.startActivity(Intent.createChooser(send, null))
+        // Sharing a file from this app to itself makes no sense.
+        val chooser = Intent.createChooser(send, null)
+            .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(activity.componentName))
+        activity.startActivity(chooser)
     }
 
     /** Answers when Android no longer needs the file, also when nothing was printed. */

@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:ffi';
 import 'dart:io';
 import 'dart:isolate';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
@@ -71,9 +73,32 @@ class DescriptorSource extends DocumentSource {
   @override
   final int size;
 
+  /// What is read in one go, so that a large part does not stop the screen.
+  static const _piece = 256 * 1024;
+
   /// Fills [buffer] from [position]. Returns the number of bytes read, or -1.
-  int read(Uint8List buffer, int position, int length) =>
+  FutureOr<int> read(Uint8List buffer, int position, int length) =>
+      length > _piece
+      ? _readInPieces(buffer, position, length)
+      : _read(buffer, position, length);
+
+  int _read(Uint8List buffer, int position, int length) =>
       _descriptor < 0 ? -1 : _readFully(_descriptor, buffer, position, length);
+
+  Future<int> _readInPieces(Uint8List buffer, int position, int length) async {
+    var done = 0;
+    while (done < length) {
+      final wanted = min(_piece, length - done);
+      final part = Uint8List.sublistView(buffer, done, done + wanted);
+      // The document may be closed during the pauses.
+      final count = _read(part, position + done, wanted);
+      if (count < 0) return -1;
+      done += count;
+      if (count < wanted) break;
+      await Future<void>.delayed(Duration.zero);
+    }
+    return done;
+  }
 
   @override
   void close() {

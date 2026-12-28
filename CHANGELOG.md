@@ -6,6 +6,7 @@ This file follows [Keep a Changelog](https://keepachangelog.com/) and the projec
 
 ### Added
 
+- A test that drives the real app on a phone, and a check on GitHub that the finished Android app starts (Phase 9).
 - Test ads (Phase 8): one banner on Tools and on Favourites, with Google's test IDs. None on Home, in Settings, while reading or in a tool.
 - Consent before the first ad where the law requires it, and Ad privacy choices in Settings.
 - The advertising part of the privacy policy, in both languages.
@@ -45,11 +46,15 @@ This file follows [Keep a Changelog](https://keepachangelog.com/) and the projec
 
 ### Changed
 
+- Long documents from other apps are ready faster, because files up to 16 MB are read into memory once.
+- Home draws its list again only once when several files are missing.
 - The app can now use the internet, for ads only. Documents still never leave the phone by themselves.
 - The titles of Tools and Favourites stay in place while the list scrolls, except on low screens.
 
 ### Fixed
 
+- The finished Android app of Phase 8 stopped at its start. The build had removed a part that the advertising SDK needs.
+- Nizy PDF no longer appears in its own share sheet.
 - Changing only the zoom of a document also fixed its scrolling, so a later change in Settings would not have reached it.
 - A long match count could push the search field out of a small screen.
 - A missing file that was found as a document already in the list lost its star and page. The listed document now takes them over, and the reader opens it.
