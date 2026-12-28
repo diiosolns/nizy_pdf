@@ -2,7 +2,7 @@
 
 A fast, offline PDF reader and toolkit for Android and iOS, built with Flutter. No account, no server, and no uploads: documents are opened and edited on the device.
 
-**Status:** Phase 7 of 10 (settings and Kiswahili). The app opens PDFs, keeps a searchable list of recent files, and has a full reader with search, page thumbnails, low light, bookmarks and printing. Favourites have their own tab. Seven tools merge, split, extract, rotate, remove, compress and turn pictures into a PDF, all on the phone. Texts are in English and Kiswahili. See [development progress](docs/DEVELOPMENT_PROGRESS.md).
+**Status:** Phase 8 of 10 (test ads and consent). The app opens PDFs, keeps a searchable list of recent files, and has a full reader with search, page thumbnails, low light, bookmarks and printing. Favourites have their own tab. Seven tools merge, split, extract, rotate, remove, compress and turn pictures into a PDF, all on the phone. Texts are in English and Kiswahili. Tools and Favourites have a place for one banner each, with Google's test ads only. See [development progress](docs/DEVELOPMENT_PROGRESS.md).
 
 ## Targets
 
@@ -32,6 +32,7 @@ Tests: `flutter analyze` and `flutter test`. See [build and deployment](docs/BUI
 - [Build and deployment](docs/BUILD_AND_DEPLOYMENT.md)
 - [How PDF processing works](docs/PDF_PROCESSING_GUIDE.md)
 - [Security](docs/SECURITY.md)
+- [Advertising and consent](docs/ADMOB_INTEGRATION.md)
 - [Privacy policy](docs/PRIVACY_POLICY.md)
 - [User guide](docs/USER_GUIDE.md)
 - [Test plan](docs/TEST_PLAN.md)

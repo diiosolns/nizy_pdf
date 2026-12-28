@@ -80,6 +80,19 @@ Results are recorded in [TEST_RESULTS.md](TEST_RESULTS.md). A check that was not
 8. Clear history. Favourites and Files you made stay, and the originals are still in Downloads.
 9. Read the privacy policy in both languages.
 
+## Phone checklist for Phase 8
+
+1. Install over the Phase 7 test app. Files, favourites and bookmarks are still there.
+2. Start the app with a connection. Home has no ad, and opening a file is as fast as before.
+3. Open Tools. After a moment a banner marked as a test ad appears under the title, and the cards do not move.
+4. Open a file, read it and go back. There is no ad in the reader.
+5. Open Favourites with at least one file, scroll, and open the sort menu.
+6. Use a tool from start to end. No ad appears.
+7. Turn on flight mode, close the app fully and start it. Tools works and shows no ad and no message.
+8. Turn the phone sideways on Tools. The ad goes, and returns when the phone is upright.
+9. Tap the test ad. The browser opens, and Back returns to the app.
+10. For the consent form, follow the steps in [ADMOB_INTEGRATION.md](ADMOB_INTEGRATION.md#consent).
+
 ## Test files
 
 Small, large, image-heavy, scanned, encrypted and corrupt PDFs, from Phase 3. Generated files are preferred, so that no private document enters the repository. `python3 tool/generate_test_files.py` writes those in `test/fixtures`.

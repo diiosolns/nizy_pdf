@@ -6,6 +6,7 @@ import 'package:nizy_pdf/app/nizy_app.dart';
 import 'package:nizy_pdf/app/router.dart';
 import 'package:nizy_pdf/app/routes.dart';
 import 'package:nizy_pdf/app/theme/app_theme.dart';
+import 'package:nizy_pdf/data/ads/ad_service.dart';
 import 'package:nizy_pdf/data/device/device.dart';
 import 'package:nizy_pdf/data/documents/bookmark_repository.dart';
 import 'package:nizy_pdf/data/documents/document_repository.dart';
@@ -18,6 +19,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
+import 'fake_ads.dart';
 import 'fake_device.dart';
 import 'library.dart';
 
@@ -43,6 +45,7 @@ Future<Widget> buildApp({
   List<String> pictures = const [],
   FakeDevice? device,
   AppLinks? links,
+  FakeAds? ads,
 }) async {
   library ??= TestLibrary();
   return ProviderScope(
@@ -52,6 +55,9 @@ Future<Widget> buildApp({
       settingsRepositoryProvider.overrideWithValue(await loadSettings()),
       appVersionProvider.overrideWith((ref) => '0.1.0'),
       deviceProvider.overrideWithValue(device ?? FakeDevice()),
+      adServiceProvider.overrideWithValue(
+        AdService(ads ?? FakeAds(size: null)),
+      ),
       if (links != null) appLinksProvider.overrideWithValue(links),
       documentRepositoryProvider.overrideWithValue(library.documents),
       bookmarkRepositoryProvider.overrideWithValue(

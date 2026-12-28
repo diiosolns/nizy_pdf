@@ -6,6 +6,9 @@ This file follows [Keep a Changelog](https://keepachangelog.com/) and the projec
 
 ### Added
 
+- Test ads (Phase 8): one banner on Tools and on Favourites, with Google's test IDs. None on Home, in Settings, while reading or in a tool.
+- Consent before the first ad where the law requires it, and Ad privacy choices in Settings.
+- The advertising part of the privacy policy, in both languages.
 - Kiswahili (Phase 7): every text in the app, chosen in Settings or taken from the phone.
 - Settings for scrolling, zoom, resuming where you stopped, and keeping the screen on while reading.
 - Clear history and Clear thumbnails. Clear history first says which copies and bookmarks would go.
@@ -39,6 +42,11 @@ This file follows [Keep a Changelog](https://keepachangelog.com/) and the projec
 - Light and dark themes, and a theme setting that is remembered.
 - Four tabs, shared components, and the Home and Tools layouts, ready for real data.
 - Requirements, architecture, database design, screen layouts, dependency review and roadmap (Phase 1).
+
+### Changed
+
+- The app can now use the internet, for ads only. Documents still never leave the phone by themselves.
+- The titles of Tools and Favourites stay in place while the list scrolls, except on low screens.
 
 ### Fixed
 

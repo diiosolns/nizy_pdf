@@ -1,4 +1,4 @@
-// Writes design screenshots to docs/design/phase-7. Not part of the test suite.
+// Writes design screenshots to docs/design/phase-8. Not part of the test suite.
 //
 //   python3 tool/screenshots/example_files.py
 //   flutter test tool/screenshots/screenshots_test.dart
@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nizy_pdf/data/pdf/pdf_engine.dart';
 import 'package:nizy_pdf/l10n/app_localizations.dart';
 
+import '../../test/support/fake_ads.dart';
 import '../../test/support/library.dart';
 import '../../test/support/test_app.dart';
 
@@ -39,7 +40,7 @@ Future<void> _capture(WidgetTester tester, String name) async {
     final layer = view.debugLayer! as OffsetLayer;
     final image = await layer.toImage(view.paintBounds);
     final data = await image.toByteData(format: ui.ImageByteFormat.png);
-    final file = File('docs/design/phase-7/$name.png');
+    final file = File('docs/design/phase-8/$name.png');
     await file.parent.create(recursive: true);
     await file.writeAsBytes(data!.buffer.asUint8List());
   });
@@ -86,6 +87,22 @@ Future<TestLibrary> _exampleLibrary() async {
   return library;
 }
 
+/// Marks where the banner goes. The real one is drawn by Google's SDK.
+const _placeholder = ColoredBox(
+  color: Color(0xFFFFFFFF),
+  child: DecoratedBox(
+    decoration: BoxDecoration(
+      border: Border.fromBorderSide(BorderSide(color: Color(0xFF94A3B8))),
+    ),
+    child: Center(
+      child: Text(
+        'Test ad (placeholder)',
+        style: TextStyle(color: Color(0xFF475569), fontSize: 14),
+      ),
+    ),
+  ),
+);
+
 void main() {
   setUpAll(_loadFonts);
 
@@ -113,7 +130,19 @@ void main() {
 
       await tester.runAsync(() async {
         final library = await _exampleLibrary();
-        await tester.pumpWidget(await buildApp(library: library));
+        final ids = await library.database
+            .customSelect('SELECT id FROM documents ORDER BY id LIMIT 4')
+            .get();
+        for (final row in ids) {
+          await library.documents.setFavourite(row.read<int>('id'), true);
+        }
+        await tester.pumpWidget(
+          await buildApp(
+            library: library,
+            ads: FakeAds(size: const Size(390, 61), view: _placeholder)
+              ..offersChoices = true,
+          ),
+        );
       });
       await settle(tester);
       Future<void> tap(Finder finder) async {
@@ -124,30 +153,21 @@ void main() {
       }
 
       await shot('home');
-      await tap(find.text('Business plan 2027.pdf').first);
-      await shot('reader');
-      await tap(find.byType(BackButton));
+      await tap(find.byIcon(Icons.star_outline_rounded).hitTestable());
+      await shot('favourites');
       await tap(find.byIcon(Icons.build_outlined));
       await shot('tools');
-      await tap(find.text(l10n.toolRemove));
-      await tap(find.text('Business plan 2027.pdf').last);
-      await tap(find.text('2'));
-      await shot('remove');
-      await tap(find.byType(BackButton).last);
       await tap(find.byIcon(Icons.tune_rounded));
       // Tall enough for the whole list.
-      _screen(tester, const Size(390, 1130));
+      _screen(tester, const Size(390, 1180));
       await shot('settings');
       _screen(tester, _phone);
-      await tap(find.text(l10n.settingsLanguage));
-      await shot('language');
-      // Beside the sheet, which closes it.
-      await tester.tapAt(const Offset(200, 20));
       await settle(tester);
-      await tap(find.text(l10n.clearHistory));
-      await shot('clear');
-      await tap(find.text(l10n.cancel));
       await tap(find.text(l10n.privacyPolicy));
+      await tester.drag(
+        find.byType(Scrollable).hitTestable().last,
+        const Offset(0, -760),
+      );
       await shot('privacy');
       await tester.pumpWidget(const SizedBox());
       await settle(tester);

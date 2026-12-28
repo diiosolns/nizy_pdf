@@ -75,12 +75,12 @@ IDs are stable. Tests and pull requests refer to them.
 
 | ID | Requirement |
 |---|---|
-| ADS-1 | At most one anchored adaptive banner on Home, Favourites or Tools, with its height reserved in advance. |
+| ADS-1 | At most one anchored adaptive banner on Favourites or Tools, with its height reserved in advance. |
 | ADS-2 | No ads at launch, on exit, during opening, reading or processing, between screens, or in Settings. |
 | ADS-3 | Test ad IDs until the owner supplies production configuration and approves activation. |
 | ADS-4 | Ask for consent, where it applies, before requesting an ad. Never use document data for targeting. |
 | ADS-5 | No connection or no ad leaves the app working normally with no error. Startup never waits for ads. |
-| ADS-6 | Native ads exist only behind a switch that is off. |
+| ADS-6 | Native ads are not built until the owner has reviewed them. |
 
 ## Quality requirements
 

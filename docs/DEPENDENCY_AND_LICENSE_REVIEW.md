@@ -77,17 +77,17 @@ pdfrx can join pages itself, but it stored the fonts again for every page: 300 p
 | JPEG encoding for compression and pictures | image 4.15.1 | MIT |
 | Image picking | image_picker 1.2.4 | Apache 2.0, BSD-3 |
 | Ads and consent | google_mobile_ads 9.3.0 | Apache 2.0 |
-| iOS tracking prompt, only if needed | app_tracking_transparency 2.0.7 | MIT |
 | Keep awake | wakelock_plus 1.8.2 | BSD-3 |
 | Paths, links, app version | path_provider 2.1.7, path, url_launcher 6.3.3, package_info_plus 10.2.2 | BSD-3 |
 | Native memory for reading files | ffi | BSD-3 |
 | Store rating | in_app_review 2.0.12 | MIT |
 | Languages, hashing | intl 0.20.3, crypto 3.0.8 | BSD-3 |
 
-These resolve together on Flutter 3.50.4. Phase 2 installs only flutter_riverpod, go_router, material_ui, shared_preferences, package_info_plus and intl; the rest join in the phase that needs them. Phase 3 adds pdfrx, drift, sqlite3, path_provider, path, crypto and ffi, and Robolectric (MIT) for Android tests only. All of them build for Android and iOS. Phase 4 adds url_launcher. Phase 6 adds image and image_picker. The `pdf` package planned for pictures was not needed.
+These resolve together on Flutter 3.50.4. Phase 2 installs only flutter_riverpod, go_router, material_ui, shared_preferences, package_info_plus and intl; the rest join in the phase that needs them. Phase 3 adds pdfrx, drift, sqlite3, path_provider, path, crypto and ffi, and Robolectric (MIT) for Android tests only. All of them build for Android and iOS. Phase 4 adds url_launcher. Phase 6 adds image and image_picker. Phase 8 adds google_mobile_ads, which brings in webview_flutter (BSD-3) and Google's closed advertising and consent SDKs. The `pdf` package planned for pictures was not needed.
 
 **Not used**
 
+- `app_tracking_transparency`, because the app does not ask iPhone users for tracking permission.
 - `file_picker` for documents, because it does not handle lasting access to a picked file for us. A small channel of our own does (see the architecture).
 - `drift_flutter`, because opening the database takes one line without it.
 - `printing`, because it takes the whole file as one block of memory. The document channel gives the file to the system's print screen instead.

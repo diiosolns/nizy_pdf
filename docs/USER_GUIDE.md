@@ -43,4 +43,4 @@ New files are under Tools, **Files you made** (Faili ulizotengeneza). **Save to 
 
 ## Privacy
 
-Everything happens on the phone, without a connection. The [privacy policy](PRIVACY_POLICY.md) is also in Settings.
+Your files are opened and edited on the phone, without a connection. Tools and Favourites can show an ad when there is one. In countries whose law asks for it, **Ad privacy choices** (Chaguo za faragha ya matangazo) in Settings changes what you agreed to. The [privacy policy](PRIVACY_POLICY.md) is also in Settings.

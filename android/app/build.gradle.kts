@@ -17,6 +17,7 @@ android {
     defaultConfig {
         // Set in android/gradle.properties. Final only once it is registered with Google Play.
         applicationId = providers.gradleProperty("nizy.applicationId").get()
+        manifestPlaceholders["admobAppId"] = providers.gradleProperty("nizy.admobAppId").get()
         minSdk = 24
         targetSdk = 36
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION

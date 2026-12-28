@@ -1,2 +1,8 @@
 // Bundle ID. Proposed value; keep it here until it is registered with Apple.
 NIZY_BUNDLE_ID=com.diiosolns.nizypdf
+
+// AdMob app ID. This is Google's public test ID; see docs/ADMOB_INTEGRATION.md.
+NIZY_ADMOB_APP_ID=ca-app-pub-3940256099942544~1458002511
+
+// The advertising SDK extends system classes, which the linker otherwise drops.
+OTHER_LDFLAGS=$(inherited) -ObjC

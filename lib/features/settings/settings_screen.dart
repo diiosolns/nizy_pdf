@@ -12,6 +12,7 @@ import '../../core/widgets/confirm_dialog.dart';
 import '../../core/widgets/nizy_logo.dart';
 import '../../core/widgets/page_frame.dart';
 import '../../core/widgets/settings_group.dart';
+import '../../data/ads/ad_service.dart';
 import '../../data/device/device.dart';
 import '../../data/documents/document_repository.dart';
 import '../../data/documents/reading_view.dart';
@@ -101,6 +102,12 @@ class SettingsScreen extends ConsumerWidget {
                   title: l10n.privacyPolicy,
                   onTap: () => context.push(Routes.privacy),
                 ),
+                // Only where the law asks for it.
+                if (ref.watch(adChoicesProvider).value ?? false)
+                  SettingsRow(
+                    title: l10n.adChoices,
+                    onTap: () => _showAdChoices(context, ref),
+                  ),
               ],
             ),
             _about(context, ref),
@@ -190,6 +197,16 @@ class SettingsScreen extends ConsumerWidget {
     await documents.clearThumbnails();
     if (context.mounted) ref.invalidate(thumbnailSizeProvider);
     _say(messenger, l10n.clearThumbnailsDone);
+  }
+
+  Future<void> _showAdChoices(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(adServiceProvider).showChoices();
+    } on Object {
+      _say(messenger, l10n.adChoicesFailed);
+    }
   }
 
   Future<void> _clearHistory(BuildContext context, WidgetRef ref) async {
