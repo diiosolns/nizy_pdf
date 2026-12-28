@@ -71,4 +71,11 @@ jobs:
           git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
       - run: flutter pub get
-      - run: flutter build ios --debug --no-codesign
+      # The archive that goes to the App Store, except for the signature.
+      - run: flutter build ipa --release --no-codesign
+      - name: Look for the privacy file and the version in the archive
+        run: |
+          app=build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app
+          plutil -lint "$app/PrivacyInfo.xcprivacy"
+          version="$(plutil -extract CFBundleShortVersionString raw "$app/Info.plist")"
+          grep -q "^version: $version+" pubspec.yaml

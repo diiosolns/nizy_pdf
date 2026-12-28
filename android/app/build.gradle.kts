@@ -1,7 +1,14 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// The upload key for Google Play. The file is private; see docs/BUILD_AND_DEPLOYMENT.md.
+val uploadKey = Properties().apply {
+    rootProject.file("key.properties").takeIf { it.exists() }?.reader()?.use { load(it) }
 }
 
 android {
@@ -32,10 +39,22 @@ android {
         unitTests.isIncludeAndroidResources = true
     }
 
+    signingConfigs {
+        if (!uploadKey.isEmpty) {
+            create("upload") {
+                storeFile = rootProject.file(uploadKey.getProperty("storeFile"))
+                storePassword = uploadKey.getProperty("storePassword")
+                keyAlias = uploadKey.getProperty("keyAlias")
+                keyPassword = uploadKey.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // Debug keys, so `flutter run --release` works. The real signing setup is Phase 10 work.
-            signingConfig = signingConfigs.getByName("debug")
+            // Without the upload key, the debug key: enough to try the app, and
+            // refused by Google Play.
+            signingConfig = signingConfigs.getByName(if (uploadKey.isEmpty) "debug" else "upload")
         }
     }
 }
