@@ -6,10 +6,10 @@ SQLite through Drift, one file in private app storage. Times are UTC millisecond
 erDiagram
   documents ||--o| reading_states : has
   documents ||--o{ bookmarks : has
-  documents |o--o{ outputs : "source of (Phase 6)"
+  documents ||--o| outputs : "made by a tool"
 ```
 
-The tables are in `lib/data/database/library_database.dart`. Version 1 had `documents` and `reading_states`. Version 2 adds the view columns to `reading_states`, and version 3 adds `bookmarks`. `outputs` is added by a migration in Phase 6.
+The tables are in `lib/data/database/library_database.dart`. Version 1 had `documents` and `reading_states`. Version 2 adds the view columns to `reading_states`, version 3 adds `bookmarks`, and version 4 adds `outputs`.
 
 ## documents
 
@@ -19,7 +19,7 @@ The tables are in `lib/data/database/library_database.dart`. Version 1 had `docu
 | source_uri | text, unique, nullable | Android content URI or iOS file URL. Empty for a copy of a borrowed file, because the lender may reuse the address. |
 | bookmark | blob, nullable | iOS security-scoped bookmark |
 | private_file | text, nullable | File name inside `library/copies`, never a full path, because the iOS container moves between installs |
-| access | text | `persistent`, `temporary` or `privateCopy` |
+| access | text | `persistent`, `temporary`, `privateCopy` or `generated` |
 | display_name | text | |
 | size_bytes | integer, indexed, nullable | |
 | modified_at | integer, nullable | Many providers do not supply it |
@@ -60,18 +60,17 @@ Kept apart from `documents` because it is written often while reading. Writes ar
 
 Added in version 3. A bookmark stays when the file is replaced by a shorter one, and is then shown as no longer in the file.
 
-## outputs (Phase 6)
+## outputs
 
-Files made by the tools.
+Files made by the tools. The file itself is a row in `documents` with `access` set to `generated`, so opening, favourites, bookmarks and sharing work as for any other.
 
 | Column | Type | Notes |
 |---|---|---|
-| id | integer, primary key | |
-| source_document_id | integer, foreign key, nullable | Set to empty if the source is removed |
-| private_path | text, unique | |
-| display_name | text | |
-| tool | text | |
-| size_bytes, page_count, created_at | integer | |
+| document_id | integer, primary key, foreign key | Deleted with the document |
+| tool | text | `merge`, `split`, `extract`, `images`, `rotate`, `remove` or `compress` |
+| created_at | integer | |
+
+Added in version 4. The source files are not recorded.
 
 ## Rules
 
@@ -82,6 +81,7 @@ Files made by the tools.
 - **Clear history** applies the first rule to every row. It never touches original files or `outputs`.
 - **Same file again:** matched by address first, then by size and fingerprint. Two lasting originals with the same contents but different names stay two documents.
 - **Private copies** may use 500 MB together. Beyond that, the ones opened longest ago are removed with their entries, but never a favourite, a document with bookmarks, or the newest one.
+- **Files made by a tool** are deleted only when the user asks. They stay when they leave history or lose their star, do not count towards the 500 MB, and are never merged with a file that has the same contents.
 - **Start-up** deletes entries that never opened and files no entry refers to.
 - Passwords are never stored. The thumbnail of a locked document is not cached, and its card shows a lock icon.
 
@@ -91,7 +91,7 @@ Simple preferences live in SharedPreferences: language, theme, low light, scroll
 
 ## Migrations
 
-`schemaVersion` is 3. To change a table:
+`schemaVersion` is 4. To change a table:
 
 1. Change the table and raise `schemaVersion`.
 2. Run `dart run build_runner build`, then `dart run drift_dev make-migrations`. It saves the new schema in `drift_schemas/` and writes the step-by-step helper. Delete the example test it adds to `test/drift/library`.

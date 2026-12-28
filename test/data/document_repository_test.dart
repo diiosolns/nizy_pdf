@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nizy_pdf/data/documents/bookmark_repository.dart';
 import 'package:nizy_pdf/data/documents/document_failure.dart';
+import 'package:nizy_pdf/data/tools/pdf_tool.dart';
 
 import '../support/library.dart';
 
@@ -406,6 +407,121 @@ void main() {
       await library.restart();
       await library.documents.cleanUp();
       expect(library.namesIn(library.printing), isEmpty);
+    });
+  });
+
+  group('files made by a tool', () {
+    Future<int> make(String name, {String content = 'made'}) async {
+      final file = File('${library.folder.path}/finished.pdf')
+        ..writeAsStringSync(content);
+      final ids = await library.documents.addOutputs(PdfTool.extract, [
+        (path: file.path, name: name, pageCount: 2),
+      ]);
+      return ids.single;
+    }
+
+    Future<List<String>> names() async => [
+      for (final output in await library.documents.watchOutputs().first)
+        output.document.name,
+    ];
+
+    test('are listed newest first, and not in Recent', () async {
+      await make('a.pdf');
+      await make('b.pdf');
+      expect(await names(), ['b.pdf', 'a.pdf']);
+      expect(await library.list(), isEmpty);
+      final output = (await library.documents.watchOutputs().first).first;
+      expect(output.tool, PdfTool.extract);
+      expect(output.document.isGenerated, isTrue);
+      expect(output.document.pageCount, 2);
+    });
+
+    test('get a number when the name is taken', () async {
+      for (var i = 0; i < 3; i++) {
+        await make('a.pdf');
+      }
+      expect(await names(), ['a (3).pdf', 'a (2).pdf', 'a.pdf']);
+    });
+
+    test(
+      'stay after a restart, leaving history, and losing the star',
+      () async {
+        final id = await make('a.pdf');
+        await library.documents.markOpened(
+          id,
+          pageCount: 2,
+          locked: false,
+          sizeBytes: 4,
+        );
+        await library.documents.setFavourite(id, true);
+        expect(await library.list(), hasLength(1));
+        await library.documents.removeFromHistory(id);
+        await library.documents.setFavourite(id, false);
+        await library.restart();
+        await library.documents.cleanUp();
+        expect(await library.list(), isEmpty);
+        expect(await names(), ['a.pdf']);
+        final source = await library.documents.open(id);
+        expect(source.size, 4);
+        source.close();
+      },
+    );
+
+    test('are never removed to make space for copies', () async {
+      library = TestLibrary(copyBudget: 1);
+      await make('a.pdf');
+      for (final name in ['b.pdf', 'c.pdf']) {
+        library.addFile(
+          'content://files/$name',
+          persistent: false,
+          content: name,
+        );
+        await library.openLikeReader('content://files/$name');
+      }
+      expect(await names(), ['a.pdf']);
+      expect(library.namesIn(library.copies), hasLength(2));
+    });
+
+    test('stay separate from a saved copy that is opened later', () async {
+      final id = await make('a.pdf');
+      await library.documents.markOpened(
+        id,
+        pageCount: 2,
+        locked: false,
+        sizeBytes: 4,
+      );
+      expect(await library.documents.saveToPhone(id), isTrue);
+      expect(library.access.saved.keys, ['a.pdf']);
+      library.addFile('content://files/a.pdf', content: 'made');
+      final opened = await library.openLikeReader('content://files/a.pdf');
+      expect(opened, isNot(id));
+      expect(await names(), ['a.pdf']);
+      expect(library.namesIn(library.copies), hasLength(1));
+    });
+
+    test('are deleted with their file only when asked', () async {
+      final id = await make('a.pdf');
+      library.addFile('content://files/b.pdf', persistent: false);
+      final other = await library.openLikeReader('content://files/b.pdf');
+      await library.documents.deleteOutput(other);
+      expect(await library.list(), hasLength(1));
+      await library.documents.deleteOutput(id);
+      expect(await names(), isEmpty);
+      expect(library.namesIn(library.copies), hasLength(1));
+    });
+
+    test('are all kept or none', () async {
+      final file = File('${library.folder.path}/one.pdf')
+        ..writeAsStringSync('one');
+      await expectLater(
+        library.documents.addOutputs(PdfTool.split, [
+          (path: file.path, name: 'one.pdf', pageCount: 1),
+          (path: '${library.folder.path}/no.pdf', name: 'no', pageCount: 1),
+        ]),
+        throwsA(isA<FileSystemException>()),
+      );
+      expect(await names(), isEmpty);
+      expect(library.namesIn(library.copies), isEmpty);
     });
   });
 }

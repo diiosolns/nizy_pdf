@@ -40,6 +40,13 @@ void main() {
         );
       });
 
+      test('done mark', () {
+        expect(
+          contrast(Palette.greenDeep, Palette.greenLight),
+          greaterThanOrEqualTo(4.5),
+        );
+      });
+
       test('filled button', () {
         expect(
           contrast(Palette.white, Palette.blue),

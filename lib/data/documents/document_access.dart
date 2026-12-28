@@ -39,6 +39,9 @@ abstract interface class DocumentAccess {
   /// Shows the system picker. Returns null when it is closed without a choice.
   Future<String?> pick();
 
+  /// Like [pick], for any number of files. Empty when nothing was chosen.
+  Future<List<String>> pickMany();
+
   /// Fires when [takeIncoming] may have a file from another app, and once on
   /// listening, for a file that came before.
   Stream<void> get incoming;
@@ -72,6 +75,13 @@ abstract interface class DocumentAccess {
 
   Future<void> printFile(String path, String name, {required int pageCount});
 
+  /// Lets the user choose a place outside the app and writes a copy there.
+  /// False when they close the screen. The system asks before replacing a file.
+  Future<bool> saveFile(String path, String name);
+
+  /// Free bytes where [folder] is, or null when the phone does not say.
+  Future<int?> freeSpace(String folder);
+
   /// Gives up lasting access to a file the app no longer lists.
   Future<void> release(DocumentLocation location);
 }
@@ -97,6 +107,12 @@ class PlatformDocumentAccess implements DocumentAccess {
 
   @override
   Future<String?> pick() => _call('pick');
+
+  @override
+  Future<List<String>> pickMany() async {
+    final files = await _call<List<Object?>>('pickMany');
+    return files?.cast<String>() ?? const [];
+  }
 
   @override
   Future<String?> takeIncoming() => _call('takeIncoming');
@@ -163,6 +179,13 @@ class PlatformDocumentAccess implements DocumentAccess {
   @override
   Future<void> printFile(String path, String name, {required int pageCount}) =>
       _call('print', {'path': path, 'name': name, 'pages': pageCount});
+
+  @override
+  Future<bool> saveFile(String path, String name) async =>
+      await _call<bool>('save', {'path': path, 'name': name}) ?? false;
+
+  @override
+  Future<int?> freeSpace(String folder) => _call('freeSpace', {'path': folder});
 
   @override
   Future<void> release(DocumentLocation location) =>

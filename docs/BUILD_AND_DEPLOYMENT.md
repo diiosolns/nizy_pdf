@@ -35,7 +35,7 @@ The version is `version` in `pubspec.yaml`. The minimum versions are Android 7.0
 
 ## Design screenshots
 
-`python3 tool/screenshots/example_files.py` (needs reportlab and Pillow), then `flutter test tool/screenshots/screenshots_test.dart`. They write to `docs/design/phase-5`.
+`python3 tool/screenshots/example_files.py` (needs reportlab and Pillow), then `flutter test tool/screenshots/screenshots_test.dart`. They write to `docs/design/phase-6`.
 
 ## Checks on GitHub
 

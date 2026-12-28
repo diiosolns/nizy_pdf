@@ -3,12 +3,15 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/documents/document_repository.dart';
+import '../data/tools/pdf_tool.dart';
 import '../features/favourites/favourites_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/home/search_screen.dart';
 import '../features/reader/reader_controller.dart';
 import '../features/reader/reader_screen.dart';
 import '../features/settings/settings_screen.dart';
+import '../features/tools/outputs_screen.dart';
+import '../features/tools/tool_screen.dart';
 import '../features/tools/tools_screen.dart';
 import 'app_shell.dart';
 import 'routes.dart';
@@ -16,7 +19,7 @@ import 'routes.dart';
 /// Where the app starts. `main` changes it when another app opened a file.
 final initialLocationProvider = Provider<String>((ref) => Routes.home);
 
-/// The reader and search sit beside the shell, not inside it, so that they
+/// The reader, the tools and search sit beside the shell, not inside it, so that they
 /// cover the tabs.
 final routerProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
@@ -34,6 +37,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.search,
         builder: (context, state) => const SearchScreen(),
+      ),
+      GoRoute(
+        path: Routes.outputs,
+        builder: (context, state) => const OutputsScreen(),
+      ),
+      GoRoute(
+        path: Routes.toolPath,
+        redirect: (context, state) => _tool(state) == null ? Routes.home : null,
+        builder: (context, state) => ToolScreen(tool: _tool(state)!),
       ),
       GoRoute(
         path: Routes.reader,
@@ -57,6 +69,9 @@ final routerProvider = Provider<GoRouter>((ref) {
     ..onDispose(router.dispose);
   return router;
 });
+
+PdfTool? _tool(GoRouterState state) =>
+    PdfTool.values.asNameMap()[state.pathParameters['tool']];
 
 ReaderTarget? _target(GoRouterState state) {
   final values = state.uri.queryParameters;

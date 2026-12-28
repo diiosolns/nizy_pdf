@@ -4,7 +4,7 @@ A PDF is treated as untrusted input, and what the user reads is treated as priva
 
 ## What the app can reach
 
-- No storage permission. It reads only files the user picks or sends to it.
+- No storage or photo permission. It reads only files and pictures the user picks or sends to it.
 - Android accepts only `content://` addresses from other apps. A `file://` address could point at the app's own data, so it is ignored.
 - On Android the app asks for write access to a picked file only so that Rename can work. Contents of an original are never written.
 - Access to a file is given back when its entry is removed.
@@ -16,6 +16,8 @@ A PDF is treated as untrusted input, and what the user reads is treated as priva
 | Names, sizes, dates, favourites, last page and view, bookmarks and their names | `library/library.sqlite` in private storage | The document is removed |
 | Copies of files from apps that lend them only for a moment | `library/copies` in private storage, under random names | The document is removed, or the copies pass 500 MB and it is the oldest without a star or bookmarks |
 | Pictures of first pages | Cache folder, at most 300 | The document is removed, or the system clears the cache |
+| Files made by the tools | `library/copies` in private storage, under random names | The user deletes them |
+| Working files of a tool, among them unlocked copies of locked documents | `library/working` in private storage | The job ends, fails or is stopped, or the next start |
 | An unlocked copy of a locked document, only while it prints | Cache folder, under a random name | The print screen closes, or the next start if the app was stopped |
 
 The `library` folder is left out of Android and iCloud backups and device transfers. Files saved by the app are not encrypted beyond what the phone's own storage encryption gives.
@@ -32,6 +34,18 @@ A password goes from the text field to the PDF engine and is not saved, logged o
 - A link to outside the document shows its full address and asks first. Only `http`, `https`, `mailto` and `tel` can be opened, always in another app.
 - When the author forbids copying or printing, the reader refuses it and says why.
 - Damaged, empty and non-PDF files are refused with a message and are not added to the list.
+
+- Tools are refused when the author forbids copying, printing or rearranging, because the new file would lift those limits.
+
+## Tools
+
+- Everything is done on the phone. Nothing is uploaded.
+- Originals are only read. Every tool saves a new file.
+- A file made from a locked PDF has no password. The screen says so before the work starts.
+- Pages that were removed or left out are really gone from the new file, with their text, pictures and form answers.
+- Pictures go into a PDF without the place, time and camera data that phones store in them. The app's copies of the picked pictures are deleted when the tool closes.
+- Save to phone puts a copy where the user chooses. From then on, other apps with access to that folder can read it.
+- The packed parts of a PDF have a size limit when unpacked, so a file made to fill the memory is refused.
 
 ## Logs
 

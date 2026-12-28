@@ -39,6 +39,16 @@ class OpenPdf {
   bool get allowsCopying => pdf.permissions?.allowsCopying ?? true;
   bool get allowsPrinting => pdf.permissions?.allowsPrinting ?? true;
 
+  /// Whether the tools may use it. A new file has no protection, so making one
+  /// would lift every limit the author has set, not only the one on pages.
+  bool get allowsNewFiles {
+    final permissions = pdf.permissions;
+    return permissions == null ||
+        permissions.allowsDocumentAssembly &&
+            permissions.allowsCopying &&
+            permissions.allowsPrinting;
+  }
+
   /// The pages as the file has them, while the view is turned.
   List<PdfPage>? _unturned;
 
@@ -73,16 +83,23 @@ class OpenPdf {
   }
 
   /// Writes a copy that needs no password.
-  Future<void> writeUnlocked(String path) async {
+  Future<void> writeUnlocked(
+    String path, {
+    PdfDocumentSaveCancellationToken? cancellation,
+  }) async {
     // Saving would make a turned view part of the file.
     final turned = pdf.pages;
     if (_unturned case final pages?) pdf.pages = pages;
     final file = await File(path).open(mode: FileMode.writeOnly);
     try {
-      await pdf.saveTo((chunk, _) async {
-        await file.writeFrom(chunk);
-        return chunk.length;
-      }, removeSecurity: true);
+      await pdf.saveTo(
+        (chunk, _) async {
+          await file.writeFrom(chunk);
+          return chunk.length;
+        },
+        removeSecurity: true,
+        cancellationToken: cancellation,
+      );
     } finally {
       await file.close();
       if (_unturned != null) pdf.pages = turned;

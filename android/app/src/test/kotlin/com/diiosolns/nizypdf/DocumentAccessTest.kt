@@ -1,6 +1,7 @@
 package com.diiosolns.nizypdf
 
 import android.app.Activity
+import android.content.ClipData
 import android.content.ContentProvider
 import android.content.ContentValues
 import android.content.Intent
@@ -14,6 +15,7 @@ import android.provider.OpenableColumns
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.StandardMethodCodec
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileNotFoundException
 import java.nio.ByteBuffer
@@ -56,28 +58,39 @@ class DocumentAccessTest {
             this.handler = handler
         }
 
-        /** Returns the result, or the error code after "error:". */
-        fun call(method: String, vararg arguments: Pair<String, Any?>): Any? {
-            var done = false
-            var result: Any? = null
+        /** Hands the result to [answer], or the error code after "error:". */
+        fun start(method: String, vararg arguments: Pair<String, Any?>, answer: (Any?) -> Unit) {
             val message = codec.encodeMethodCall(MethodCall(method, mapOf(*arguments)))
             message.flip()
             handler!!.onMessage(message) { reply ->
                 reply!!.flip()
-                result = try {
+                val result = try {
                     codec.decodeEnvelope(reply)
                 } catch (error: io.flutter.plugin.common.FlutterException) {
                     "error:${error.code}"
                 }
-                done = true
+                answer(result)
             }
+        }
+
+        fun waitFor(done: () -> Boolean) {
             repeat(200) {
                 shadowOf(Looper.getMainLooper()).idle()
-                if (done) return result
+                if (done()) return
                 Thread.sleep(10)
             }
-            fail("No answer to $method")
-            return null
+            fail("No answer")
+        }
+
+        fun call(method: String, vararg arguments: Pair<String, Any?>): Any? {
+            var done = false
+            var result: Any? = null
+            start(method, *arguments) {
+                result = it
+                done = true
+            }
+            waitFor { done }
+            return result
         }
     }
 
@@ -212,6 +225,54 @@ class DocumentAccessTest {
         assertTrue(send.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
     }
 
+    @Test
+    fun `several files can be picked at once`() {
+        var answer: Any? = null
+        messenger.start("pickMany") { answer = it }
+        val intent = shadowOf(activity).nextStartedActivity
+        assertTrue(intent.getBooleanExtra(Intent.EXTRA_ALLOW_MULTIPLE, false))
+        val data = picked(FILE).apply {
+            clipData = ClipData.newRawUri(null, Uri.parse(FILE)).apply {
+                addItem(ClipData.Item(Uri.parse("$ROOT/second")))
+            }
+        }
+        access.onActivityResult(PICK, Activity.RESULT_OK, data)
+        assertEquals(listOf(FILE, "$ROOT/second"), answer)
+        messenger.start("pickMany") { answer = it }
+        access.onActivityResult(PICK, Activity.RESULT_CANCELED, null)
+        assertEquals(emptyList<String>(), answer)
+    }
+
+    @Test
+    fun `a copy is written to the place the user chose`() {
+        val source = File(activity.filesDir, "result.pdf").apply { writeBytes(CONTENT) }
+        val target = ByteArrayOutputStream()
+        shadowOf(activity.contentResolver).registerOutputStream(Uri.parse("$ROOT/new"), target)
+        var answer: Any? = null
+        messenger.start("save", "path" to source.path, "name" to "Result.pdf") { answer = it }
+        val intent = shadowOf(activity).nextStartedActivity
+        assertEquals(Intent.ACTION_CREATE_DOCUMENT, intent.action)
+        assertEquals("Result.pdf", intent.getStringExtra(Intent.EXTRA_TITLE))
+        access.onActivityResult(SAVE, Activity.RESULT_OK, picked("$ROOT/new"))
+        messenger.waitFor { answer != null }
+        assertEquals(true, answer)
+        assertArrayEquals(CONTENT, target.toByteArray())
+    }
+
+    @Test
+    fun `closing the save screen saves nothing`() {
+        var answer: Any? = null
+        messenger.start("save", "path" to "result.pdf", "name" to "Result.pdf") { answer = it }
+        access.onActivityResult(SAVE, Activity.RESULT_CANCELED, null)
+        assertEquals(false, answer)
+    }
+
+    @Test
+    fun `free space is told`() {
+        val free = messenger.call("freeSpace", "path" to activity.filesDir.path) as Number
+        assertTrue(free.toLong() >= 0)
+    }
+
     private fun picked(uri: String) = Intent().setData(Uri.parse(uri)).addFlags(
         Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
             Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION,
@@ -222,6 +283,7 @@ class DocumentAccessTest {
 
     private companion object {
         const val PICK = 4001
+        const val SAVE = 4002
         const val AUTHORITY = "other.app"
         const val ROOT = "content://$AUTHORITY"
         const val FILE = "$ROOT/report"

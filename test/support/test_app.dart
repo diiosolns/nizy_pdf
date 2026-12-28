@@ -8,7 +8,9 @@ import 'package:nizy_pdf/app/theme/app_theme.dart';
 import 'package:nizy_pdf/data/documents/bookmark_repository.dart';
 import 'package:nizy_pdf/data/documents/document_repository.dart';
 import 'package:nizy_pdf/data/settings/settings_repository.dart';
+import 'package:nizy_pdf/data/tools/tool_runner.dart';
 import 'package:nizy_pdf/features/settings/settings_screen.dart';
+import 'package:nizy_pdf/features/tools/images_setup.dart';
 import 'package:nizy_pdf/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -32,7 +34,11 @@ Future<SettingsRepository> loadSettings() async => SettingsRepository(
 );
 
 /// The whole app. Pass [incoming] to start it from another app's file.
-Future<Widget> buildApp({TestLibrary? library, String? incoming}) async {
+Future<Widget> buildApp({
+  TestLibrary? library,
+  String? incoming,
+  List<String> pictures = const [],
+}) async {
   library ??= TestLibrary();
   return ProviderScope(
     // A new key gives every call fresh providers, as a restart would.
@@ -45,6 +51,8 @@ Future<Widget> buildApp({TestLibrary? library, String? incoming}) async {
         BookmarkRepository(library.database),
       ),
       documentAccessProvider.overrideWithValue(library.access),
+      toolRunnerProvider.overrideWithValue(library.tools),
+      pickImagesProvider.overrideWithValue(() async => pictures),
       if (incoming != null)
         initialLocationProvider.overrideWithValue(Routes.file(incoming)),
     ],

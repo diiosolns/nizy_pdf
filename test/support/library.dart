@@ -7,6 +7,9 @@ import 'package:nizy_pdf/data/database/library_database.dart';
 import 'package:nizy_pdf/data/documents/document_repository.dart';
 import 'package:nizy_pdf/data/documents/document_summary.dart';
 
+import 'package:nizy_pdf/data/pdf/pdf_engine.dart';
+import 'package:nizy_pdf/data/tools/tool_runner.dart';
+
 import 'fake_access.dart';
 
 final threePages = File('test/fixtures/three-pages.pdf');
@@ -20,6 +23,12 @@ final scan = File('test/fixtures/scan.pdf');
 
 /// The handbook, with copying and printing forbidden.
 final restricted = File('test/fixtures/restricted.pdf');
+
+/// Four pages with pictures, form fields and links by name.
+final letters = File('test/fixtures/letters.pdf');
+
+/// A photo, and a grey picture with soft edges.
+final photos = File('test/fixtures/photos.pdf');
 
 /// A repository on real files and a real database, with other apps faked.
 class TestLibrary {
@@ -40,6 +49,7 @@ class TestLibrary {
 
   Directory get copies => Directory('${folder.path}/copies');
   Directory get thumbnails => Directory('${folder.path}/thumbnails');
+  Directory get working => Directory('${folder.path}/working');
   Directory get printing => Directory('${folder.path}/printing');
   List<String> namesIn(Directory directory) => directory.existsSync()
       ? directory.listSync().map((file) => file.uri.pathSegments.last).toList()
@@ -63,6 +73,14 @@ class TestLibrary {
       clock: () => now,
     );
   }
+
+  /// Fresh each time, as after a restart.
+  ToolRunner get tools => ToolRunner(
+    documents: documents,
+    access: access,
+    engine: PdfEngine(),
+    working: working,
+  );
 
   /// Closes everything and starts again on the same files.
   Future<void> restart() async {

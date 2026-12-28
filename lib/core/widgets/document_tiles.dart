@@ -70,7 +70,7 @@ class DocumentRow extends StatelessWidget {
           if (missing)
             const _MissingThumbnail()
           else
-            _Thumbnail(document, width: 44),
+            DocumentThumbnail(document, width: 44),
           const SizedBox(width: Space.m),
           Expanded(
             child: Column(
@@ -170,7 +170,7 @@ class DocumentGridTile extends StatelessWidget {
               ),
               child: missing
                   ? const _MissingThumbnail()
-                  : _Thumbnail(document, width: 64),
+                  : DocumentThumbnail(document, width: 64),
             ),
           ),
           if (document.isUnfinished)
@@ -252,7 +252,7 @@ class ContinueReadingCard extends StatelessWidget {
         onTap: onOpen == null ? null : () => onOpen!(document),
         child: Row(
           children: [
-            _Thumbnail(document, width: 72),
+            DocumentThumbnail(document, width: 72),
             const SizedBox(width: Space.l),
             Expanded(
               child: Column(
@@ -308,8 +308,9 @@ class _ProgressBar extends StatelessWidget {
   }
 }
 
-class _Thumbnail extends StatelessWidget {
-  const _Thumbnail(this.document, {required this.width});
+/// The cached first page of a listed document.
+class DocumentThumbnail extends StatelessWidget {
+  const DocumentThumbnail(this.document, {required this.width, super.key});
 
   final DocumentSummary document;
   final double width;

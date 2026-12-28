@@ -6,10 +6,18 @@
 import io
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageOps
 from pypdf import PdfReader, PdfWriter
 from pypdf.constants import UserAccessPermissions
+from pypdf.generic import (
+    ArrayObject,
+    DictionaryObject,
+    FloatObject,
+    NameObject,
+    TextStringObject,
+)
 from reportlab.lib.pagesizes import A4
+from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen import canvas
 
 FOLDER = Path(__file__).parent.parent / "test" / "fixtures"
@@ -95,3 +103,71 @@ restricted.encrypt(
 )
 with (FOLDER / "restricted.pdf").open("wb") as file:
     restricted.write(file)
+
+
+def letters() -> bytes:
+    """Four pages, each with a picture, a filled form field and a link by name.
+
+    All pages share one list of pictures and fonts, as many programs write it.
+    """
+    data = io.BytesIO()
+    pdf = canvas.Canvas(data, pagesize=A4, invariant=1)
+    for number in range(1, 5):
+        pdf.setFont("Helvetica", 24)
+        pdf.drawString(72, 760, f"Letter {number}")
+        color = (number * 60, 40, 255 - number * 60)
+        picture = io.BytesIO()
+        Image.new("RGB", (40 + number, 40), color).save(picture, "PNG")
+        pdf.drawImage(ImageReader(picture), 72, 500, 200, 200)
+        for name, value in (("answer", f"Secret {number}"), ("shared", "Both")):
+            y = 420 if name == "answer" else 380
+            pdf.acroForm.textfield(
+                name=f"{name}{number}", value=value, x=72, y=y, width=200, height=24
+            )
+        pdf.showPage()
+    pdf.save()
+    writer = PdfWriter(clone_from=PdfReader(io.BytesIO(data.getvalue())))
+    shared = DictionaryObject()
+    for page in writer.pages:
+        for kind, entries in page["/Resources"].get_object().items():
+            if isinstance(entries.get_object(), DictionaryObject):
+                target = shared.setdefault(NameObject(kind), DictionaryObject())
+                target.update(entries.get_object())
+    reference = writer._add_object(shared)
+    for number, page in enumerate(writer.pages, 1):
+        page[NameObject("/Resources")] = reference
+        writer.add_named_destination(f"letter{number}", number - 1)
+    for number, page in enumerate(writer.pages, 1):
+        link = DictionaryObject()
+        link.update({
+            NameObject("/Type"): NameObject("/Annot"),
+            NameObject("/Subtype"): NameObject("/Link"),
+            NameObject("/Rect"): ArrayObject([FloatObject(n) for n in (72, 750, 300, 790)]),
+            NameObject("/Dest"): TextStringObject(f"letter{number % 4 + 1}"),
+        })
+        page["/Annots"].append(writer._add_object(link))
+        writer.add_outline_item(f"Part {number}", number - 1)
+    out = io.BytesIO()
+    writer.write(out)
+    return out.getvalue()
+
+
+def photos() -> bytes:
+    """Two pages: a photo, and a grey one with soft edges, both without text."""
+    data = io.BytesIO()
+    pdf = canvas.Canvas(data, pagesize=(300, 400), invariant=1, pageCompression=1)
+    base = Image.effect_noise((60, 80), 120).resize((1200, 1600), Image.BICUBIC)
+    colour = ImageOps.colorize(base, "#102040", "#FFE0A0", mid="#30A060")
+    picture = io.BytesIO()
+    colour.save(picture, "JPEG", quality=80)
+    pdf.drawImage(ImageReader(picture), 0, 0, 300, 400)
+    pdf.showPage()
+    soft = Image.merge("LA", (base.resize((300, 400)), Image.linear_gradient("L").resize((300, 400))))
+    pdf.drawImage(ImageReader(soft.convert("RGBA")), 0, 0, 300, 400, mask="auto")
+    pdf.showPage()
+    pdf.save()
+    return data.getvalue()
+
+
+(FOLDER / "letters.pdf").write_bytes(letters())
+(FOLDER / "photos.pdf").write_bytes(photos())

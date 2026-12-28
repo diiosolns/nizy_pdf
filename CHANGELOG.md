@@ -6,6 +6,12 @@ This file follows [Keep a Changelog](https://keepachangelog.com/) and the projec
 
 ### Added
 
+- Tools (Phase 6): merge and reorder, split, extract, rotate, remove pages, images to PDF, and compress. All of them work offline.
+- A page picker that takes taps or typed ranges and shows the result before anything is saved.
+- Three compression levels with the size before and after. A copy that is not smaller is not saved.
+- Progress and Stop while a tool works. A stopped or failed job leaves nothing behind.
+- Files you made: a list to open, share, save to the phone, rename or delete the new files.
+- Database version 4, with a migration that keeps existing data.
 - Favourites (Phase 5): add or remove a star in a file's menu or in the reader, with a sorted list on its own tab.
 - Bookmarks: mark a page with one tap, name it, and return to it from the list beside Pages and Outline.
 - Reading progress as a bar in the grid.

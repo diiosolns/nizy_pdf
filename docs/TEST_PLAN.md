@@ -14,7 +14,7 @@ Results are recorded in [TEST_RESULTS.md](TEST_RESULTS.md). A check that was not
 | 3 | Database migrations, sorting, search, duplicate files | Picker, opening from other apps (app closed and running), withdrawn access |
 | 4 | Passwords, search, page position | Scrolling, zoom, rotation, printing, memory |
 | 5 | Favourites, bookmarks, resume | Restart |
-| 6 | Page order, rotation, originals unchanged, clean-up | Low storage, cancelling |
+| 6 | Page order, rotation, originals unchanged, sizes, low storage, cancelling, clean-up | Speed and memory with large files, photo picker, saving to a folder |
 | 7 | Both languages complete | Kiswahili review by a fluent speaker |
 | 8 | No ads in the reader or Settings | Test ads, consent, offline |
 | 9 | Integration tests | Full matrix, speed, memory, app size |
@@ -54,6 +54,19 @@ Results are recorded in [TEST_RESULTS.md](TEST_RESULTS.md). A check that was not
 6. Tap Bookmark on the named page to remove it, then Undo.
 7. Stop in the middle of a file and go Home. Continue reading shows it, and the grid shows a bar.
 8. Read a file to its last page. It leaves Continue reading.
+
+## Phone checklist for Phase 6
+
+1. Install over the Phase 5 test app. Files, favourites and bookmarks are still there.
+2. Merge three PDFs and drag them into another order. Open the result and check the order.
+3. Split a PDF by ranges, then into files of two pages.
+4. Extract, rotate and remove a few pages. The original stays as it was.
+5. Make a PDF from photos taken upright and sideways. All of them stand the right way up.
+6. Compress a scan or a photo PDF at each level. Compare the sizes, zoom into the pictures, and say how long it took.
+7. Compress a long file and tap Stop. Nothing new appears under Files you made.
+8. Use a tool on a PDF with a password. The result opens without one.
+9. Share a result to WhatsApp, and use Save to phone. The file appears in the folder you chose.
+10. Delete a file under Files you made.
 
 ## Test files
 

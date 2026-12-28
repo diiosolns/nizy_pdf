@@ -71,6 +71,12 @@ class FakeAccess implements DocumentAccess {
   @override
   Future<String?> pick() async => nextPick;
 
+  /// The next answer of [pickMany].
+  List<String> nextPicks = [];
+
+  @override
+  Future<List<String>> pickMany() async => nextPicks;
+
   @override
   Stream<void> get incoming => _incoming.stream;
 
@@ -153,6 +159,20 @@ class FakeAccess implements DocumentAccess {
       bytes: File(path).readAsBytesSync(),
     ));
   }
+
+  /// Copies saved outside the app, by name.
+  final saved = <String, List<int>>{};
+
+  @override
+  Future<bool> saveFile(String path, String name) async {
+    saved[name] = File(path).readAsBytesSync();
+    return true;
+  }
+
+  int? free;
+
+  @override
+  Future<int?> freeSpace(String folder) async => free;
 
   @override
   Future<void> release(DocumentLocation location) async =>

@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 
 import '../documents/reading_view.dart';
+import '../tools/pdf_tool.dart';
 import 'library_database.steps.dart';
 part 'library_database.g.dart';
 
@@ -17,6 +18,9 @@ enum DocumentAccessKind {
 
   /// The app keeps its own copy.
   privateCopy,
+
+  /// Made by a tool and kept in the app until the user deletes it.
+  generated,
 }
 
 /// Stores times as UTC milliseconds.
@@ -108,7 +112,20 @@ class Bookmarks extends Table {
   ];
 }
 
-@DriftDatabase(tables: [Documents, ReadingStates, Bookmarks])
+/// Files made by the tools. Each is a document as well, so that it can be read,
+/// marked and shared like any other.
+@DataClassName('OutputRecord')
+class Outputs extends Table {
+  IntColumn get documentId =>
+      integer().references(Documents, #id, onDelete: KeyAction.cascade)();
+  TextColumn get tool => textEnum<PdfTool>()();
+  IntColumn get createdAt => integer().map(const _UtcMillis())();
+
+  @override
+  Set<Column> get primaryKey => {documentId};
+}
+
+@DriftDatabase(tables: [Documents, ReadingStates, Bookmarks, Outputs])
 class LibraryDatabase extends _$LibraryDatabase {
   LibraryDatabase(super.executor);
 
@@ -117,7 +134,7 @@ class LibraryDatabase extends _$LibraryDatabase {
     : super(NativeDatabase.createInBackground(file));
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   // See "Migrations" in docs/DATABASE_DESIGN.md.
   @override
@@ -130,6 +147,7 @@ class LibraryDatabase extends _$LibraryDatabase {
         await m.addColumn(states, states.turns);
       },
       from2To3: (m, schema) => m.createTable(schema.bookmarks),
+      from3To4: (m, schema) => m.createTable(schema.outputs),
     ),
     beforeOpen: (details) => customStatement('PRAGMA foreign_keys = ON'),
   );
