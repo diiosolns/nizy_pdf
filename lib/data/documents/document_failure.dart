@@ -13,6 +13,9 @@ enum DocumentProblem {
   /// Protected in a way the PDF engine does not know.
   unsupported,
   lowStorage,
+
+  /// The phone has no printing, or cannot print this file.
+  cannotPrint,
   unknown,
 }
 

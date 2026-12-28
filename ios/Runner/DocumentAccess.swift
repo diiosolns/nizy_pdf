@@ -97,6 +97,11 @@ final class DocumentAccess: NSObject, UIDocumentPickerDelegate {
       share(
         path: arguments["path"] as? String, source: source,
         name: arguments["name"] as? String ?? "document.pdf", result)
+    case "print":
+      let source = handle(for: arguments)
+      printFile(
+        path: arguments["path"] as? String, source: source,
+        name: arguments["name"] as? String ?? "document.pdf", result)
     case "release":
       if let uri = arguments["uri"] as? String { handedOver[uri] = nil }
       result(nil)
@@ -239,6 +244,53 @@ final class DocumentAccess: NSObject, UIDocumentPickerDelegate {
       sheet.popoverPresentationController?.permittedArrowDirections = []
       screen.present(sheet, animated: true)
       result(nil)
+    } catch {
+      Self.fail(result, error)
+    }
+  }
+
+  /// Answers when iOS no longer needs the file, also when nothing was printed.
+  private func printFile(
+    path: String?, source: () throws -> URL, name: String, _ result: @escaping FlutterResult
+  ) {
+    do {
+      let url = try path.map { URL(fileURLWithPath: $0) } ?? source()
+      let scoped = url.startAccessingSecurityScopedResource()
+      func release() {
+        if scoped { url.stopAccessingSecurityScopedResource() }
+      }
+      guard UIPrintInteractionController.isPrintingAvailable,
+        UIPrintInteractionController.canPrint(url), let view = topScreen()?.view
+      else {
+        release()
+        throw Failure(code: "cannot_print")
+      }
+      let info = UIPrintInfo.printInfo()
+      info.outputType = .general
+      info.jobName = name
+      let printer = UIPrintInteractionController.shared
+      printer.printInfo = info
+      printer.printingItem = url
+      let finished: UIPrintInteractionController.CompletionHandler = { printer, _, error in
+        printer.printingItem = nil
+        release()
+        if error == nil {
+          result(nil)
+        } else {
+          Self.fail(result, Failure(code: "cannot_print"))
+        }
+      }
+      // An iPad needs a place to point the sheet at.
+      let shown =
+        UIDevice.current.userInterfaceIdiom == .pad
+        ? printer.present(
+          from: CGRect(x: view.bounds.midX, y: view.bounds.midY, width: 0, height: 0),
+          in: view, animated: true, completionHandler: finished)
+        : printer.present(animated: true, completionHandler: finished)
+      if !shown {
+        release()
+        throw Failure(code: "cannot_print")
+      }
     } catch {
       Self.fail(result, error)
     }

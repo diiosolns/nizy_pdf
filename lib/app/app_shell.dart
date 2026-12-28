@@ -1,8 +1,8 @@
-import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
+import 'theme/app_theme.dart';
 
 /// The four tabs.
 class AppShell extends StatelessWidget {
@@ -14,9 +14,6 @@ class AppShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
-    final iconBrightness = scheme.brightness == Brightness.dark
-        ? Brightness.light
-        : Brightness.dark;
 
     return PopScope(
       // On Android, Back returns to Home first and leaves the app from there.
@@ -24,14 +21,8 @@ class AppShell extends StatelessWidget {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) shell.goBranch(0);
       },
-      child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle(
-          statusBarColor: Colors.transparent,
-          statusBarIconBrightness: iconBrightness,
-          statusBarBrightness: scheme.brightness,
-          systemNavigationBarColor: scheme.surfaceContainer,
-          systemNavigationBarIconBrightness: iconBrightness,
-        ),
+      child: AnnotatedRegion(
+        value: systemBarsFor(scheme),
         child: Scaffold(
           body: shell,
           bottomNavigationBar: DecoratedBox(

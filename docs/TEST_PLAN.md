@@ -31,6 +31,19 @@ Results are recorded in [TEST_RESULTS.md](TEST_RESULTS.md). A check that was not
 8. Delete or move an original with the file manager. Recent then says so and offers Find file.
 9. Open a PDF that has a password.
 
+## Phone checklist for Phase 4
+
+1. Scroll a long PDF fast, pinch, and double tap. Say if it stutters.
+2. Scroll hides the controls and one tap brings them back.
+3. Drag the page slider. Open Pages, choose a thumbnail, then jump to a number, then use Outline.
+4. In View, try horizontal scrolling, both zoom choices and rotation. Close the app fully and reopen the file: page and view are the same.
+5. Long press a word, stretch the selection and copy it into another app.
+6. Search a word and step through the matches with the keyboard open. Then search in a scan.
+7. Turn on Low light in a text PDF and in a scan.
+8. Tap a web link. The address is shown before the browser opens.
+9. Print to "Save as PDF" and open the result. Do the same with a PDF that has a password.
+10. Share from the reader. Turn the phone sideways while reading.
+
 ## Test files
 
 Small, large, image-heavy, scanned, encrypted and corrupt PDFs, from Phase 3. Generated files are preferred, so that no private document enters the repository. `python3 tool/generate_test_files.py` writes those in `test/fixtures`.

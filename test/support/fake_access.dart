@@ -47,6 +47,10 @@ class FakeAccess implements DocumentAccess {
   final files = <String, FakeFile>{};
   final shared = <String>[];
   final released = <String>[];
+
+  /// What reached the print screen.
+  final printed = <({String name, int pages, List<int> bytes})>[];
+  bool canPrint = true;
   final _incoming = StreamController<void>.broadcast();
   String? nextPick;
   String? _waiting;
@@ -128,6 +132,27 @@ class FakeAccess implements DocumentAccess {
   @override
   Future<void> shareFile(String path, String name) async =>
       shared.add('copy as $name');
+
+  @override
+  Future<void> print(
+    DocumentLocation location,
+    String name, {
+    required int pageCount,
+  }) => printFile(_file(location.uri).file.path, name, pageCount: pageCount);
+
+  @override
+  Future<void> printFile(
+    String path,
+    String name, {
+    required int pageCount,
+  }) async {
+    if (!canPrint) throw const DocumentFailure(DocumentProblem.cannotPrint);
+    printed.add((
+      name: name,
+      pages: pageCount,
+      bytes: File(path).readAsBytesSync(),
+    ));
+  }
 
   @override
   Future<void> release(DocumentLocation location) async =>

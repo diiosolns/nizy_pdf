@@ -13,7 +13,14 @@ class SettingsRepository {
   static const _gridKey = 'show_grid';
   static const _sortFieldKey = 'sort_field';
   static const _sortAscendingKey = 'sort_ascending';
-  static const keys = {_themeKey, _gridKey, _sortFieldKey, _sortAscendingKey};
+  static const _lowLightKey = 'low_light';
+  static const keys = {
+    _themeKey,
+    _gridKey,
+    _sortFieldKey,
+    _sortAscendingKey,
+    _lowLightKey,
+  };
 
   final SharedPreferencesWithCache _preferences;
 
@@ -27,6 +34,11 @@ class SettingsRepository {
   bool get showGrid => _preferences.getBool(_gridKey) ?? false;
 
   Future<void> setShowGrid(bool value) => _preferences.setBool(_gridKey, value);
+
+  bool get lowLight => _preferences.getBool(_lowLightKey) ?? false;
+
+  Future<void> setLowLight(bool value) =>
+      _preferences.setBool(_lowLightKey, value);
 
   DocumentSort get sort {
     final field = SortField.values
@@ -75,6 +87,21 @@ class ShowGridController extends Notifier<bool> {
   Future<void> set(bool value) {
     state = value;
     return ref.read(settingsRepositoryProvider).setShowGrid(value);
+  }
+}
+
+/// Dark pages in the reader, for every document.
+final lowLightProvider = NotifierProvider<LowLightController, bool>(
+  LowLightController.new,
+);
+
+class LowLightController extends Notifier<bool> {
+  @override
+  bool build() => ref.watch(settingsRepositoryProvider).lowLight;
+
+  Future<void> set(bool value) {
+    state = value;
+    return ref.read(settingsRepositoryProvider).setLowLight(value);
   }
 }
 

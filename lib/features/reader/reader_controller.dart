@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/documents/document_failure.dart';
 import '../../data/documents/document_repository.dart';
+import '../../data/documents/reading_view.dart';
 import '../../data/pdf/pdf_engine.dart';
 
 /// What the reader was asked to open.
@@ -52,14 +53,18 @@ class ReaderNeedsPassword extends ReaderState {
 
 class ReaderReady extends ReaderState {
   const ReaderReady({
+    required this.id,
     required this.name,
     required this.document,
     required this.firstPage,
+    required this.view,
   });
 
+  final int id;
   final String name;
   final OpenPdf document;
   final int firstPage;
+  final ReadingView view;
 }
 
 class ReaderFailed extends ReaderState {
@@ -84,7 +89,8 @@ class ReaderController extends Notifier<ReaderState> {
   OpenPdf? _open;
   Completer<String?>? _password;
   bool _asked = false;
-  int? _unsavedPage;
+  int _page = 1;
+  bool _pageUnsaved = false;
   Timer? _saveTimer;
   Future<void>? _settling;
 
@@ -109,18 +115,43 @@ class ReaderController extends Notifier<ReaderState> {
 
   /// Groups saves, because pages change quickly while scrolling.
   void pageChanged(int page) {
-    _unsavedPage = page;
+    _page = page;
+    _pageUnsaved = true;
     _saveTimer ??= Timer(const Duration(seconds: 1), savePage);
   }
 
   void savePage() {
     _saveTimer?.cancel();
     _saveTimer = null;
-    final page = _unsavedPage;
-    _unsavedPage = null;
-    if (page != null && _id != null) {
-      unawaited(_documents.savePage(_id!, page));
+    if (_pageUnsaved && _id != null) {
+      unawaited(_documents.savePage(_id!, _page));
     }
+    _pageUnsaved = false;
+  }
+
+  /// Changes how this document is shown, now and next time.
+  Future<void> show(ReadingView view) async {
+    final before = state;
+    if (before is! ReaderReady || before.view == view) return;
+    state = ReaderReady(
+      id: before.id,
+      name: before.name,
+      document: before.document,
+      firstPage: before.firstPage,
+      view: view,
+    );
+    unawaited(_documents.saveView(before.id, view, page: _page));
+    if (view.turns != before.view.turns) await before.document.turn(view.turns);
+  }
+
+  /// Shows the system's print screen.
+  Future<void> print() async {
+    final open = _open!;
+    await _documents.print(
+      _id!,
+      pageCount: open.pageCount,
+      writeUnlocked: open.locked ? open.writeUnlocked : null,
+    );
   }
 
   /// Work that waits until the first page is on screen.
@@ -135,7 +166,7 @@ class ReaderController extends Notifier<ReaderState> {
         FileTarget(:final uri) => await _documents.resolve(uri),
       };
       final record = await _documents.record(id);
-      final page = await _documents.page(id);
+      final reading = await _documents.reading(id);
       final source = await _documents.open(id);
       final open = await engine.open(source, askPassword: _askPassword);
       if (!ref.mounted) {
@@ -146,10 +177,15 @@ class ReaderController extends Notifier<ReaderState> {
       _id = id;
       _open = open;
       final count = open.pageCount;
+      _page = reading.page.clamp(1, count);
+      await open.turn(reading.view.turns);
+      if (!ref.mounted) return;
       state = ReaderReady(
+        id: id,
         name: record.displayName,
         document: open,
-        firstPage: (page ?? 1).clamp(1, count),
+        firstPage: _page,
+        view: reading.view,
       );
       await _documents.markOpened(
         id,

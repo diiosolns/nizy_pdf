@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_colors.dart';
@@ -156,6 +157,20 @@ ThemeData buildTheme(ColorScheme scheme) {
         );
       }),
     ),
+  );
+}
+
+/// The phone's own bars above and below an app with a bar at the bottom.
+SystemUiOverlayStyle systemBarsFor(ColorScheme scheme) {
+  final icons = scheme.brightness == Brightness.dark
+      ? Brightness.light
+      : Brightness.dark;
+  return SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: icons,
+    statusBarBrightness: scheme.brightness,
+    systemNavigationBarColor: scheme.surfaceContainer,
+    systemNavigationBarIconBrightness: icons,
   );
 }
 

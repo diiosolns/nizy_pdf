@@ -13,9 +13,10 @@ A PDF is treated as untrusted input, and what the user reads is treated as priva
 
 | Data | Where | Kept until |
 |---|---|---|
-| Names, sizes, dates, last page | `library/library.sqlite` in private storage | The document is removed |
+| Names, sizes, dates, last page and view | `library/library.sqlite` in private storage | The document is removed |
 | Copies of files from apps that lend them only for a moment | `library/copies` in private storage, under random names | The document is removed, or the copies pass 500 MB and it is the oldest non-favourite |
 | Pictures of first pages | Cache folder, at most 300 | The document is removed, or the system clears the cache |
+| An unlocked copy of a locked document, only while it prints | Cache folder, under a random name | The print screen closes, or the next start if the app was stopped |
 
 The `library` folder is left out of Android and iCloud backups and device transfers. Files saved by the app are not encrypted beyond what the phone's own storage encryption gives.
 
@@ -27,13 +28,18 @@ A password goes from the text field to the PDF engine and is not saved, logged o
 
 ## Documents
 
-- PDFium is built without a JavaScript engine on Android. The iOS build is checked in Phase 4.
-- Links inside a document do nothing yet. Phase 4 adds them, with the address shown first.
+- PDFium is built without a JavaScript engine on both platforms, so scripts in a PDF cannot run. On Android the build settings say so. The iOS library contains PDFium's stand-in for builds without scripts and no trace of the V8 engine.
+- A link to outside the document shows its full address and asks first. Only `http`, `https`, `mailto` and `tel` can be opened, always in another app.
+- When the author forbids copying or printing, the reader refuses it and says why.
 - Damaged, empty and non-PDF files are refused with a message and are not added to the list.
 
 ## Logs
 
 Errors between Android, iOS and Dart carry only a code, because the system's own messages can contain file names. The PDF package writes its name for a document to the log, so the app gives it a number instead of the path.
+
+## Printing
+
+The document goes to the phone's own print screen, and from there to the printer or print service the user picks. Print services cannot ask for a password, so a locked document is printed from a temporary unlocked copy.
 
 ## Sharing
 

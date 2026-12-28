@@ -1,5 +1,36 @@
 # Test results
 
+## Phase 4, 27 December 2026
+
+Run on Linux with Flutter 3.50.4.
+
+**Passed**
+
+- `dart format`: nothing to change. `flutter analyze`: no issues.
+- `flutter test`: 141 tests, 34 of them new. The reader tests use the whole app with the real PDF engine; other apps, the print screen and the browser are faked. They cover:
+  - going to a page by slider, number, thumbnail and outline, and double-tap zoom
+  - controls that hide while scrolling, return with a tap, and stay for a screen reader
+  - page, scrolling, fit, rotation and low light after a restart
+  - search in any case and across lines, next and previous, a word that is not there, and a scan
+  - copying and printing, and a document that forbids both
+  - links inside the document, to a website, and of a blocked kind
+  - a locked document printed from an unlocked copy, which is gone afterwards
+  - moving a version 1 database to version 2 with its data
+  - small phone and landscape at 200% text, and touch size, labels and contrast in both themes
+- Android code tests: 15, 5 of them new, for handing a file to the print screen.
+- The release APK builds, 54.0 MB with 64-bit and 32-bit ARM. Its 64-bit libraries are aligned for 16 KB pages, it asks for no user-facing permission, and it is signed like the Phase 3 test app, so it installs over it.
+- The iOS PDFium library that pdfrx uses contains no JavaScript engine.
+- Reading speed on Linux, which is **not** phone performance: a 43 MB picture PDF opens in 68 ms or less, and 30 of its pages are drawn in 0.66 seconds. A 1,000-page text PDF opens in 6 ms or less.
+
+**Failed**
+
+- None in the final run.
+
+**Not run**
+
+- Anything on a phone, including real printing, smoothness, memory and a real screen reader.
+- The iOS code of this phase has not been compiled yet. GitHub does that on the pull request.
+
 ## Phase 3, 27 December 2026
 
 Run on Linux with Flutter 3.50.4.

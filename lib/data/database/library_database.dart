@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 
+import '../documents/reading_view.dart';
+import 'library_database.steps.dart';
 part 'library_database.g.dart';
 
 /// How the app can reach a document.
@@ -74,6 +76,13 @@ class ReadingStates extends Table {
 
   /// Counted from 1.
   IntColumn get page => integer()();
+
+  /// Empty until the reader chooses, so that a default can still change.
+  TextColumn get scrolling => textEnum<PageScrolling>().nullable()();
+  TextColumn get fit => textEnum<PageFit>().nullable()();
+
+  /// Quarter turns to the right. Only the view turns, never the file.
+  IntColumn get turns => integer().withDefault(const Constant(0))();
   IntColumn get updatedAt => integer().map(const _UtcMillis())();
 
   @override
@@ -89,11 +98,19 @@ class LibraryDatabase extends _$LibraryDatabase {
     : super(NativeDatabase.createInBackground(file));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
-  // For version 2 and later, see "Migrations" in docs/DATABASE_DESIGN.md.
+  // See "Migrations" in docs/DATABASE_DESIGN.md.
   @override
   MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: stepByStep(
+      from1To2: (m, schema) async {
+        final states = schema.readingStates;
+        await m.addColumn(states, states.scrolling);
+        await m.addColumn(states, states.fit);
+        await m.addColumn(states, states.turns);
+      },
+    ),
     beforeOpen: (details) => customStatement('PRAGMA foreign_keys = ON'),
   );
 }

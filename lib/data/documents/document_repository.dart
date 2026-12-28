@@ -10,6 +10,7 @@ import 'document_access.dart';
 import 'document_failure.dart';
 import 'document_source.dart';
 import 'document_summary.dart';
+import 'reading_view.dart';
 
 /// Every document the app knows, where it is, and what is kept about it.
 ///
@@ -21,6 +22,7 @@ class DocumentRepository {
     required this._access,
     required this.copies,
     required this.thumbnails,
+    required this.printing,
     this.copyBudget = 500 * 1000 * 1000,
     this.thumbnailLimit = 300,
     DateTime Function() clock = DateTime.now,
@@ -36,6 +38,9 @@ class DocumentRepository {
   /// Holds the app's own copies of borrowed files.
   final Directory copies;
   final Directory thumbnails;
+
+  /// Holds an unlocked copy of a locked document while it prints.
+  final Directory printing;
 
   /// Bytes. When copies need more, the ones opened longest ago go first.
   final int copyBudget;
@@ -62,11 +67,19 @@ class DocumentRepository {
 
   Future<DocumentRecord> record(int id) => _byId(id).getSingle();
 
-  Future<int?> page(int id) async {
+  /// Where the reader stopped and how the document was shown.
+  Future<({int page, ReadingView view})> reading(int id) async {
     final state = await (_db.select(
       _db.readingStates,
     )..where((row) => row.documentId.equals(id))).getSingleOrNull();
-    return state?.page;
+    return (
+      page: state?.page ?? 1,
+      view: const ReadingView().copyWith(
+        scrolling: state?.scrolling,
+        fit: state?.fit,
+        turns: state?.turns,
+      ),
+    );
   }
 
   // Opening
@@ -166,18 +179,30 @@ class DocumentRepository {
     ),
   );
 
-  Future<void> savePage(int id, int page) async {
+  Future<void> savePage(int id, int page) => _saveReading(
+    ReadingStatesCompanion.insert(
+      documentId: Value(id),
+      page: page,
+      updatedAt: _clock(),
+    ),
+  );
+
+  Future<void> saveView(int id, ReadingView view, {required int page}) =>
+      _saveReading(
+        ReadingStatesCompanion.insert(
+          documentId: Value(id),
+          page: page,
+          scrolling: Value(view.scrolling),
+          fit: Value(view.fit),
+          turns: Value(view.turns),
+          updatedAt: _clock(),
+        ),
+      );
+
+  Future<void> _saveReading(ReadingStatesCompanion values) async {
     // The document may be gone by the time a late save arrives.
-    if (await _byId(id).getSingleOrNull() == null) return;
-    await _db
-        .into(_db.readingStates)
-        .insertOnConflictUpdate(
-          ReadingStatesCompanion.insert(
-            documentId: Value(id),
-            page: page,
-            updatedAt: _clock(),
-          ),
-        );
+    if (await _byId(values.documentId.value).getSingleOrNull() == null) return;
+    await _db.into(_db.readingStates).insertOnConflictUpdate(values);
   }
 
   /// Copies a borrowed file into the app, so that it still opens after the
@@ -269,6 +294,35 @@ class DocumentRepository {
     return _access.shareFile(p.join(copies.path, file), document.displayName);
   }
 
+  /// Shows the system's print screen and waits until it is done with the file.
+  ///
+  /// Print services cannot ask for a password. For a locked document,
+  /// [writeUnlocked] writes a copy without one, which is deleted afterwards.
+  Future<void> print(
+    int id, {
+    required int pageCount,
+    Future<void> Function(String path)? writeUnlocked,
+  }) async {
+    final document = await record(id);
+    final name = document.displayName;
+    if (writeUnlocked != null) {
+      final file = _newName('pdf');
+      await printing.create(recursive: true);
+      try {
+        final path = p.join(printing.path, file);
+        await writeUnlocked(path);
+        await _access.printFile(path, name, pageCount: pageCount);
+      } finally {
+        await _deleteFile(printing, file);
+      }
+    } else if (document.privateFile case final file?) {
+      final path = p.join(copies.path, file);
+      await _access.printFile(path, name, pageCount: pageCount);
+    } else {
+      await _access.print(_location(document), name, pageCount: pageCount);
+    }
+  }
+
   /// Points a missing document at the file the user found. Its page and
   /// favourite status stay.
   Future<void> relink(int id, String uri) async {
@@ -335,6 +389,7 @@ class DocumentRepository {
     await _deleteStrays(thumbnails, {
       for (final d in documents) d.thumbnailFile,
     });
+    await _deleteStrays(printing, const {});
   }
 
   // Internal
