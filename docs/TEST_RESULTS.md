@@ -1,5 +1,65 @@
 # Test results
 
+## Phase 9, 28 December 2026
+
+Run on Linux with Flutter 3.50.4, and for the first time on Android: an Android 9 emulator with a 720 x 1280 screen and 2 GB of memory. It has no hardware acceleration and no Google Play services. It shows whether things work. Its times are many times longer than a phone's and only serve to compare two versions.
+
+**Passed**
+
+- `dart format`: nothing to change. `flutter analyze`: no issues.
+- `flutter test`: 304 tests, 2 more than in Phase 8, for reading a large part of a file in pieces and for a list that changes once when several files are missing.
+- Android code tests: 21, this time with everything they need. One now also checks that Nizy PDF is left out of its own share sheet.
+- `integration_test/app_test.dart` in profile mode on the emulator: the real app opens a 300-page file, scrolls, searches, marks a page, comes back to it and opens a second file.
+- The release build on the emulator, by hand:
+  - start, also after an update over the Phase 7 version, after a restart of the phone, in flight mode, and with the phone in Kiswahili
+  - a file from Android's own picker, and from the Files app with Nizy PDF closed and running
+  - a file sent without permission, a damaged file, and a file that is not a PDF: each is refused with its reason and is not listed
+  - a locked file with a wrong and then the right password; its first page is not kept as a picture
+  - 52 MB of photos on 30 pages, and 1,000 pages of text; a search that finds the only match on page 700
+  - the last page after the app was stopped, turning the phone, Android's print preview, the share sheet
+  - extracting two pages: the new file is there and the working folder is empty
+  - Tools without a connection: no ad, no gap and no message
+- `tool/check_release_start.sh` accepts the final build and rejects one without the fix below.
+- The release APK builds, 58.6 MB with 64-bit and 32-bit ARM, 0.1 MB more than in Phase 8, and is signed like the earlier test apps.
+
+**Measured**
+
+| | Before | After |
+|---|---|---|
+| Size of all 1,000 pages known, file from another app, emulator, 2 runs each | 26.8 and 26.5 s | 17.5 and 16.9 s |
+| The same on Linux, from a file descriptor, 2 runs each | 0.82 and 0.75 s | 0.22 and 0.21 s |
+
+| | Result |
+|---|---|
+| Start on the emulator, median of 5 | 6.1 s, against 6.0 s for Phase 7, which has no ads package. That is within the spread of the runs. |
+| Memory after the start (PSS) | 65 MB, against 59 MB for Phase 7 |
+| Memory while scrolling 52 MB of photos | 121 to 199 MB, back to 121 MB afterwards |
+| Memory in 1,000 pages of text | 83 MB, and 90 MB while searching |
+| Reading 2,000 listed documents from the database, Linux | 19 to 28 ms after the first time |
+
+The emulator drew every frame slower than 16 ms, as expected without a graphics chip. That says nothing about smoothness on a phone.
+
+**Failed, then fixed**
+
+- **The release build of Phase 8 stopped at its start.** The advertising SDK brings WorkManager 2.7, whose database class is created by name. The release build removed its constructor. The app tests, the debug build and GitHub's checks could not see it. `android/app/proguard-rules.pro` keeps it now, and GitHub starts the release build on every pull request.
+- The first run on GitHub: its emulator did not start, because the tool that makes the phone and the emulator used different folders. The app was not reached. The workflow now names the folder and stops at once when the emulator does.
+- Nizy PDF was listed in its own share sheet.
+- Each missing file made Home read and draw its list again.
+
+**Reviewed**
+
+- Accessibility: every main screen has tests for touch size, labels, contrast and 200% text, in both languages and themes. On the emulator the labels reach Android's accessibility service, page text included.
+- Privacy: after the runs the app's folder held only what [SECURITY.md](SECURITY.md) lists. The app's log lines contain numbers instead of file names.
+
+**Not run**
+
+- A real phone: smoothness, real start time, battery, printing on paper, WhatsApp and Telegram, a real screen reader.
+- A real test ad and the consent form. The emulator has no Google Play services.
+- Newer Android versions here. GitHub's new check starts the release build on Android 15.
+- A full phone and withdrawn access on a device. Both are covered by app tests.
+- The iOS app on an iPhone or simulator. GitHub compiles it on the pull request.
+- The Kiswahili has not been read by a fluent speaker.
+
 ## Phase 8, 28 December 2026
 
 Run on Linux with Flutter 3.50.4. In the app tests a stand-in takes the place of Google's SDK.

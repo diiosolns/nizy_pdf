@@ -17,6 +17,8 @@ Release signing, store builds and submission are added in Phase 10.
 | Check code | `dart format .`, `flutter analyze`, `flutter test` |
 | Android test build | `flutter build apk --debug` |
 | Android code tests, after a test build | `cd android && ./gradlew :app:testDebugUnitTest` |
+| Test the real app on a phone or emulator, with measurements | `flutter drive --profile --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart` |
+| Check that the finished Android app starts on a phone or emulator | `flutter build apk --release`, then `sh tool/check_release_start.sh` |
 | Regenerate database code after changing a table | `dart run build_runner build` |
 | iOS compile check, without signing | `flutter build ios --debug --no-codesign` |
 
@@ -53,7 +55,11 @@ A new language needs its ARB file, a name in `LanguagePreference`, a row in Sett
 
 ## Checks on GitHub
 
-`.github/workflows/checks.yml` runs on pull requests into `develop` and `main`: format, analyzer and tests on Linux, and an unsigned iOS build on macOS.
+`.github/workflows/checks.yml` runs on pull requests into `develop` and `main`: format, analyzer and tests on Linux, a start of the finished Android app on an emulator, and an unsigned iOS build on macOS.
+
+## The finished Android app is not the tested one
+
+A release build leaves out Java code that seems unused. Code that is only called by name is then missing, and no app test sees it. The Phase 8 build stopped at its start for this reason. Rules for what must stay are in `android/app/proguard-rules.pro`. Start a release build after every change of a package that has Android code.
 
 ## Signing
 

@@ -158,6 +158,9 @@ class DocumentAccessTest {
         assertEquals("application/pdf", send.type)
         assertEquals(Uri.parse(FILE), send.clipData!!.getItemAt(0).uri)
         assertTrue(send.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
+        @Suppress("DEPRECATION")
+        val left = chooser.getParcelableArrayExtra(Intent.EXTRA_EXCLUDE_COMPONENTS)!!
+        assertEquals(activity.componentName, left.single())
     }
 
     @Test

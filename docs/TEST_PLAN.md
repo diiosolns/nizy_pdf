@@ -17,7 +17,7 @@ Results are recorded in [TEST_RESULTS.md](TEST_RESULTS.md). A check that was not
 | 6 | Page order, rotation, originals unchanged, sizes, low storage, cancelling, clean-up | Speed and memory with large files, photo picker, saving to a folder |
 | 7 | Both languages complete | Kiswahili review by a fluent speaker |
 | 8 | No ads in the reader or Settings | Test ads, consent, offline |
-| 9 | Integration tests | Full matrix, speed, memory, app size |
+| 9 | The real app on an emulator, the start of the release build | Full matrix, speed, memory, app size |
 
 ## Phone checklist for Phase 3
 
@@ -93,10 +93,26 @@ Results are recorded in [TEST_RESULTS.md](TEST_RESULTS.md). A check that was not
 9. Tap the test ad. The browser opens, and Back returns to the app.
 10. For the consent form, follow the steps in [ADMOB_INTEGRATION.md](ADMOB_INTEGRATION.md#consent).
 
+## Phone checklist for Phase 9
+
+The Phase 9 test app replaces the one of Phase 8, which stopped at its start. Everything of the earlier checklists can be tried with it. The most important points:
+
+1. Install it over the app you have. It starts and stays open. Files, favourites and bookmarks are still there.
+2. Open a PDF from WhatsApp, once with Nizy PDF closed and once with it running.
+3. Open the longest PDF you have. Scroll fast, search a word near its end, and say if it stutters.
+4. Open Tools with a connection. A test ad appears under the title.
+5. Print a page, and make a PDF from two photos.
+
+On an iPhone the same points apply, once there is a way to install the app there.
+
+## Automated test on a phone
+
+`integration_test/app_test.dart` runs the real app with nothing faked: it opens a 300-page file, scrolls, searches, marks a page, comes back to it and opens a second file. With `--profile` on a connected phone it also writes times and memory to `build/integration_response_data.json`. It adds two documents to the app's lists. The command is in [BUILD_AND_DEPLOYMENT.md](BUILD_AND_DEPLOYMENT.md#commands).
+
 ## Test files
 
 Small, large, image-heavy, scanned, encrypted and corrupt PDFs, from Phase 3. Generated files are preferred, so that no private document enters the repository. `python3 tool/generate_test_files.py` writes those in `test/fixtures`.
 
 ## Devices needed
 
-A low-end Android phone from Phase 4 and an iPhone by Phase 9. None is available yet.
+A low-end Android phone and an iPhone. None is available yet. Phase 9 used an Android 9 emulator without hardware acceleration: it shows whether things work, but its times are many times longer than a phone's.

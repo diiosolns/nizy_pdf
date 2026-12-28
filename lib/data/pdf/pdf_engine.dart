@@ -115,6 +115,11 @@ class OpenPdf {
 /// PDFium, through pdfrx.
 class PdfEngine {
   static const _unsupportedSecurity = 5;
+
+  /// Bytes. Files of other apps up to this size are read into memory. Without
+  /// that, PDFium asks the UI thread for every small part, which are thousands
+  /// in a long document.
+  static const _keptInMemory = 16 * 1024 * 1024;
   static var _opened = 0;
 
   /// Deletes unlocked copies that pdfrx was still writing when the app was
@@ -160,6 +165,7 @@ class PdfEngine {
         DescriptorSource() => await PdfDocument.openCustom(
           read: source.read,
           fileSize: source.size,
+          maxSizeToCacheOnMemory: _keptInMemory,
           sourceName: label,
           passwordProvider: password,
           useProgressiveLoading: true,

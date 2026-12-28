@@ -69,11 +69,11 @@ On Android the activity is `singleTask`, so a file from another app reaches the 
 
 1. The picker, a list or another app leads to the reader route at once. The reader does the rest.
 2. `DocumentRepository.resolve` finds the existing entry or adds one that stays hidden until the file has opened.
-3. Android hands Dart a file descriptor, and PDFium reads from it with `pread`. Nothing is copied. A stream that cannot seek, as from some cloud providers, is copied into the app first.
+3. Android hands Dart a file descriptor. A file of up to 16 MB is read into memory; from a larger one PDFium reads what it needs with `pread`. Nothing is copied to storage. A stream that cannot seek, as from some cloud providers, is copied into the app first.
 4. If a password is required, the reader asks. The password stays in memory only while the document is open.
 5. After the first page appears, a borrowed file is copied into the app, because messaging apps take their permission back. Then the thumbnail is drawn.
 
-The descriptor route is tested on Linux with the real engine, and still has to be tried on a phone. PDFium asks for data on Dart's main thread. On Linux that made no difference to opening or drawing: 30 pages of a 43 MB picture PDF took 0.66 seconds both ways. A phone may differ.
+The descriptor route works with the real engine on Linux and on an Android 9 emulator. PDFium asks for data on Dart's main thread, and each request takes a round trip. A long text document makes thousands of small ones: with 1,000 pages, reading all page sizes took 0.75 to 0.82 seconds on Linux, against 0.21 from memory. That is why files up to 16 MB are kept in memory while they are open. A large file of pictures makes few, large requests and gains nothing.
 
 ### The reader
 
@@ -128,4 +128,4 @@ See also [SECURITY.md](SECURITY.md).
 
 ## Performance
 
-Thumbnails (300) and private copies (500 MB) have limits, and the documents opened longest ago lose theirs first. Page images have pdfrx's default limit. These are adjusted once there are measurements from a phone.
+Thumbnails (300) and private copies (500 MB) have limits, and the documents opened longest ago lose theirs first. Page images have pdfrx's default limit of 100 MB; see the measured memory in [TEST_RESULTS.md](TEST_RESULTS.md). The missing-file check on Home writes all its results at once, so the lists are drawn again only once.

@@ -83,7 +83,7 @@ pdfrx can join pages itself, but it stored the fonts again for every page: 300 p
 | Store rating | in_app_review 2.0.12 | MIT |
 | Languages, hashing | intl 0.20.3, crypto 3.0.8 | BSD-3 |
 
-These resolve together on Flutter 3.50.4. Phase 2 installs only flutter_riverpod, go_router, material_ui, shared_preferences, package_info_plus and intl; the rest join in the phase that needs them. Phase 3 adds pdfrx, drift, sqlite3, path_provider, path, crypto and ffi, and Robolectric (MIT) for Android tests only. All of them build for Android and iOS. Phase 4 adds url_launcher. Phase 6 adds image and image_picker. Phase 8 adds google_mobile_ads, which brings in webview_flutter (BSD-3) and Google's closed advertising and consent SDKs. The `pdf` package planned for pictures was not needed.
+These resolve together on Flutter 3.50.4. Phase 2 installs only flutter_riverpod, go_router, material_ui, shared_preferences, package_info_plus and intl; the rest join in the phase that needs them. Phase 3 adds pdfrx, drift, sqlite3, path_provider, path, crypto and ffi, and Robolectric (MIT) for Android tests only. All of them build for Android and iOS. Phase 4 adds url_launcher. Phase 6 adds image and image_picker. Phase 8 adds google_mobile_ads, which brings in webview_flutter (BSD-3) and Google's closed advertising and consent SDKs. Phase 9 adds integration_test (BSD-3), a part of Flutter that is used only for tests and is not in the finished app. The `pdf` package planned for pictures was not needed.
 
 **Not used**
 

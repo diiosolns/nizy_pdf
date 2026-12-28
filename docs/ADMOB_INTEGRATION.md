@@ -69,7 +69,7 @@ The app uses the standard anchored adaptive banner, at most 15% of the screen he
 
 ## Switching to real ads
 
-Only after the owner has given the IDs and approved it:
+The owner has given the Android IDs, which are kept outside this public repository. Still open: the iOS IDs, the European consent message, which the owner will write in AdMob at the end, and the approval. Then:
 
 1. In AdMob, add an Android and an iOS app and one banner unit for each. Write the European consent message.
 2. Set `nizy.admobAppId` in `android/gradle.properties` and `NIZY_ADMOB_APP_ID` in `ios/Flutter/App.xcconfig`.

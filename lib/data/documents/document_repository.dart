@@ -559,12 +559,22 @@ class DocumentRepository {
     )..where((row) => _listed(row) & row.privateFile.isNull())).get();
     if (documents.isEmpty) return;
     final found = await _access.exists(documents.map(_location).toList());
-    for (final (index, document) in documents.indexed) {
-      final exists = found[index];
-      if (exists != null && exists == document.missing) {
-        await _setMissing(document.id, !exists);
+    final changed = [
+      for (final (index, document) in documents.indexed)
+        if (found[index] case final exists? when exists == document.missing)
+          document,
+    ];
+    if (changed.isEmpty) return;
+    // Together, so that the lists on screen are read and drawn again only once.
+    await _db.batch((batch) {
+      for (final document in changed) {
+        batch.update(
+          _db.documents,
+          DocumentsCompanion(missing: Value(!document.missing)),
+          where: (row) => row.id.equals(document.id),
+        );
       }
-    }
+    });
   }
 
   /// Removes what an interrupted earlier run left behind.
