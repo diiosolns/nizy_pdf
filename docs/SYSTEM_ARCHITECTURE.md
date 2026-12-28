@@ -14,17 +14,18 @@ Screen  ->  Controller (Riverpod)  ->  Repository  ->  Drift / files / PDF engin
 lib/
   main.dart
   app/          app widget, router, theme, startup
-  core/         formats, document menu, shared widgets
+  core/         formats, document menu, ad place, shared widgets
   data/
     database/   Drift tables, DAOs, migrations
     documents/  document repository, access channel, sorting and search
     pdf/        PDF engine
     pdf/tools/  reading and writing PDF objects, page assembly, compression
     device/     screen and share sheet channel
+    ads/        consent, advertising SDK
     settings/   SharedPreferences repository
     tools/      runs tool jobs
   features/
-    home/  reader/  favourites/  tools/  settings/  ads/
+    home/  reader/  favourites/  tools/  settings/
   l10n/         app_en.arb, app_sw.arb
 android/  ios/
 test/  integration_test/
@@ -110,7 +111,7 @@ GoRouter with four stateful branches (Home, Favourites, Tools, Settings). The re
 
 ### Advertising
 
-One `AdService` owns consent, initialisation and the banner. It starts after the first frame and only when a tab screen that allows ads is visible. The reader feature may not import it, and a test will check that.
+One `AdService` owns consent, initialisation and the banner. It starts after the first frame and only when a tab screen that allows ads is visible. `AdSlot` in `lib/core/ads` is its place on a screen. Only Tools and Favourites may import it, and a test checks that. See [ADMOB_INTEGRATION.md](ADMOB_INTEGRATION.md).
 
 ## Errors
 

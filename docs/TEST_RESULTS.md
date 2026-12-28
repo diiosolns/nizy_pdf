@@ -1,5 +1,35 @@
 # Test results
 
+## Phase 8, 28 December 2026
+
+Run on Linux with Flutter 3.50.4. In the app tests a stand-in takes the place of Google's SDK.
+
+**Passed**
+
+- `dart format`: nothing to change. `flutter analyze`: no issues.
+- `flutter test`: 302 tests, 28 more than in Phase 7. The new ones cover:
+  - consent before the SDK starts and before a request, and no request without it
+  - one ad on Tools and on Favourites, none on Home, in Settings, in the reader or in a tool, and none left behind them
+  - a file from another app, which opens without any ad work
+  - an ad that arrives late and moves nothing, and its distance from buttons and cards
+  - offline, no ad available, the app in the background, and a phone turned sideways
+  - no consent form on top of an open sheet
+  - Ad privacy choices shown only where required, and a message when they cannot load
+  - an ad request that carries no extra data, and only Google's test IDs in the project
+  - both tabs with an ad on a small phone at 200% text and on a tablet
+- Android code tests: 21. They ran without Robolectric's native library, which could not be downloaded (HTTP 429). GitHub runs them with it.
+- The release APK builds, 58.5 MB, 2.9 MB more than in Phase 7. It is aligned for 16 KB pages, asks for no user-facing permission, and is signed like the earlier test apps. It now has the internet and advertising ID permissions.
+
+**Failed**
+
+- None in the final run. On the way, the tests found an ad that stayed alive while the app was in the background, and a consent form that could open on top of a sheet. Both are fixed.
+
+**Not run**
+
+- A real test ad or the real consent form. Both need a phone.
+- Anything else on a phone, including the start time with the new SDK.
+- The iOS build with the advertising SDK. GitHub does that on the pull request.
+
 ## Phase 7, 28 December 2026
 
 Run on Linux with Flutter 3.50.4.

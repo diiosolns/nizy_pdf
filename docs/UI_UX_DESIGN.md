@@ -60,6 +60,12 @@ In landscape the slider and buttons share one row.
 |---|---|---|---|
 | ![](design/phase-6/result-light.png) | ![](design/phase-6/compressed-light.png) | ![](design/phase-6/tools-dark.png) | ![](design/phase-6/files-dark.png) |
 
+**Advertising, Phase 8.** The banner is a placeholder; the real one is drawn by Google.
+
+| Tools | Favourites | Settings where consent applies |
+|---|---|---|
+| ![](design/phase-8/tools-en-light.png) | ![](design/phase-8/favourites-sw-dark.png) | ![](design/phase-8/settings-en-light.png) |
+
 **Settings and Kiswahili, Phase 7**
 
 | Settings | In Kiswahili | Language | Clear history |
@@ -70,9 +76,9 @@ In landscape the slider and buttons share one row.
 |---|---|---|---|
 | ![](design/phase-7/home-sw-light.png) | ![](design/phase-7/reader-sw-light.png) | ![](design/phase-7/tools-sw-light.png) | ![](design/phase-7/privacy-sw-light.png) |
 
-Ad choices follow in Phase 8. Share, rate and contact are built but hidden until their addresses exist.
+Share, rate and contact are built but hidden until their addresses exist.
 
-The dark versions are in [design/phase-3](design/phase-3), [design/phase-4](design/phase-4), [design/phase-5](design/phase-5), [design/phase-6](design/phase-6) and [design/phase-7](design/phase-7). Sort, search, the menu and file information had no approved layout, so they follow the approved style.
+The dark versions are in [design/phase-3](design/phase-3), [design/phase-4](design/phase-4), [design/phase-5](design/phase-5), [design/phase-6](design/phase-6), [design/phase-7](design/phase-7) and [design/phase-8](design/phase-8). Sort, search, the menu and file information had no approved layout, so they follow the approved style.
 
 ## Built in Phase 2
 
@@ -155,7 +161,7 @@ The system font is used on each platform (Roboto, San Francisco), which keeps th
 
 ## Advertising position
 
-The layouts place the banner under the page title on Tools and Favourites, with its height reserved. AdMob [discourages](https://support.google.com/admob/answer/6275345) banners next to navigation buttons or between content and a bottom menu, which rules out the usual spot above the tabs. Home stays ad-free by default so that nothing competes with Open PDF. This is a proposal for Phase 8.
+The banner is under the page title on Tools and Favourites, with its height reserved, as in the approved layouts. AdMob [discourages](https://support.google.com/admob/answer/6275345) banners next to navigation buttons or between content and a bottom menu, which rules out the usual spot above the tabs. Home stays ad-free so that nothing competes with Open PDF. See [ADMOB_INTEGRATION.md](ADMOB_INTEGRATION.md).
 
 ## Logo
 

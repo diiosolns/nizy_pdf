@@ -8,7 +8,7 @@ Last changed on 28 December 2026
 
 ### In short
 
-Nizy PDF works on your phone. It has no account and no server. It does not collect or send your files, their names, what you read, or anything about you.
+Nizy PDF works on your phone. It has no account and no server of its own. Your files, their names and what you read are never collected or sent. The app shows a few ads from Google, and Google receives some data about your phone for them.
 
 ### What is kept on your phone
 
@@ -20,7 +20,7 @@ The password of a locked PDF is used only to open it. It is never saved.
 
 ### What leaves your phone
 
-Only what you send yourself, when you share, print or save a file somewhere else, or open a link. The app or service you choose has its own privacy rules. The same is true of a cloud service you open a file from. If you agreed to it in your phone's settings, Google or Apple may give the developer general figures about crashes and use. They do not contain your files.
+Your files leave the phone only when you share, print or save one somewhere else yourself. A link you open goes to another app. The app or service you choose has its own privacy rules. The same is true of a cloud service you open a file from. For ads, the data described under Advertising goes to Google. If you agreed to it in your phone's settings, Google or Apple may give the developer general figures about crashes and use. They do not contain your files.
 
 ### What the app can reach
 
@@ -28,7 +28,7 @@ Only the files and pictures you choose or send to it. It does not ask for access
 
 ### Advertising
 
-This version shows no ads and contains no advertising or tracking tools. If that changes, this policy will change with it.
+Tools and Favourites can show one ad each, from Google AdMob. There are no ads while you open, read or work on a file. For ads, and to measure them and prevent fraud, Google receives your phone's internet address, which also shows roughly where you are, its advertising ID or a similar number, how you use the ads and the app, and technical data such as speed and errors. Google may share this with its advertising partners and use it to choose ads that suit you. Nothing about your files, their names or what is in them is included. Where the law requires it, the app asks you before the first ad, and you can change your answer under Settings, Ad privacy choices. In your phone's settings you can reset or delete the advertising ID. How Google uses this data: policies.google.com/technologies/partner-sites
 
 ### Deleting your data
 
@@ -40,7 +40,7 @@ Ilibadilishwa mwisho tarehe 28 Desemba 2026
 
 ### Kwa ufupi
 
-Nizy PDF hufanya kazi kwenye simu yako. Haina akaunti wala seva. Haikusanyi wala kutuma faili zako, majina yake, unachosoma, au taarifa zozote kukuhusu.
+Nizy PDF hufanya kazi kwenye simu yako. Haina akaunti wala seva yake. Faili zako, majina yake na unachosoma havikusanywi wala kutumwa kamwe. Programu huonyesha matangazo machache kutoka Google, na kwa ajili hiyo Google hupokea baadhi ya data kuhusu simu yako.
 
 ### Kinachohifadhiwa kwenye simu yako
 
@@ -52,7 +52,7 @@ Nenosiri la PDF iliyofungwa hutumika kuifungua tu. Halihifadhiwi kamwe.
 
 ### Kinachotoka kwenye simu yako
 
-Kile tu unachotuma mwenyewe, unaposhiriki, kuchapisha au kuhifadhi faili mahali pengine, au unapofungua kiungo. Programu au huduma unayochagua ina kanuni zake za faragha. Ni hivyo pia kwa huduma ya wingu unayofungulia faili. Ikiwa ulikubali kwenye mipangilio ya simu yako, Google au Apple wanaweza kumpa msanidi takwimu za jumla kuhusu hitilafu na matumizi. Hazina faili zako.
+Faili zako hutoka kwenye simu pale tu unaposhiriki, kuchapisha au kuhifadhi faili mahali pengine mwenyewe. Kiungo unachofungua huenda kwenye programu nyingine. Programu au huduma unayochagua ina kanuni zake za faragha. Ni hivyo pia kwa huduma ya wingu unayofungulia faili. Kwa ajili ya matangazo, data iliyoelezwa chini ya Matangazo huenda kwa Google. Ikiwa ulikubali kwenye mipangilio ya simu yako, Google au Apple wanaweza kumpa msanidi takwimu za jumla kuhusu hitilafu na matumizi. Hazina faili zako.
 
 ### Kile ambacho programu inaweza kufikia
 
@@ -60,7 +60,7 @@ Faili na picha unazochagua au kuitumia tu. Haiombi ruhusa ya kufikia faili zako 
 
 ### Matangazo
 
-Toleo hili halionyeshi matangazo na halina zana za matangazo au ufuatiliaji. Hilo likibadilika, sera hii itabadilika pia.
+Zana na Vipendwa vinaweza kuonyesha tangazo moja kila kimoja, kutoka Google AdMob. Hakuna matangazo unapofungua, kusoma au kushughulikia faili. Kwa ajili ya matangazo, kuyapima na kuzuia ulaghai, Google hupokea anwani ya intaneti ya simu yako, ambayo pia huonyesha takriban mahali ulipo, kitambulisho chake cha matangazo au namba inayofanana nacho, jinsi unavyotumia matangazo na programu, na data za kiufundi kama kasi na hitilafu. Google inaweza kushiriki data hii na washirika wake wa matangazo na kuitumia kuchagua matangazo yanayokufaa. Hakuna chochote kuhusu faili zako, majina yake au yaliyomo kinachojumuishwa. Pale sheria inapotaka, programu hukuuliza kabla ya tangazo la kwanza, na unaweza kubadilisha jibu lako kwenye Mipangilio, Chaguo za faragha ya matangazo. Kwenye mipangilio ya simu yako unaweza kubadilisha au kufuta kitambulisho cha matangazo. Jinsi Google inavyotumia data hii: policies.google.com/technologies/partner-sites
 
 ### Kufuta data yako
 

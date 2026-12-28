@@ -14,6 +14,7 @@ class ToolsView extends StatelessWidget {
     this.onSelect,
     this.outputCount = 0,
     this.onOutputs,
+    this.banner,
     super.key,
   });
 
@@ -22,6 +23,7 @@ class ToolsView extends StatelessWidget {
   /// Files the tools have made.
   final int outputCount;
   final VoidCallback? onOutputs;
+  final Widget? banner;
 
   @override
   Widget build(BuildContext context) {
@@ -31,6 +33,7 @@ class ToolsView extends StatelessWidget {
     final minWidth = MediaQuery.textScalerOf(context).scale(150);
     return PageFrame(
       title: l10n.tabTools,
+      banner: banner,
       slivers: [
         SliverLayoutBuilder(
           builder: (context, constraints) {

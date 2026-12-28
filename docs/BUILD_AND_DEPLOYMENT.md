@@ -29,6 +29,10 @@ Both are `com.diiosolns.nizypdf`, which is a proposal until the app is registere
 
 The version is `version` in `pubspec.yaml`. The minimum versions are Android 7.0 (API 24) and iOS 15.0.
 
+## Advertising IDs
+
+The AdMob app ID is `nizy.admobAppId` in `android/gradle.properties` and `NIZY_ADMOB_APP_ID` in `ios/Flutter/App.xcconfig`. The banner units are in `lib/data/ads/ad_config.dart`. All are Google's test IDs; see [how to change them](ADMOB_INTEGRATION.md#switching-to-real-ads).
+
 ## Contact and store addresses
 
 `lib/app/app_links.dart` holds the contact address and the two store pages. Settings hides the action of every address that is empty.
@@ -45,7 +49,7 @@ A new language needs its ARB file, a name in `LanguagePreference`, a row in Sett
 
 ## Design screenshots
 
-`python3 tool/screenshots/example_files.py` (needs reportlab and Pillow), then `flutter test tool/screenshots/screenshots_test.dart`. They write to `docs/design/phase-7`.
+`python3 tool/screenshots/example_files.py` (needs reportlab and Pillow), then `flutter test tool/screenshots/screenshots_test.dart`. They write to `docs/design/phase-8`.
 
 ## Checks on GitHub
 

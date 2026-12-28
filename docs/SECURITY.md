@@ -9,6 +9,9 @@ A PDF is treated as untrusted input, and what the user reads is treated as priva
 - On Android the app asks for write access to a picked file only so that Rename can work. Contents of an original are never written.
 - Access to a file is given back when its entry is removed.
 
+- Since Phase 8 the Android app has the internet permission, only because of ads. No code of the app itself opens a connection.
+- Google's advertising SDK runs inside the app. The app gives it no file, name or text, and it starts only when Tools or Favourites is opened. See [ADMOB_INTEGRATION.md](ADMOB_INTEGRATION.md).
+
 ## What is stored on the phone
 
 | Data | Where | Kept until |
@@ -17,6 +20,7 @@ A PDF is treated as untrusted input, and what the user reads is treated as priva
 | Copies of files from apps that lend them only for a moment | `library/copies` in private storage, under random names | The document is removed, or the copies pass 500 MB and it is the oldest without a star or bookmarks |
 | Pictures of first pages | Cache folder, at most 300 | The document is removed, the user clears them in Settings, or the system clears the cache |
 | Language, theme and other settings, without any file names | The system's preferences storage, which phone backups may include | The app is removed |
+| Answers about ad consent, and data of Google's advertising SDK | Private storage of the app, written by Google's SDKs | The app is removed |
 | Files made by the tools | `library/copies` in private storage, under random names | The user deletes them |
 | Working files of a tool, among them unlocked copies of locked documents | `library/working` in private storage | The job ends, fails or is stopped, or the next start |
 | An unlocked copy of a locked document, only while it prints | Cache folder, under a random name | The print screen closes, or the next start if the app was stopped |

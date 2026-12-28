@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/routes.dart';
+import '../../core/ads/ad_slot.dart';
 import '../../core/documents/document_actions.dart';
 import '../../core/documents/sort_sheet.dart';
 import '../../core/widgets/document_tiles.dart';
@@ -56,6 +57,10 @@ class _FavouritesScreenState extends ConsumerState<FavouritesScreen> {
     final now = DateTime.now();
     return PageFrame(
       title: l10n.tabFavourites,
+      // Google allows ads only beside content.
+      banner: favourites.isEmpty
+          ? null
+          : const AdSlot(route: Routes.favourites),
       actions: [
         if (favourites.isNotEmpty) ...[
           IconButton(

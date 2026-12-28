@@ -23,7 +23,6 @@ Each phase ends with updated documents, a report and the owner's approval before
 | 3 | SECURITY |
 | 6 | PDF_PROCESSING_GUIDE |
 | 7 | PRIVACY_POLICY, USER_GUIDE |
-| 8 | ADMOB_INTEGRATION |
 | 10 | GOOGLE_PLAY_SUBMISSION, APP_STORE_SUBMISSION |
 
 ## Risks
@@ -39,7 +38,7 @@ Each phase ends with updated documents, a report and the owner's approval before
 | Compression adds about 11 MB or more before store compression | Larger download on low-end phones | Solved in Phase 6: the app's own code compresses, without another engine |
 | The app writes PDFs with its own code | An unusual file could come out wrong | Every result is reopened and checked before it is saved, and originals are never changed |
 | Printing may load the whole file into memory | Failure on very large files | Solved in Phase 4: the file goes straight to the system's print screen |
-| Banner near navigation breaks AdMob guidance | Ads limited or account at risk | Banner under the page title |
+| Banner near navigation breaks AdMob guidance | Ads limited or account at risk | Solved in Phase 8: banner under the page title, away from buttons |
 
 ## Store rules that affect the plan
 
